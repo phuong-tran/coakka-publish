@@ -45,7 +45,7 @@ a8248ff002b9cc9c6a92eedaebc6127de9a906404898205c7fa06e5c93c9d08f  coakka-http-ru
 3963b4028e15b42ef59e826e07fa9a86ad8fa66f2adcf404cde59947164456b9  coakka-http-runtime/runtime-test/README.md
 3473b912f7255f326ff76ed440b8f5890cb521461589ab38ebb7cc10c630100d  coakka-http-runtime/swift/README.md
 c3df3544e6f2a0df33205a7a2f34a8a6b6dbf2c199981060ddf487f97f6e5f0c  coakka-logger/README.md
-7540aaa0cf9b578f80e0e3d03586c50e32a76e4a823d9f443a02b420514d2800  coakka-runtime/README.md
+79107cd6bd50606ce70309b9c11cebac224aa02fecb9e44f918e2b598d6a7c7d  coakka-runtime/README.md
 0b5d4f8ce98a8d88c58e10e51ea2e3beee06b30184769fc73530b8daf5b2a8f9  coakka-runtime/addons/artifact-publisher-sftp/native/package-template/CONSUMING.md
 65c7326a2e6a3e07ab18c54df84d89142bd6c70df8603acec653801e4cd3bcfc  coakka-runtime/addons/artifact-publisher-sftp/native/package-template/README.md
 2fb28086497adf9519aaa16cea81fba5ae9698679c2e5fca389febdfd9a54e4f  coakka-runtime/addons/artifact-publisher-sftp/native/package-template/THIRD_PARTY_NOTICES.md
@@ -108,7 +108,7 @@ bdbd1a8ea52a1bf36b10806658609685e538ea0b91ac1baae87b4482d99005ef  docs/coakka-lo
 cd8c202b2f1c1be1bd290bc7e6da763dd04dd4b2450184c2c73ac191834edcb2  docs/coakka-logger/releases/2026-08-17-go-logger-v1.2.6.md
 aa47b319a76b590708abeec2914f40b1810ecff4b637d7923574b52af08c7d6f  docs/coakka-logger/releases/2026-08-17-logger-jvm-maven-central-1.2.2.md
 06f8cb8b6702d39206b81f95d6b079e0e7af2f6d6369c084eee9d63db8cd3397  docs/coakka-logger/releases/README.md
-e3045feb641db2a2a28a18c8d2c2f0a91a3e2dfda7534c6ef39004761edf0abe  docs/coakka-runtime/CHANGELOG.md
+abb0b1d4aad3385dfc451d73f4f5c2f8ee345e9ef09e28c77b462e9ef27ab01a  docs/coakka-runtime/CHANGELOG.md
 05dcef25c0083965fc47ceffbea58d4ab1be5ea77b442fb3450655aca8d3a3f7  docs/coakka-runtime/README.md
 34517fb50ff479c8f42a118470ac7c362c28b971a183b180a08ea28049252fba  docs/coakka-runtime/assets/coakka-runtime-client.gif
 ae4e41f502fa0279a4d8a4bccbba09b73a8564b0b3115e0b06dbb496a9b72e7f  docs/coakka-runtime/assets/coakka-runtime-client.mp4
@@ -324,7 +324,8 @@ a8c101c37de53b1d733806619dd1c33b90857760520dbc49fdfee934af4bea99  docs/coakka-ru
 6861d3b57e15e897664698792eeb540e0d632a87c47de5f8bd3301b78fdf8e84  docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md
 4319e2c60b3f6c9643a87c613da67c4bb0ccd068e61fb374bb7d86707ecb199d  docs/coakka-runtime/releases/2026-12-02-rust-runtime-3.3.1-source.md
 7bb62daf376a6de6d34798a23650fd81d114b9cfb6aaf002cab1bb3702ebb28c  docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md
-c79f4b8752d1ffa3a02bbca8a46c96097680bfb689516fbf146145ceb91dffe3  docs/coakka-runtime/releases/README.md
+fa529cb96c4373b2e27be67f77d158caea091f9f208ce988677f1fc59939daca  docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md
+800a75fc6e7316685dd175556f010c7be0751566994d1992506c52b18624211e  docs/coakka-runtime/releases/README.md
 27d8012fcd074da5f7ae199fb6d4331a0bb49dda4a413f478d92d127d0045e6c  docs/common/README.md
 2e69771a6c92f28fe4e2ce4c93edaaefc0cc92d2b93ce8c784e143c025c85707  docs/common/assets/brand/coakka-icon-dark.png
 2f45fbf0b6c2530f3fb23df60a0be2022422620eae55ed2b8514c79f01513957  docs/common/assets/brand/coakka-icon-dark.svg
@@ -339,7 +340,7 @@ d47c7641e81844da64ed0826007588c68b40d615d82992806c576bfaae485ed8  docs/common/as
 de812af159147a3b18f560d9b275a4c8a12ff74184ffa62e14e739813deb8d6a  docs/common/brand-assets.md
 6ec33ca34a47368194f9c934cdd837a82f560eed0b653f3defd8a3748cbf6039  docs/common/coakka-ecosystem-naming.md
 14b81cbe2fd99c0135e055ef52fc98bad9db7d81dd97a7a5cdfb7e8869d1dcc0  docs/common/contact-and-support.md
-6c3417db36f598e596c4c299619a40c8bed2fb9aa161d9008cca25e2012ae100  docs/common/current-packages.md
+ab9cc3bfe1878e95e3cf11f4c319e5fc91eebcc138a9fb9d0d5b1a2e430f3334  docs/common/current-packages.md
 d2d0e2a1edfc4f12c19d6833ac9909ef2d243568a41edfec814cd1b2126227c5  docs/common/ecosystem-overview.md
 cc63d02caf09126933fff28fd53fb24bb497b3ba3dfc1e539633925271e1773e  docs/common/new-to-coakka.md
 d37e9a10935c509e27f6f68cea77ced5f827fa5a8d9714b885a4b0d6e49ed571  docs/common/package-licensing.md
