@@ -1,6 +1,6 @@
 # CoAkka Runtime Packages
 
-[Language examples](#start-in-your-language) · [Packages](#published-packages) · [Platform scope](#candidate-and-platform-scope) · [Addons](#runtime-addons) · [Documentation](../docs/coakka-runtime/README.md) · [All products](../README.md)
+[Language examples](#start-in-your-language) · [Packages](#published-packages) · [Platform scope](#current-platform-scope) · [Addons](#runtime-addons) · [Documentation](../docs/coakka-runtime/README.md) · [All products](../README.md)
 
 **Application-owned work across languages and processes.**
 
@@ -73,14 +73,15 @@ The package ledger records the available version for each language and tool.
 [Run the matching published example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/README.md)
 when trying a package. That page separates released samples from local candidates.
 
-## Candidate and platform scope
+<a id="candidate-and-platform-scope"></a>
 
-Use the [3.0.0 candidate index](../docs/coakka-runtime/previews/README.md) for
-local candidate artifacts. The intended five desktop targets are macOS ARM64,
-Linux ARM64/x64 and Windows ARM64/x64. See [package/platform evidence](../docs/coakka-runtime/reference/runtime-package-platform-evidence.md)
-for each package's actual version and support; do not assume an old package
-inherits this candidate's targets. Android and Mojo remain previews. Swift's
-Windows ARM lane is preview; that does not make the whole Swift package preview.
+## Current platform scope
+
+The Core 3.3 SDK ships macOS ARM64, Linux ARM64/x86-64 and Windows ARM64/x86-64.
+See the [package and platform evidence](../docs/coakka-runtime/reference/runtime-package-platform-evidence.md)
+for each connector's exact support. Android and Mojo remain previews. Swift's
+Windows ARM64 path is a preview. [Historical evaluation guides](../docs/coakka-runtime/previews/README.md)
+cover older local-package checks.
 
 ## Runtime addons
 

@@ -1,15 +1,25 @@
 # CoAkka Publish
 
+Versioned downloads, package coordinates and documentation for the CoAkka products.
+
+## Choose your product
+
+| I need… | First steps | Package catalog |
+| --- | --- | --- |
+| Calls between application work across processes or languages | [Runtime in my language](docs/coakka-runtime/getting-started.md) | [Runtime packages](coakka-runtime/README.md) |
+| An HTTP API, web frontend or streaming endpoint | [Run a first HTTP request](docs/coakka-http-runtime/getting-started.md) | [HTTP packages and native downloads](coakka-http-runtime/README.md) |
+| Application logging and visible pressure | [Logger in my language](docs/coakka-logger/README.md#start-with-one-consumer) | [Logger packages](coakka-logger/README.md) |
+
+To see a request and reply before choosing an integration, run the
+[Samples quickstart](https://github.com/phuong-tran/coakka-samples#try-one-runtime-request).
+
 <p align="center"><img src="docs/common/assets/brand/coakka-logo.png" alt="CoAkka" width="480"></p>
 
-[Website](https://coakka-ecosystem-preview.vivid-plume-2955.chatgpt.site/) · [Find a package](#choose-your-product) · [Documentation](docs/README.md) · **[coakka-http-runtime-test](coakka-http-runtime/runtime-test/)** · **[coakka-runtime-test](coakka-runtime/coakka-runtime-test/)** · [HTTP Benchmarks (Pi 5)](coakka-http-runtime/benchmark/README.md)
+[Website](https://coakka-ecosystem-preview.vivid-plume-2955.chatgpt.site/) · [Documentation](docs/README.md) · [Current packages](docs/common/current-packages.md) · [Product layout and legacy locations](docs/common/product-layout.md)
 
 **Contents**
 
 [Choose a product](#choose-your-product) · [CoAkka Runtime](#coakka-runtime-languages-frameworks-and-app-hosts) · **[CoAkka HTTP Runtime](#coakka-http-runtime-shared-http-familiar-languages)** · [HTTP Inspect](#coakka-http-runtime-inspect) · [Runtime addons](#coakka-runtime-addons) · [Runtime Client / Inspect](#coakka-runtime-client-and-inspect) · [Node–Python demo](#try-the-nodepython-web-demo)
-
-[Inspect and run the CoAkka Runtime native tests](coakka-runtime/coakka-runtime-test/)
-through the public C ABI.
 
 **Shared native cores. Familiar APIs across languages.**
 
@@ -45,7 +55,8 @@ including a shared TLS port with MultiProtocol.
 
 - [CoAkka Runtime Core 3.3](coakka-runtime/native/README.md) and
   [Runtime Test](coakka-runtime/coakka-runtime-test/README.md)
-- [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md)
+- [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md) and [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md)
+- [HTTP benchmarks on Pi 5](coakka-http-runtime/benchmark/README.md)
 - [Product layout and legacy locations](docs/common/product-layout.md)
 
 ## Try the Node–Python web demo
@@ -59,14 +70,6 @@ which returns item prices, shipping and the total through CoAkka Runtime.
 
 Change the quantities, request a quote and see Python return the updated total.
 [View a still screenshot](docs/coakka-runtime/assets/node-python-order-quote-web.png).
-
-## Choose your product
-
-| I need… | First steps | Package catalog |
-| --- | --- | --- |
-| Calls between application work across processes or languages | [Runtime in my language](docs/coakka-runtime/getting-started.md) | [Runtime packages](coakka-runtime/README.md) |
-| An HTTP API, web frontend or streaming endpoint | [Run a first HTTP request](docs/coakka-http-runtime/getting-started.md) | [HTTP packages and native downloads](coakka-http-runtime/README.md) |
-| Application logging and visible pressure | [Logger in my language](docs/coakka-logger/README.md#start-with-one-consumer) | [Logger packages](coakka-logger/README.md) |
 
 ## CoAkka Runtime: languages, frameworks and app hosts
 
@@ -116,10 +119,10 @@ Go module `github.com/phuong-tran/coakka-runtime-go/v3` uses Core 3.3 at tag
 or another provider, then deliver it through **File-Lane**. Already have a stable
 local file? Use File-Lane directly.
 
-**Native C is the maintained addon interface.** Other language bindings depend
-on concrete user demand. Addons keep their own versions and platform scope;
-check [Runtime 3.0.0 compatibility](docs/coakka-runtime/guides/native-addons-runtime3.md)
-before selecting one.
+**Native C is the maintained addon interface.** Use the catalog for package
+requirements and the provider example for the Runtime version it actually
+runs. The [Runtime 3.0.0 compatibility results](docs/coakka-runtime/guides/native-addons-runtime3.md)
+document a separate verification on that release.
 
 [Understand the workflow](docs/coakka-runtime/guides/runtime-addons.md) ·
 [Choose a provider example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/addons/README.md) ·
@@ -185,13 +188,10 @@ and [run your first HTTP request](docs/coakka-http-runtime/getting-started.md).
 OpenAPI 3.0.3.** Inspect has its own browser UI and works with a service that
 explicitly enables inspection.
 
-Current Inspect archives cover **macOS ARM64** and **Linux ARM64**. Language APIs
-for declaring route/schema metadata are still being completed; check the
-integration status below before adding Inspect to an example.
+Current Inspect archives cover **macOS ARM64** and **Linux ARM64**.
+The Node.js example below declares route metadata and exports it as OpenAPI.
 
-[Walkthrough](coakka-http-runtime/inspect/walkthrough.md) · [Explore Inspect and OpenAPI](docs/coakka-http-runtime/inspect/metadata-and-openapi.md) ·
-[Current integration status](docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration) ·
-[Inspect packages and setup](coakka-http-runtime/inspect/README.md).
+[Try Inspect with a local service](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md) · [Inspect packages](coakka-http-runtime/inspect/README.md) · [Explore route metadata and OpenAPI](docs/coakka-http-runtime/inspect/metadata-and-openapi.md).
 
 ## Trying CoAkka for the first time?
 

@@ -11,6 +11,10 @@ HTTP delivery, limits and shutdown.
 tests against the SDK you install. See how the tests check that requests
 stay with the right service, resources are released, and failures are handled.
 
+[Run your first HTTP request with 2.3.1](../docs/coakka-http-runtime/getting-started.md) ·
+[Native SDK 2.3.0 downloads and checksums](native/releases/2.3.0/) ·
+[Package licensing guide](../docs/common/package-licensing.md)
+
 ## New: C# and Swift 2.3.1
 
 | Language | Package and first request | Protocol exercises |
@@ -92,9 +96,12 @@ The package targets .NET 8 and includes all 5 native targets.
 | Java / Kotlin | [`io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.2.1`](https://central.sonatype.com/artifact/io.github.phuong-tran.coakka/coakka-http-runtime-jvm/2.2.1) |
 | Go | [`github.com/phuong-tran/coakka-http-runtime-go/v2@v2.2.1`](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.2.1) |
 
+<a id="version-201"></a>
+
 ## Previous release: 2.0.1
 
-[Run your first request](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md) · [Native C and C++ SDK downloads and checksums](native/releases/2.0.1/)
+<a name="version-201"></a>
+[2.0.1 registry examples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md) · [2.0.1 native SDK downloads and checksums](native/releases/2.0.1/)
 
 | Host | HTTP Runtime 2.0.1 |
 | --- | --- |
@@ -119,10 +126,11 @@ See the [release notes](docs/release-2.3.1.md),
 Inspect can browse a service’s published routes, try requests and export
 OpenAPI. Its packages target macOS ARM64 and Linux ARM64. The service must
 enable inspection before the companion can connect.
-[Inspect 2.3.0 downloads and checksums](inspect/releases/2.3.0/README.md) · [2.0.1 Node.js walkthrough](inspect/walkthrough.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
+[Inspect 2.3.0 downloads and checksums](inspect/README.md) · [Try the Node.js 2.3.1 service](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
 
 ## Archived 1.0.0 feature packages
 
+<a name="download-version-100"></a>
 These checksum-pinned archives support the corresponding historical samples.
 Use the headers and libraries that match the sample you are building.
 

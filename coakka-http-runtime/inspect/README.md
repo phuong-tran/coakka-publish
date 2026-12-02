@@ -58,6 +58,10 @@ with the executable.
 
 ## Connect to a service
 
+For a first run, start the [Node.js 2.3.1 sample service](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
+and follow its steps to send a request and export OpenAPI. To inspect your own
+service, use the setup below.
+
 The target service must explicitly enable its authenticated inspection read
 surface. An ordinary HTTP service, or a service with inspection disabled, is
 not an inspection target. The bearer file must contain the token accepted by

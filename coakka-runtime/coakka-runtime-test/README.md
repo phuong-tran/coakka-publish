@@ -11,12 +11,22 @@ Choose the archive for your operating system and CPU. Each unsigned archive
 includes the matching Core 3.3 library and runs without a compiler.
 Verify the SHA-256 before extracting it.
 
-[Downloads and checksums](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/README.md) ·
-[Run the smoke test](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/README.md#run-the-smoke-test)
+| Operating system and CPU | Prebuilt runner |
+| --- | --- |
+| Linux ARM64 | [Download tar.gz](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-evidence-v2-3.3-linux-aarch64.tar.gz) |
+| Linux x86-64 | [Download tar.gz](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-evidence-v2-3.3-linux-x86_64.tar.gz) |
+| macOS ARM64 | [Download tar.gz](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-evidence-v2-3.3-macos-aarch64.tar.gz) |
+| Windows ARM64 | [Download zip](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-evidence-v2-3.3-windows-aarch64.zip) |
+| Windows x86-64 | [Download zip](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-evidence-v2-3.3-windows-x86_64.zip) |
 
-The Bash and PowerShell launchers use these archives when
-`COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1` is set. The release contains separate
-executables for concurrency, connection strategy, File Lane and Stream Lane.
+[SHA-256 checksums](https://raw.githubusercontent.com/phuong-tran/coakka-publish/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b/SHA256SUMS) ·
+[Run the smoke test](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/README.md#run-the-smoke-test) ·
+[Coverage and hosts](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/SYSTEMS-AUDIT.md)
+
+The [repository launcher](#run-the-published-smoke-with-the-launcher) selects
+the prebuilt smoke executable when `COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1`.
+For the other checks, use the separate executables in the downloaded archive
+or build the C source below.
 
 ## Build the current source
 
@@ -56,20 +66,26 @@ The source is intentionally small and separated by responsibility:
 
 ### Configure and build
 
-From this directory, point CMake at the extracted Core 3.3 SDK.
+Install CMake 3.20 or later and a C compiler for your operating system and CPU.
+[Download and verify the Core 3.3 SDK](../native/README.md), then extract it.
+Clone Publish and enter the C source directory.
 
 ```sh
-cmake -S . -B build \
-  -DCMAKE_PREFIX_PATH=/path/to/coakka-runtime-native-v2-3.3 \
-  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_NATIVE_STARTUP=ON
-cmake --build build --config Release
+git clone https://github.com/phuong-tran/coakka-publish.git
+cd coakka-publish/coakka-runtime/coakka-runtime-test
 ```
 
-Run the workload and connection-policy executables from the selected
-configuration directory:
+On Linux or macOS, set `sdk` to the extracted SDK directory and run:
 
 ```sh
-./build/coakka_runtime_v2_native_evidence smoke
+sdk=/absolute/path/to/coakka-runtime-native-v2-3.3
+cmake -S . -B build \
+  -DCMAKE_PREFIX_PATH="$sdk" \
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_CONNECTION_STRATEGY=ON \
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_FILE_LANE=ON \
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_STREAM_LANE=ON
+cmake --build build --config Release
+./build/coakka_runtime_v2_native_evidence smoke --requests 128
 ./build/coakka_runtime_v2_connection_strategy_evidence
 ./build/coakka_runtime_v2_file_lane_evidence
 ./build/coakka_runtime_v2_stream_lane_evidence
@@ -78,18 +94,51 @@ configuration directory:
   --threads 4 --requests 256 --generations 64
 ```
 
-The Core 3.3 SDK includes the File and Stream interfaces used by these tests.
-To require both targets at configure time, set
-`COAKKA_NATIVE_EVIDENCE_REQUIRE_FILE_LANE=ON` and
-`COAKKA_NATIVE_EVIDENCE_REQUIRE_STREAM_LANE=ON`.
+For a multi-configuration generator on macOS or Linux, run the executables
+from `build/Release/`.
 
-For a multi-configuration generator, use `build/Release/` instead.
+If macOS configuration fails with a linker or SDK version error, select the
+compiler and SDK from the same active Xcode installation before configuring
+a fresh build directory:
 
-The Core 3.3 SDK includes the Windows import libraries. When working with an
-older compatible SDK without import libraries, the harness can generate one
-from its public export list.
+```sh
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export CC="$(xcrun --sdk macosx --find clang)"
+```
 
-In the default historical profile, the connection-policy executable covers `PER_EXCHANGE`, `BOUNDED_POOL`,
+On Windows, use the Visual Studio 2022 C toolchain and a CMake version with
+the Visual Studio 17 2022 generator. Run the following in PowerShell. Choose
+`ARM64` instead of `x64` for a native ARM64 build.
+
+```powershell
+$sdk = 'C:\path\to\coakka-runtime-native-v2-3.3'
+$architecture = 'x64'
+$platform = if ($architecture -eq 'ARM64') { 'windows-aarch64' } else { 'windows-x86_64' }
+cmake -S . -B build -G 'Visual Studio 17 2022' -A $architecture `
+  "-DCMAKE_PREFIX_PATH=$sdk" `
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_CONNECTION_STRATEGY=ON `
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_FILE_LANE=ON `
+  -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_STREAM_LANE=ON
+if ($LASTEXITCODE -ne 0) { throw 'Runtime Test configuration failed' }
+cmake --build build --config Release
+if ($LASTEXITCODE -ne 0) { throw 'Runtime Test build failed' }
+
+$previousPath = $env:PATH
+try {
+    $nativeDirectory = Join-Path $sdk "native/$platform"
+    $env:PATH = "$nativeDirectory;$previousPath"
+    & .\build\Release\coakka_runtime_v2_native_evidence.exe smoke --requests 128
+    if ($LASTEXITCODE -ne 0) { throw 'Runtime Test smoke failed' }
+} finally {
+    $env:PATH = $previousPath
+}
+```
+
+A successful smoke run exits with status zero and prints a JSON result with
+Core version `3.3` and ABI `1`. Build output uses underscores in target names.
+The downloaded archive uses hyphenated executable names.
+
+The connection-policy executable covers `PER_EXCHANGE`, `BOUNDED_POOL`,
 `PERSISTENT_SINGLE_FLIGHT`, and `MULTIPLEXING`. It evaluates support from the
 runtime capability snapshot and requires unsupported modes to fail without
 changing active state. It does not load certificates or claim an active
@@ -112,8 +161,9 @@ claim Windows Bash execution. Native Windows CMake and exact app-local image
 execution are independently checked.
 
 Native fixture-owner controls use Core's opaque request reader and ask
-tickets. From this directory, select an extracted Core 3.3 SDK and a
-caller-owned build directory:
+tickets. This example takes a source-candidate installation that provides the
+`CoAkkaV2` package contract. For the public Core 3.3 archive and its
+`CoAkkaRuntimeNativeV2` package contract, use the build above.
 
 ```sh
 cmake -S . -B /external/owned/native-engine-controls \
@@ -235,7 +285,7 @@ executables receive the exact selected DLL app-local during their actual build.
 
 ## Native startup checks
 
-For an installed SDK with the startup contract, set
+For an installed source candidate with the `CoAkkaV2` startup contract, set
 `COAKKA_NATIVE_EVIDENCE_RUNTIME_PREFIX` to the absolute SDK path and
 `COAKKA_NATIVE_EVIDENCE_BUILD_DIR` to an existing, separate build directory.
 From the Publish root, run
@@ -291,7 +341,9 @@ or toolchain-sensitive sanitizer run as a per-change gate.
 Run `bash coakka-runtime/scripts/verify-native-evidence-source.sh` from the repository root
 to verify `SOURCE-MANIFEST.sha256`.
 
-## Run the historical published smoke test
+<a id="run-the-historical-published-smoke-test"></a>
+
+## Run the published smoke with the launcher
 
 From the root of a [coakka-publish checkout](https://github.com/phuong-tran/coakka-publish),
 run the launcher for your platform. It verifies the archive checksum before
@@ -310,10 +362,10 @@ $env:COAKKA_NATIVE_EVIDENCE_USE_PREBUILT = "1"
 ./coakka-runtime/coakka-runtime-test/run.ps1 smoke --requests 128
 ```
 
-A passing run exits with status 0 and prints one JSON result. The
-[1.3.4 release record](../../runtime/evidence/native/releases/1.3.4+dc6ec284/)
-identifies the package, platforms and available modes. Use that release to
-reproduce its smoke, pressure, stress and soak workloads.
+A passing run exits with status zero, prints one JSON result and reports
+Core 3.3, ABI 1. For the other checks, see the download and source options
+above. The [archived 1.3.4 release record](../../runtime/evidence/native/releases/1.3.4+dc6ec284/)
+preserves the package and workloads used in that earlier release.
 
 For loader, unsigned-library, Windows, macOS, Linux, and TLS/mTLS diagnosis,
 see [Troubleshooting](../../docs/coakka-runtime/operations/troubleshooting.md).
