@@ -19,6 +19,11 @@ records and versions.
 The standalone archive carries C ABI 1 and five native libraries built
 from `16bdd692f`. [Download and verify the SDK](releases/2026-12-02-core-runtime-3.3.md).
 
+### Android 3.3.1 preview
+
+The standalone AAR bundles Core 3.3 on all four Android ABIs.
+[Download, checksum and emulator scope](releases/2026-12-03-android-runtime-3.3.1-preview.md).
+
 ### Tauri Intents, Mojo and Zig 3.3.1
 
 Released 2026-12-02 as source archives with Core 3.3 and ABI 1.
