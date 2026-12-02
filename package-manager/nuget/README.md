@@ -8,7 +8,7 @@ Use the .NET 8 SDK or later. Add the package to your project or run the linked s
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| C# / .NET | [`dotnet add package CoAkka.Runtime --version 3.2.1`](https://www.nuget.org/packages/CoAkka.Runtime/3.2.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/csharp/registry-basic) |
+| C# / .NET | [`dotnet add package CoAkka.Runtime --version 3.3.1`](https://www.nuget.org/packages/CoAkka.Runtime/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/csharp/registry-basic) |
 
 ### CoAkka HTTP Runtime
 
@@ -25,7 +25,7 @@ Use the .NET 8 SDK or later. Add the package to your project or run the linked s
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
- · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-11-05-nuget-csharp-runtime-3.2.1.md)
+ · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-02-nuget-csharp-runtime-3.3.1.md)
  · [Machine-readable package record](current.json)
 
 For earlier versions and migration instructions, use the

@@ -1,6 +1,9 @@
 # CoAkka on npm
 
-Use the package for Node.js, Bun or Electron. Electron Runtime uses the exact Node.js dependency listed in its release record.
+For new Runtime applications, use the `coakka-runtime-*` package for your host.
+Existing applications can update their `coakka-v2-connector-*` dependency to
+3.3.1 and keep their imports. Electron gets Core from its exact dependency
+on `coakka-runtime-node@3.3.1`. The three linked Runtime samples pin 3.2.1.
 
 <!-- package-catalog -->
 
@@ -8,9 +11,12 @@ Use the package for Node.js, Bun or Electron. Electron Runtime uses the exact No
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Node.js | [`npm install coakka-v2-connector-node@3.2.1`](https://www.npmjs.com/package/coakka-v2-connector-node/v/3.2.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/node/registry-basic) |
-| Bun | [`bun add coakka-v2-connector-bun@3.2.1`](https://www.npmjs.com/package/coakka-v2-connector-bun/v/3.2.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/bun/registry-basic) |
-| Electron | [`npm install coakka-v2-connector-electron@3.2.1`](https://www.npmjs.com/package/coakka-v2-connector-electron/v/3.2.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/electron/registry-basic) |
+| Node.js | [`npm install coakka-runtime-node@3.3.1`](https://www.npmjs.com/package/coakka-runtime-node/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/node/registry-basic) |
+| Bun | [`bun add coakka-runtime-bun@3.3.1`](https://www.npmjs.com/package/coakka-runtime-bun/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/bun/registry-basic) |
+| Electron | [`npm install coakka-runtime-electron@3.3.1`](https://www.npmjs.com/package/coakka-runtime-electron/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/electron/registry-basic) |
+| Node.js (existing install name) | [`npm install coakka-v2-connector-node@3.3.1`](https://www.npmjs.com/package/coakka-v2-connector-node/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md#install-or-upgrade) |
+| Bun (existing install name) | [`npm install coakka-v2-connector-bun@3.3.1`](https://www.npmjs.com/package/coakka-v2-connector-bun/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md#install-or-upgrade) |
+| Electron (existing install name) | [`npm install coakka-v2-connector-electron@3.3.1`](https://www.npmjs.com/package/coakka-v2-connector-electron/v/3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md#install-or-upgrade) |
 
 ### CoAkka HTTP Runtime
 
@@ -30,7 +36,7 @@ Use the package for Node.js, Bun or Electron. Electron Runtime uses the exact No
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
- · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-11-05-npm-node-bun-electron-runtime-3.2.1.md)
+ · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md)
 
 For earlier versions and migration instructions, use the
 [Runtime changelog](../../docs/coakka-runtime/CHANGELOG.md).

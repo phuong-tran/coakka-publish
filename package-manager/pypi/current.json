@@ -4,30 +4,44 @@
   "packages": [
     {
       "surface": "runtime",
-      "package": "coakka-v2-connector",
-      "version": "3.2.1",
-      "url": "https://pypi.org/project/coakka-v2-connector/3.2.1/",
-      "native_generation": "3.2+f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45",
+      "package": "coakka-runtime-python",
+      "version": "3.3.1",
+      "url": "https://pypi.org/project/coakka-runtime-python/3.3.1/",
+      "requires_dist": "coakka-v2-connector==3.3.1",
       "artifacts": [
         {
-          "filename": "coakka_v2_connector-3.2.1-cp311-abi3-macosx_13_0_arm64.whl",
-          "sha256": "210178a92fcec3e2e0b16f80b04393a006ba408d65755a252aff527314a26d33"
+          "filename": "coakka_runtime_python-3.3.1-py3-none-any.whl",
+          "sha256": "a45fe6fa9b42a362e61cde36578631a9e3f60a839b6cd352ccada92569ddb107"
+        }
+      ],
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md"
+    },
+    {
+      "surface": "runtime",
+      "package": "coakka-v2-connector",
+      "version": "3.3.1",
+      "url": "https://pypi.org/project/coakka-v2-connector/3.3.1/",
+      "native_generation": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+      "artifacts": [
+        {
+          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-macosx_13_0_arm64.whl",
+          "sha256": "72cedb1da9d3b84111cfbf2097832b307fddfee30ce9e5ceba420725ea4bb4e1"
         },
         {
-          "filename": "coakka_v2_connector-3.2.1-cp311-abi3-manylinux_2_35_aarch64.whl",
-          "sha256": "d5ebda4527ad5f87164f7ff9467c6b22ec2061176cd23e5a4cc1fcbfa9aac7c4"
+          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
+          "sha256": "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c"
         },
         {
-          "filename": "coakka_v2_connector-3.2.1-cp311-abi3-manylinux_2_36_x86_64.whl",
-          "sha256": "3d28c0b5b8c9f474f8f1b156e18eae189179e76091242bef52b899910ca9ec6f"
+          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_x86_64.whl",
+          "sha256": "1ff3468becad7cd5393858e1d002fa5ef921c803a2e8b002c2e8aea8cbb62a46"
         },
         {
-          "filename": "coakka_v2_connector-3.2.1-cp311-abi3-win_amd64.whl",
-          "sha256": "ba950155f7e20c026524a4d2c4114c5588a009eaf14ebb8b12168f038c406775"
+          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-win_amd64.whl",
+          "sha256": "f96158e067ad1434d906ecccbd4f3483ad91cb31104046017a536cdcb3929b14"
         },
         {
-          "filename": "coakka_v2_connector-3.2.1-cp311-abi3-win_arm64.whl",
-          "sha256": "f24f6261e6faad5945b29e94aaa55c0ceef298c19ff7af9ea38eed50fd99e9ce"
+          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-win_arm64.whl",
+          "sha256": "0d8491a867271876cb73c347d8f97795cc99d719ccc6a98303f10e8062c268cf"
         }
       ],
       "platforms": [
@@ -37,7 +51,7 @@
         "windows-aarch64",
         "windows-x86_64"
       ],
-      "release_record": "../../docs/coakka-runtime/releases/2026-11-05-pypi-python-runtime-3.2.1.md"
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md"
     },
     {
       "surface": "logger",

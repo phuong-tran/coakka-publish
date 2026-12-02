@@ -6,8 +6,8 @@ does not retain native pointers or expose secret paths/material.
 
 ## Startup
 
-Version 3.2.1: connection intent is submitted at
-Core construction, not reapplied after Core freezes startup selection. Omitted
+In 3.3.1 the connector submits connection intent when Core constructs the
+instance and selects its startup configuration. Omitted
 connection/execution groups select Core AUTO/MULTIPLEXING. Construction failure
 preserves Core's status but has no active instance/apply-result record;
 `StartupTcpConnectionResult()` therefore returns null, even for explicit intent.
@@ -71,9 +71,10 @@ returns a structured rejection instead of silently discarding them.
 
 ## TLS Ownership And Reload
 
-The bundled Core 3.2 reports public TCP TLS and mTLS as unavailable.
-The reload example applies to a build that reports the required
-capabilities through `ReadRuntimeCapabilities()`.
+Version 3.3.1 bundles Core 3.3 with TCP TLS and mutual TLS. Plaintext is
+the default. Call `RuntimeHost.ReadRuntimeCapabilities()` to check support
+in the loaded library. The example rotates credentials for a host already
+running in TLS mode.
 
 ```csharp
 var result = runtime.ApplyTcpSecurity(new RuntimeTcpSecuritySpec(
@@ -94,9 +95,9 @@ BeagleBone, bare metal, industrial Android, and rotation semantics.
 
 ## Platforms And Troubleshooting
 
-The `3.2.1` package digest-verifies its five native payloads:
-`linux-arm64`, `linux-x64`, `osx-arm64`, `win-arm64` and `win-x64`, over
-Core `f9e5a632d` / ABI1. The exact package qualification record identifies
+The `3.3.1` package supplies five native payloads for Core 3.3 build
+`16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1. The runtime identifiers
+are `linux-arm64`, `linux-x64`, `osx-arm64`, `win-arm64` and `win-x64`. The exact package qualification record identifies
 which hosts have actually executed this package. Core private dependencies
 are absorbed; consumers do not install them separately.
 Payload presence is not execution evidence; exact connector and consumer
