@@ -8,7 +8,8 @@ For Runtime and HTTP Runtime, use GIL-enabled CPython 3.11 or later. The first-r
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Python | [`python -m pip install coakka-v2-connector==3.2.1`](https://pypi.org/project/coakka-v2-connector/3.2.1/) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/python/registry-basic) |
+| Python | [`python -m pip install coakka-runtime-python==3.3.1`](https://pypi.org/project/coakka-runtime-python/3.3.1/) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/python/registry-basic) |
+| Python (existing install name) | [`python -m pip install coakka-v2-connector==3.3.1`](https://pypi.org/project/coakka-v2-connector/3.3.1/) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/python/registry-basic) |
 
 ### CoAkka HTTP Runtime
 
@@ -25,7 +26,7 @@ For Runtime and HTTP Runtime, use GIL-enabled CPython 3.11 or later. The first-r
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
- · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-11-05-pypi-python-runtime-3.2.1.md)
+ · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md)
  · [Machine-readable package record](current.json)
 
 For earlier versions and migration instructions, use the

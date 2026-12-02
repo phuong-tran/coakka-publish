@@ -5,15 +5,15 @@
     {
       "surface": "runtime",
       "package": "CoAkka.Runtime",
-      "version": "3.2.1",
-      "url": "https://www.nuget.org/packages/CoAkka.Runtime/3.2.1",
-      "native_generation": "3.2+f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45",
+      "version": "3.3.1",
+      "url": "https://www.nuget.org/packages/CoAkka.Runtime/3.3.1",
+      "native_generation": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
       "minimum_dotnet_tfm": "net8.0",
       "tested_dotnet_tfms": [
         "net8.0"
       ],
-      "candidate_sha256": "d25366526b214f1079ec5222a30fa78635a4b7a71c9e9809f1fafcd7074539ce",
-      "registry_sha256": "827b3f84268ba117b9b5c83acb8d0f2192413e0b7a76a4a3e34ea9dfab03b573",
+      "candidate_sha256": "fcabd64f7ad405da5d54d37061f91b5ef227ebba30c4f0d7558efc11386d9587",
+      "registry_sha256": "b3eb1a6e0be9ea231e27a8f2dac527d7828ad88d92a192dcfa4c996c287fdbeb",
       "platforms": [
         "osx-arm64",
         "linux-arm64",
@@ -21,7 +21,8 @@
         "win-arm64",
         "win-x64"
       ],
-      "release_record": "../../docs/coakka-runtime/releases/2026-11-05-nuget-csharp-runtime-3.2.1.md"
+      "package_icon_sha256": "2e69771a6c92f28fe4e2ce4c93edaaefc0cc92d2b93ce8c784e143c025c85707",
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-02-nuget-csharp-runtime-3.3.1.md"
     },
     {
       "surface": "http runtime",

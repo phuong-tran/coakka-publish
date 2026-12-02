@@ -38,10 +38,10 @@ command, expected output and the application source, including how to close it.
 | Bun | [Bun first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/bun/registry-basic/README.md) |
 | Electron | [Electron first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/electron/registry-basic/README.md) |
 | Python | [Python first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/python/registry-basic/README.md) |
-| C# | [C# 3.2.1 install](../docs/coakka-runtime/releases/2026-11-05-nuget-csharp-runtime-3.2.1.md#install) |
+| C# | [C# 3.3.1 install](../docs/coakka-runtime/releases/2026-12-02-nuget-csharp-runtime-3.3.1.md#install) |
 | Kotlin | [Kotlin first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md#kotlin) |
 | Java | [Java first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md#java) |
-| Go | [Go first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/go/registry-basic/README.md) |
+| Go | [Go 3.3.1 install](../docs/coakka-runtime/releases/2026-12-02-go-runtime-3.3.1-github.md#install) |
 | Swift | [Swift first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/swift/registry-basic/README.md) |
 | Spring Boot | [Spring Boot first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#spring-boot) |
 | Quarkus | [Quarkus first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#quarkus) |
@@ -53,8 +53,8 @@ coordinates, or the catalogs below when choosing an archive.
 ## Published packages
 
 The [published package ledger](../docs/common/current-packages.md) owns exact
-versions and coordinates. **C# `CoAkka.Runtime 3.2.1` is available on NuGet**
-and **[Python `coakka-v2-connector==3.2.1` on PyPI](../docs/coakka-runtime/releases/2026-11-05-pypi-python-runtime-3.2.1.md)**. **[Node.js, Bun and Electron 3.2.1 are available on npm](../docs/coakka-runtime/releases/2026-11-05-npm-node-bun-electron-runtime-3.2.1.md).** **[Go 3.2.1 is available on GitHub](../docs/coakka-runtime/releases/2026-11-05-go-runtime-3.2.1-github.md)**. **[Swift 3.2.1 is available on GitHub](../docs/coakka-runtime/releases/2026-11-05-swift-runtime-3.2.1-github.md)**. **[JVM Runtime, Spring Boot and Quarkus 3.2.1 are published on Maven Central](../docs/coakka-runtime/releases/2026-11-05-jvm-spring-quarkus-runtime-3.2.1-maven-central.md)**.
+versions and coordinates. **[C# `CoAkka.Runtime 3.3.1` on NuGet](../docs/coakka-runtime/releases/2026-12-02-nuget-csharp-runtime-3.3.1.md)**
+and **[Python `coakka-runtime-python==3.3.1` on PyPI](../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md)**. **[Node.js, Bun and Electron 3.3.1 are available on npm](../docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md).** **[Go 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-go-runtime-3.3.1-github.md)**. **[Swift 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md)**. **[JVM Runtime, Spring Boot and Quarkus 3.3.1 are published on Maven Central](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md)**.
 The package ledger records the available version for each language and tool.
 
 | Application | Distribution and installation reference |
@@ -62,7 +62,7 @@ The package ledger records the available version for each language and tool.
 | Node.js, Bun, Electron | [npm coordinates and versions](../docs/common/current-packages.md) |
 | Python | [PyPI coordinate and version](../docs/common/current-packages.md) |
 | C# | [NuGet coordinate and version](../docs/common/current-packages.md) |
-| Kotlin / Java, Spring Boot, Quarkus | [Maven Central 3.2.1](../docs/coakka-runtime/releases/2026-11-05-jvm-spring-quarkus-runtime-3.2.1-maven-central.md) |
+| Kotlin / Java, Spring Boot, Quarkus | [Maven Central 3.3.1](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
 | C/C++ or source/archive consumers | [Native archive catalog](../runtime/native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
 
