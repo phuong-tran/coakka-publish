@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "product": "coakka-runtime-android",
+  "version": "3.3.1",
+  "release_status": "preview",
+  "distribution": "standalone_aar",
+  "archive": "coakka-runtime-android-3.3.1.aar",
+  "bytes": 11951985,
+  "sha256": "c554e3f3bd46166fefc840e66c3ebcc1e6eb40884d58779c9f12437f4d105f43",
+  "core_generation": "3.3",
+  "core_source_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "connector_source_commit": "8137d71ad05a770a28e2d16ff0b3aabfe6e7e287",
+  "core_abi": 1,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "native_sha256_by_abi": {
+    "arm64-v8a": {
+      "libcoakka_runtime_v2.so": "10c391a94d8c3067ad6b92a58a6d15d5d73af5b4cd5d95fdd5ceb501da4475c2",
+      "libcoakka_android_jni.so": "8e582bc4ce250684b865064859b8d006765a5cf35e016fe8336687d08d901979"
+    },
+    "armeabi-v7a": {
+      "libcoakka_runtime_v2.so": "24e0f636ef5353d08ea2e8131fc7da4e13d255db59a5a601227dd9d89df5001f",
+      "libcoakka_android_jni.so": "b8d0f25a0e692a073aceefca7d5bdc14c498fc5fd7fa51a4936490d8f4f6686e"
+    },
+    "x86": {
+      "libcoakka_runtime_v2.so": "1d4939886d9def80d863c59d50856f24dba02b8f6bae2375b70b1911894df4ed",
+      "libcoakka_android_jni.so": "9c82e612cbc9981c95128660d4ea1d0de06b0290465eca569df96e35d69640d5"
+    },
+    "x86_64": {
+      "libcoakka_runtime_v2.so": "242a3c48cb59513cbee6d6bf3604d68241dc5e2c909c911c675c7d81a446945b",
+      "libcoakka_android_jni.so": "44d20b3df21889c18535b37a83a6dd1901f5775cb93df667d9b15f5fb384e2e6"
+    }
+  },
+  "min_android_api": 24,
+  "min_compile_sdk": "36.1",
+  "emulator_qualification": [
+    {
+      "api": 24,
+      "abi": "x86_64",
+      "host": "Windows emulator",
+      "result": "installed_pass",
+      "checks": [
+        "runtime request/reply",
+        "startup and monitoring",
+        "pending ask close",
+        "File Lane",
+        "Stream Lane",
+        "TLS and mutual TLS on File and Stream"
+      ]
+    },
+    {
+      "api": 37,
+      "abi": "x86_64",
+      "host": "Windows emulator",
+      "result": "installed_pass",
+      "checks": [
+        "runtime request/reply",
+        "startup and monitoring",
+        "pending ask close",
+        "File Lane",
+        "Stream Lane"
+      ]
+    }
+  ],
+  "static_only_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86"
+  ]
+}

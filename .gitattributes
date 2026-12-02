@@ -12,3 +12,4 @@ coakka-runtime/coakka-runtime-test/** text eol=lf
 coakka-runtime/coakka-runtime-test/releases/**/*.tar.gz binary
 coakka-runtime/coakka-runtime-test/releases/**/*.zip binary
 coakka-http-runtime/native/releases/2.3.0/*.tar.gz binary
+coakka-runtime/android/releases/*/*.aar binary
