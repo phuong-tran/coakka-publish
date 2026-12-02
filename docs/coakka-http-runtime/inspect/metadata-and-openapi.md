@@ -86,9 +86,10 @@ The app remains responsible for validation, serialization and authorization.
 
 ## Current package integration
 
-The JavaScript, Python, Go, and JVM connectors expose route metadata in the
-published 2.0.1 packages. Attach it to the route declaration when building the
-service. The route metadata describes the handler's inputs and outputs.
+Attach route metadata to the route declaration when building the service.
+The route metadata describes the handler's inputs and outputs. A
+[runnable Node.js 2.3.1 example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
+shows route metadata and authenticated inspection with Inspect 2.3.0.
 
 | Connector | Route declaration |
 | --- | --- |
@@ -98,12 +99,11 @@ service. The route metadata describes the handler's inputs and outputs.
 | Kotlin and Java | Call `document(...)` with a `RouteApiMetadata` value after declaring the route. |
 | C and C++ | Initialize `coakka_http_host_route_api_metadata_t` and attach it to the route's `api_metadata` field in the focused `<coakka/http/host.h>` SDK. |
 
-Connector package tests verify metadata declarations and their effect on route
-snapshots. Connecting Inspect also requires a target that explicitly enables
-its authenticated read endpoint. Check the target package's supported setup
-and use the connection instructions in the installation guide. The
+Check your connector's release guide for its inspection capabilities.
+Connecting Inspect requires a target that explicitly enables its authenticated
+read endpoint. See the [Inspect installation and connection guide](../../../coakka-http-runtime/inspect/README.md). The
 [2.0.1 walkthrough](../../../coakka-http-runtime/inspect/walkthrough.md)
-runs a Node.js service, sends a real request and exports OpenAPI.
+retains the previous version's example and images.
 
 
 ## OpenAPI projection

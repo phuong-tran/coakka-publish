@@ -22,6 +22,13 @@ The addon archives have independent versions and compatibility contracts.
 The published bytes are mirrored from the
 [historical warehouse](../../runtime-addons/README.md). Each manifest states
 its required ABI family, Runtime features and qualified platform scope.
-Local Drop covers the three POSIX targets. Use the
+Local Drop covers the three POSIX targets.
+
+The minimum Runtime in an addon manifest is an admission requirement. It does
+not establish tested behavior with every later Core. The
 [public addon samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/addons)
-for exact consumer pins and execution instructions.
+pin Runtime 2.5.1 for their native fixtures. The
+[Runtime 3.0.0 checks](../../docs/coakka-runtime/guides/native-addons-runtime3.md)
+record separate Windows x86-64 and WSL2 evidence. Check the exact provider,
+platform and Runtime before adopting an addon with Core 3.3. The evidence
+linked here does not qualify the full addon matrix on Core 3.3.

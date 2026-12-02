@@ -38,6 +38,8 @@ inventory is not part of the consumer SDK. Language applications normally
 install the corresponding language package instead of selecting native images
 independently.
 
+[Package license map](../PACKAGE-LICENSE.md) · [Package licensing guide](../../docs/common/package-licensing.md)
+
 ## Choose an HTTP version
 
 The [C and C++ samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/protocol-listeners#c-and-c) build against the installed SDK.
