@@ -13,3 +13,8 @@ coakka-runtime/coakka-runtime-test/releases/**/*.tar.gz binary
 coakka-runtime/coakka-runtime-test/releases/**/*.zip binary
 coakka-http-runtime/native/releases/2.3.0/*.tar.gz binary
 coakka-runtime/android/releases/*/*.aar binary
+coakka-runtime/tools/**/releases/**/*.tar.gz binary
+coakka-runtime/tools/**/releases/**/*.zip binary
+coakka-runtime/addons/**/releases/**/*.tar.gz binary
+coakka-runtime/demos/**/releases/**/*.tar.gz binary
+coakka-http-runtime/inspect/releases/2.3.0/*.tar.gz binary

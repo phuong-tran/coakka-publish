@@ -98,7 +98,7 @@ addon bindings are not currently released. Add only the capability you need.
 
 [Understand the workflow](../docs/coakka-runtime/guides/runtime-addons.md) ·
 [Choose a provider example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/addons/README.md) ·
-[Package and compatibility catalog](../runtime-addons/README.md).
+[Package and compatibility catalog](addons/README.md).
 
 ## Runtime companion tools
 
@@ -113,8 +113,8 @@ independent of the connector package selected for your application.
 
 ## Tools, extensions and reference
 
-[Client and Inspect](../coakka-tools/README.md), [native Runtime tests](coakka-runtime-test/README.md)
-and [optional addons](../runtime-addons/README.md) have their own catalogs.
+[Client and Inspect](tools/README.md), [native Runtime tests](coakka-runtime-test/README.md)
+and [optional addons](addons/README.md) have their own catalogs.
 For configuration and operation, start with [Runtime documentation](../docs/coakka-runtime/README.md).
 [Release history](../docs/coakka-runtime/releases/README.md) records older identities.
 [Choose another product](../README.md).
