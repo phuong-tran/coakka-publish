@@ -123,7 +123,7 @@ before selecting one.
 
 [Understand the workflow](docs/coakka-runtime/guides/runtime-addons.md) ·
 [Choose a provider example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/addons/README.md) ·
-[Package and compatibility catalog](runtime-addons/README.md).
+[Package and compatibility catalog](coakka-runtime/addons/README.md).
 
 ## CoAkka Runtime Client and Inspect
 

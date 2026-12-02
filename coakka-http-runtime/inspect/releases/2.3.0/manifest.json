@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "product": "coakka-http-runtime-inspect",
+  "version": "2.3.0",
+  "core_generation": "2.3",
+  "host_abi": 10,
+  "source_commit": "f932409e7e3d79ab6359359b6d255c8ad8af9081",
+  "artifacts": [
+    {
+      "platform": "linux-aarch64",
+      "archive": "coakka-http-runtime-inspect-2.3.0-linux-aarch64.tar.gz",
+      "bytes": 4313414,
+      "sha256": "55845353505b6203297e2a0c5a86e04e25dca6fe5183f5830564c135b5c30820",
+      "tested_peer_sdk_sha256": "0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95",
+      "tested_peer_library_sha256": "a3dfd639bf144bbc663928c697af71a977f001e92392e0b47ec254ddf0c0133b"
+    },
+    {
+      "platform": "macos-aarch64",
+      "archive": "coakka-http-runtime-inspect-2.3.0-macos-aarch64.tar.gz",
+      "bytes": 3384257,
+      "sha256": "25c1977c98eb02a78b09eb57160160fbae41785e53ff3e8475fea4e7da8a7ec4",
+      "tested_peer_sdk_sha256": "8960077175c5d83ef4f5e3807e9a23ea41d61ab147dffe0f0365bfa3b761b697",
+      "tested_peer_library_sha256": "10837152c87738061666943c56c68cd2bcfed03815f381428088db3ffea683d1"
+    }
+  ]
+}

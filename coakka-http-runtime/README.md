@@ -119,7 +119,7 @@ See the [release notes](docs/release-2.3.1.md),
 Inspect can browse a service’s published routes, try requests and export
 OpenAPI. Its packages target macOS ARM64 and Linux ARM64. The service must
 enable inspection before the companion can connect.
-[Inspect 2.2.0 downloads and checksums](inspect/releases/2.2.0/) · [2.0.1 Node.js walkthrough](inspect/walkthrough.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
+[Inspect 2.3.0 downloads and checksums](inspect/releases/2.3.0/README.md) · [2.0.1 Node.js walkthrough](inspect/walkthrough.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
 
 ## Archived 1.0.0 feature packages
 
