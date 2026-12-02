@@ -11,8 +11,8 @@ coakka_require_command() {
   command -v "$1" >/dev/null 2>&1 || coakka_die "$2"
 }
 
-evidence_release="1.3.4+dc6ec284"
-evidence_version="1.3.4"
+evidence_release="3.3+16bdd692faf918d1a959c073ad20318392659f4b"
+evidence_version="3.3"
 coakka_evidence_tmp_dir=""
 
 coakka_cleanup_evidence_tmp_dir() {
@@ -118,7 +118,7 @@ run_from_prebuilt() {
   fi
   coakka_note "preparing published native runtime evidence runner platform=${platform}"
   artifact_name="coakka-runtime-native-evidence-v2-${evidence_version}-${platform}.tar.gz"
-  release_dir="${repo_root}/runtime/evidence/native/releases/${evidence_release}"
+  release_dir="${repo_root}/coakka-runtime/coakka-runtime-test/releases/${evidence_release}"
   (
     cd "${release_dir}"
     checksum="$(awk -v archive="${artifact_name}" '$2 == archive { print }' SHA256SUMS)"
@@ -157,10 +157,10 @@ elif [[ "${1:-}" == native-startup ||
   run_installed_native_candidate "${script_dir}" "${repo_root}" "$@"
 elif [[ "${COAKKA_NATIVE_EVIDENCE_USE_PREBUILT:-0}" == "1" ]]; then
   [[ -z "${COAKKA_NATIVE_EVIDENCE_RUNTIME_SOURCE_DIR:-}" ]] ||
-    coakka_die "Select one input. The historical published package cannot be combined with a current source directory."
+    coakka_die "Select one input. The published Core 3.3 runner cannot be combined with a current source directory."
   run_from_prebuilt "$@"
 elif [[ -n "${COAKKA_NATIVE_EVIDENCE_RUNTIME_SOURCE_DIR:-}" ]]; then
   run_from_source "$@"
 else
-  coakka_die "Select an installed SDK and build directory. Set COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1 to run the historical published package."
+  coakka_die "Select an installed SDK and build directory. Set COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1 to run the published Core 3.3 runner."
 fi

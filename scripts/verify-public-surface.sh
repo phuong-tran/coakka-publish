@@ -170,7 +170,7 @@ if any(manifest.get(key) != current[key] for key in ("version", "release", "arch
 platforms = manifest.get("platforms")
 if not isinstance(platforms, list) or not platforms:
     fail("current runtime native manifest requires a non-empty platform matrix")
-if platforms != [platform for platform in supported if platform in platforms]:
+if platforms != supported:
     fail("current runtime native manifest platform matrix is unsupported or non-canonical")
 if os.path.basename(artifact_rel) != manifest.get("archive"):
     fail("current runtime native manifest archive does not match the public artifact row")
@@ -712,7 +712,7 @@ if ! find "${repo_root}/runtime/native/releases" -mindepth 2 -maxdepth 2 \
 fi
 
 release_roots=()
-for release_root in coakka-logger coakka-runtime logger runtime runtime-addons cli demo samples; do
+for release_root in coakka-logger coakka-runtime coakka-http-runtime logger runtime runtime-addons cli demo samples; do
   if [[ -d "${repo_root}/${release_root}" ]]; then
     release_roots+=("${repo_root}/${release_root}")
   fi

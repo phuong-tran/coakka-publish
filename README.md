@@ -41,6 +41,13 @@ including a shared TLS port with MultiProtocol.
 [All HTTP Runtime packages](coakka-http-runtime/README.md) ·
 [What changed in 2.3.1](coakka-http-runtime/docs/release-2.3.1.md)
 
+## Native SDK downloads
+
+- [CoAkka Runtime Core 3.3](coakka-runtime/native/README.md) and
+  [Runtime Test](coakka-runtime/coakka-runtime-test/README.md)
+- [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md)
+- [Product layout and legacy locations](docs/common/product-layout.md)
+
 ## Try the Node–Python web demo
 
 Build a basket in your browser. Node.js sends it to a separate Python process,

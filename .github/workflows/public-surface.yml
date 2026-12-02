@@ -31,7 +31,7 @@ jobs:
             /coakka-runtime/coakka-runtime-test/
             /coakka-runtime/scripts/verify-native-evidence-source.sh
             /coakka-runtime/scripts/test-runtime-native-candidate.py
-            /runtime/evidence/native/releases/1.3.4+dc6ec284/
+            /coakka-runtime/coakka-runtime-test/releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/
 
       - name: Verify the test source inventory
         shell: bash

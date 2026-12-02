@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "product": "coakka-http-runtime-native",
+  "coreGeneration": "2.3",
+  "sdkVersion": "2.3.0",
+  "abi": 10,
+  "originalRelease": "https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.1",
+  "artifacts": [
+    {
+      "platform": "linux-aarch64",
+      "archive": "coakka-http-runtime-native-2.3.0-linux-aarch64.tar.gz",
+      "bytes": 4510608,
+      "sha256": "0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95",
+      "library": "lib/libcoakka_http_host.so",
+      "librarySha256": "a3dfd639bf144bbc663928c697af71a977f001e92392e0b47ec254ddf0c0133b"
+    },
+    {
+      "platform": "linux-x86_64",
+      "archive": "coakka-http-runtime-native-2.3.0-linux-x86_64.tar.gz",
+      "bytes": 4258125,
+      "sha256": "81d493d6acec4ad144ad344924d04907d9a0c52c1394f508e0cecfcb28a31488",
+      "library": "lib/libcoakka_http_host.so",
+      "librarySha256": "a62d174ff38510fc315615f23331fe5dad91459279e1ba35fc359655addf2046"
+    },
+    {
+      "platform": "macos-aarch64",
+      "archive": "coakka-http-runtime-native-2.3.0-macos-aarch64.tar.gz",
+      "bytes": 3462605,
+      "sha256": "8960077175c5d83ef4f5e3807e9a23ea41d61ab147dffe0f0365bfa3b761b697",
+      "library": "lib/libcoakka_http_host.2.3.0.dylib",
+      "librarySha256": "10837152c87738061666943c56c68cd2bcfed03815f381428088db3ffea683d1"
+    },
+    {
+      "platform": "windows-aarch64",
+      "archive": "coakka-http-runtime-native-2.3.0-windows-aarch64.tar.gz",
+      "bytes": 3021674,
+      "sha256": "169de9486f10ff1c005385215d05f4db6a3841b01980c27707d6ed01f6cd0023",
+      "library": "bin/coakka_http_host.dll",
+      "librarySha256": "85f5e0e67f0a0420448913a2442ab0bb43fb254901d67ad0e8c5033fe17f8eef"
+    },
+    {
+      "platform": "windows-x86_64",
+      "archive": "coakka-http-runtime-native-2.3.0-windows-x86_64.tar.gz",
+      "bytes": 3699161,
+      "sha256": "8608d0774340d287d5e126b2e8660ff9f7d64fa2d1237db6798439c9ea05800b",
+      "library": "bin/coakka_http_host.dll",
+      "librarySha256": "51851ce54c672bd91c4c260582c5e863bcbd0ac956a7dd464d2f09afc18d0dbb"
+    }
+  ]
+}

@@ -5,18 +5,22 @@ public C ABI. The suite checks request and reply, bounded admission, concurrent
 requests, route updates and shutdown. The File and Stream tests check their
 own transfer and lifecycle contracts.
 
-## Download and run Core 3.2
+## Download and run Core 3.3
 
 Choose the archive for your operating system and CPU. Each unsigned archive
-includes the matching Community Core 3.2 library and runs without a compiler.
+includes the matching Core 3.3 library and runs without a compiler.
 Verify the SHA-256 before extracting it.
 
-[Downloads and checksums](../../docs/coakka-runtime/releases/2026-11-05-core-runtime-test-3.2.md) ·
-[Run the smoke test](../../runtime/evidence/native/releases/3.2+f9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45/README.md#run-the-smoke-test)
+[Downloads and checksums](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/README.md) ·
+[Run the smoke test](releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/README.md#run-the-smoke-test)
+
+The Bash and PowerShell launchers use these archives when
+`COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1` is set. The release contains separate
+executables for concurrency, connection strategy, File Lane and Stream Lane.
 
 ## Build the current source
 
-Use the [Core 3.2 SDK](../../runtime/native/README.md) to build the suite
+Use the [Core 3.3 SDK](../native/README.md) to build the suite
 through C ABI 1. CMake checks that the public headers and matching library
 are available before building.
 
@@ -52,11 +56,11 @@ The source is intentionally small and separated by responsibility:
 
 ### Configure and build
 
-From this directory, point CMake at the extracted Core 3.2 SDK.
+From this directory, point CMake at the extracted Core 3.3 SDK.
 
 ```sh
 cmake -S . -B build \
-  -DCMAKE_PREFIX_PATH=/path/to/coakka-runtime-native-v2-3.2 \
+  -DCMAKE_PREFIX_PATH=/path/to/coakka-runtime-native-v2-3.3 \
   -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_NATIVE_STARTUP=ON
 cmake --build build --config Release
 ```
@@ -74,14 +78,14 @@ configuration directory:
   --threads 4 --requests 256 --generations 64
 ```
 
-The Core 3.2 SDK includes the File and Stream interfaces used by these tests.
+The Core 3.3 SDK includes the File and Stream interfaces used by these tests.
 To require both targets at configure time, set
 `COAKKA_NATIVE_EVIDENCE_REQUIRE_FILE_LANE=ON` and
 `COAKKA_NATIVE_EVIDENCE_REQUIRE_STREAM_LANE=ON`.
 
 For a multi-configuration generator, use `build/Release/` instead.
 
-The Core 3.2 SDK includes the Windows import libraries. When working with an
+The Core 3.3 SDK includes the Windows import libraries. When working with an
 older compatible SDK without import libraries, the harness can generate one
 from its public export list.
 
@@ -107,16 +111,15 @@ it does not duplicate Samples' repository-specific shell/bootstrap helpers or
 claim Windows Bash execution. Native Windows CMake and exact app-local image
 execution are independently checked.
 
-The private native candidate `2.5.1+f6b61768` has focused C11 fixture-owner
-controls using only Core's opaque request reader and ask tickets. From the
-repository root, select an exact installed `CoAkkaV2` prefix and an external,
-caller-owned build directory; no package download or Core rebuild is implied:
+Native fixture-owner controls use Core's opaque request reader and ask
+tickets. From this directory, select an extracted Core 3.3 SDK and a
+caller-owned build directory:
 
 ```sh
-cmake -S runtime-test -B /external/owned/native-engine-controls \
+cmake -S . -B /external/owned/native-engine-controls \
   -DCMAKE_BUILD_TYPE=Release \
   -DCOAKKA_NATIVE_EVIDENCE_RUNTIME_PACKAGE=CoAkkaV2 \
-  -DCOAKKA_NATIVE_EVIDENCE_RUNTIME_PREFIX=/exact/installed/native-candidate \
+  -DCOAKKA_NATIVE_EVIDENCE_RUNTIME_PREFIX=/exact/installed/core-3.3 \
   -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_NATIVE_STARTUP=ON
 cmake --build /external/owned/native-engine-controls --config Release \
   --target coakka_runtime_v2_native_engine_owner_tests \

@@ -84,7 +84,7 @@ Each first run shows the prerequisites, command and expected result.
 <!-- /package-catalog -->
 
 For CoAkka HTTP Runtime in C or C++, download the
-[Native SDK 2.3.0 and its SHA-256 checksums](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.1)
+[Native SDK 2.3.0 and its SHA-256 checksums](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases/2.3.0)
 and [build a native sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#c-and-c).
 
 ## Runtime source archives and previews
@@ -117,7 +117,7 @@ Test downloads and the 3.2.1 tools below carry their own Core versions.
 | Surface | Exact coordinate |
 | --- | --- |
 | Native C ABI | [Core 3.3 SDK and SHA-256](../coakka-runtime/releases/2026-12-02-core-runtime-3.3.md) |
-| Runtime Test | [Core 3.2 runner downloads and SHA-256](../coakka-runtime/releases/2026-11-05-core-runtime-test-3.2.md) |
+| Runtime Test | [Core 3.3 runner downloads and SHA-256](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-runtime/coakka-runtime-test/releases/3.3%2B16bdd692faf918d1a959c073ad20318392659f4b) |
 | Historical connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` |
 | coakka-client | [coakka-client 3.2.1](https://github.com/phuong-tran/coakka-publish/tree/86aa17f3d2af26bfd0faee3c02fbd9e82750592e/coakka-tools/coakka-client/releases/3.2.1%2Bf9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45) |
 | coakka-runtime-inspect | [coakka-runtime-inspect 3.2.1](https://github.com/phuong-tran/coakka-publish/tree/86aa17f3d2af26bfd0faee3c02fbd9e82750592e/coakka-tools/coakka-runtime-inspect/releases/3.2.1%2Bf9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45) |
@@ -134,7 +134,7 @@ Connector version `2.3.1` means Core generation `2.3`, connector revision
 See the [release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md) and
 [versioning guide](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md).
 
-For C, C++ or Go, download the [2.3.0 native SDK and SHA-256 checksums](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.1).
+For C, C++ or Go, download the [2.3.0 native SDK and SHA-256 checksums](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases/2.3.0).
 [Run a first request](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md).
 
 ## Runtime Addons

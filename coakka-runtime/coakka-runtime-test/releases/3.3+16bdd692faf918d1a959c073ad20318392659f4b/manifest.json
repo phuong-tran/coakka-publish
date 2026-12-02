@@ -1,0 +1,33 @@
+{
+  "schema": "coakka.runtime.native.evidence.release.v3",
+  "name": "coakka-runtime-native-evidence-v2",
+  "version": "3.3",
+  "release": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+  "candidateState": "sealed",
+  "sourceRepository": "https://github.com/phuong-tran/coakka-publish",
+  "sampleSourceDirectory": "coakka-runtime/coakka-runtime-test",
+  "sourceSnapshot": "a9eab54ad3e78b0e3e1a248e386d5121629e73e1",
+  "sourceManifestSha256": "ebf816558a8dbfffe8d1e4d0c96463e1cf78b0319a73be2c12c24fed452912fa",
+  "runtimeNativeName": "coakka-runtime-native-v2",
+  "runtimeNativeVersion": "3.3",
+  "runtimeNativeRelease": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+  "runtimeNativeSourceSnapshot": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "runtimeNativeManifest": "coakka-runtime/native/releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/manifest.json",
+  "runtimeNativeManifestSha256": "790a55c55fd886659b4df2691a26b297d64068b89ac6c2625415b3476c209137",
+  "runtimeNativeArchive": "coakka-runtime/native/releases/3.3+16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-native-v2-3.3.tar.gz",
+  "runtimeNativeArchiveSha256": "5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504",
+  "executables": [
+    "coakka-runtime-native-evidence",
+    "coakka-runtime-native-concurrency-evidence",
+    "coakka-runtime-native-connection-strategy-evidence",
+    "coakka-runtime-native-file-lane-evidence",
+    "coakka-runtime-native-stream-lane-evidence"
+  ],
+  "archives": [
+    {"platform":"linux-aarch64","archive":"coakka-runtime-native-evidence-v2-3.3-linux-aarch64.tar.gz","sha256":"4ef02d7f15d2dd76416a4778156ee831660e0057399549c2972027e048edb8e7","runtimeLibrarySha256":"caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d"},
+    {"platform":"linux-x86_64","archive":"coakka-runtime-native-evidence-v2-3.3-linux-x86_64.tar.gz","sha256":"5a02f13f0838566435cbfc307e6aa70e9456a1df15c899a07e2ab470eb26c5e3","runtimeLibrarySha256":"0af4847dccd278cce04223a04395250e6707947638783532cbec0ea5b7539cdf"},
+    {"platform":"macos-aarch64","archive":"coakka-runtime-native-evidence-v2-3.3-macos-aarch64.tar.gz","sha256":"496adf3da4751fdd8001d07bfd51ad34068979737c64f24e9c3b0d3e3e7b2726","runtimeLibrarySha256":"e54ec1ace0c74a2d82f1f58b9dac8f5213955236d1029e48d5df28a0b74e7021"},
+    {"platform":"windows-aarch64","archive":"coakka-runtime-native-evidence-v2-3.3-windows-aarch64.zip","sha256":"deb13f2c9d3ad68f42b6bb37b52fea5258c49d5d47acbb34a8ec01b830a8f920","runtimeLibrarySha256":"70ce99d8933bb167f451ea08d75ad8fae3967488e63398d83b50c81d96b63344"},
+    {"platform":"windows-x86_64","archive":"coakka-runtime-native-evidence-v2-3.3-windows-x86_64.zip","sha256":"a8c6a80447fc2b089eae41b198d7ae361a8de99eb9498a0ffd07472a3d392d19","runtimeLibrarySha256":"308ba485152288fbe722db0fdc74fb71c9b807fa0e0edfb3e1fd2818b8621aa8"}
+  ]
+}
