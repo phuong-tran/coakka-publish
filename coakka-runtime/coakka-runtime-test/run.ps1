@@ -9,8 +9,8 @@ param(
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
-$EvidenceRelease = "1.3.4+dc6ec284"
-$EvidenceVersion = "1.3.4"
+$EvidenceRelease = "3.3+16bdd692faf918d1a959c073ad20318392659f4b"
+$EvidenceVersion = "3.3"
 $ScriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepositoryRoot = (Resolve-Path (Join-Path $ScriptDirectory "../..")).Path
 $SystemTar = Join-Path $env:WINDIR "System32\tar.exe"
@@ -177,20 +177,20 @@ try {
     throw "Build this mode with a compatible installed SDK. See the coakka-runtime-test README."
   }
   if ($env:COAKKA_NATIVE_EVIDENCE_USE_PREBUILT -ne "1") {
-    throw "Build with a compatible installed SDK, or set COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1 to run the historical published package."
+    throw "Build with a compatible installed SDK, or set COAKKA_NATIVE_EVIDENCE_USE_PREBUILT=1 to run the published Core 3.3 runner."
   }
   if ($env:COAKKA_NATIVE_EVIDENCE_RUNTIME_PREFIX -or
       $env:COAKKA_NATIVE_EVIDENCE_BUILD_DIR -or
       $env:COAKKA_NATIVE_EVIDENCE_RUNTIME_SOURCE_DIR) {
-    throw "Select one input. The historical published package cannot be combined with a current SDK or source directory."
+    throw "Select one input. The published Core 3.3 runner cannot be combined with a current SDK or source directory."
   }
   $ExpectedSha256 = if ($Platform -eq "windows-aarch64") {
-    "3521ca0e83f86d140e19998452c2e4326b45bb03929e097c87acbb3cecbd5d89"
+    "deb13f2c9d3ad68f42b6bb37b52fea5258c49d5d47acbb34a8ec01b830a8f920"
   } else {
-    "03c91235ccaab00d77ba0c192fb893dd14eac056efdb8ee17fbcdc4cfadd701e"
+    "a8c6a80447fc2b089eae41b198d7ae361a8de99eb9498a0ffd07472a3d392d19"
   }
   $ArtifactName = "coakka-runtime-native-evidence-v2-$EvidenceVersion-$Platform.zip"
-  $ArtifactRelativePath = "runtime/evidence/native/releases/$EvidenceRelease/$ArtifactName"
+  $ArtifactRelativePath = "coakka-runtime/coakka-runtime-test/releases/$EvidenceRelease/$ArtifactName"
   $ArchivePath = Join-Path $TemporaryRoot "artifacts\$ArtifactName"
   $ExtractDirectory = Join-Path $TemporaryRoot "evidence"
   New-Item -ItemType Directory -Force -Path (Split-Path $ArchivePath) | Out-Null
@@ -212,6 +212,7 @@ try {
   }
 
   Write-EvidenceStatus "starting native runtime evidence mode=$Mode path=prebuilt platform=$Platform"
+  $env:PATH = "$(Join-Path $PackageRoot "native\$Platform");$env:PATH"
   $env:COAKKA_EVIDENCE_EXECUTION_PATH = "prebuilt"
   & $Executable $Mode @EvidenceArguments
   exit $LASTEXITCODE

@@ -131,18 +131,14 @@ public_manifest_path_for_label() {
 }
 
 verify_current_runtime_native_matrix() {
-  local artifact_rel release_dir manifest_rel
-  artifact_rel="$(public_manifest_path_for_label "runtime Native package")"
-  release_dir="$(dirname "${artifact_rel}")"
-  manifest_rel="${release_dir}/manifest.json"
-  require_file "${manifest_rel}"
-
-  python3 - "${repo_root}" "${artifact_rel}" "${manifest_rel}" <<'PY'
+  python3 - "${repo_root}" <<'PY'
+import hashlib
 import json
 import os
 import sys
+import tarfile
 
-repo_root, artifact_rel, manifest_rel = sys.argv[1:]
+repo_root, = sys.argv[1:]
 supported = [
     "linux-aarch64",
     "linux-x86_64",
@@ -155,28 +151,32 @@ def fail(message: str) -> None:
     print(f"[verify-public-surface] {message}", file=sys.stderr)
     raise SystemExit(1)
 
-with open(os.path.join(repo_root, manifest_rel), "r", encoding="utf-8") as handle:
+with open(os.path.join(repo_root, "coakka-runtime/native/current.json"), encoding="utf-8") as handle:
+    current = json.load(handle)
+version = current["version"]
+release = current["release"]
+archive_name = current["archive"]
+if (not release.startswith(version + "+") or "/" in release or "\\" in release
+        or archive_name != f"coakka-runtime-native-v2-{version}.tar.gz"):
+    fail("unsafe or inconsistent current Native SDK coordinate")
+release_dir = os.path.join("coakka-runtime/native/releases", release)
+artifact_rel = os.path.join(release_dir, archive_name)
+manifest_rel = os.path.join(release_dir, "manifest.json")
+with open(os.path.join(repo_root, manifest_rel), encoding="utf-8") as handle:
     manifest = json.load(handle)
+if any(manifest.get(key) != current[key] for key in ("version", "release", "archive", "sha256")):
+    fail("current Native SDK coordinate differs from the release manifest")
 
 platforms = manifest.get("platforms")
 if not isinstance(platforms, list) or not platforms:
     fail("current runtime native manifest requires a non-empty platform matrix")
-if platforms != [platform for platform in supported if platform in platforms]:
+if platforms != supported:
     fail("current runtime native manifest platform matrix is unsupported or non-canonical")
 if os.path.basename(artifact_rel) != manifest.get("archive"):
     fail("current runtime native manifest archive does not match the public artifact row")
 
-native_root = os.path.join(repo_root, "native")
-actual_dirs = [
-    platform for platform in supported
-    if os.path.isdir(os.path.join(native_root, platform))
-]
-if actual_dirs != platforms:
-    fail(
-        "root native platform matrix does not match current runtime manifest: "
-        f"expected={platforms} actual={actual_dirs}"
-    )
-
+package_root = f"{manifest['name']}-{manifest['version']}/native/"
+expected_paths = set()
 for platform in platforms:
     if platform.startswith("linux-"):
         library = "libcoakka_runtime_v2.so"
@@ -184,10 +184,16 @@ for platform in platforms:
         library = "libcoakka_runtime_v2.dylib"
     else:
         library = "libcoakka_runtime_v2.dll"
-    platform_root = os.path.join(native_root, platform)
-    entries = sorted(os.listdir(platform_root))
-    if entries != [library]:
-        fail(f"root native directory {platform} must contain exactly {library}: {entries}")
+    expected_paths.add(f"{package_root}{platform}/{library}")
+
+archive_path = os.path.join(repo_root, artifact_rel)
+with open(archive_path, "rb") as source:
+    if hashlib.file_digest(source, "sha256").hexdigest() != manifest.get("sha256"):
+        fail("current native SDK archive SHA-256 differs from its manifest")
+with tarfile.open(archive_path, "r:gz") as archive:
+    libraries = [member.name for member in archive if member.isfile() and member.name.startswith(package_root)]
+if len(libraries) != len(expected_paths) or set(libraries) != expected_paths:
+    fail("current native SDK archive does not contain the declared native matrix")
 PY
 }
 
@@ -706,7 +712,7 @@ if ! find "${repo_root}/runtime/native/releases" -mindepth 2 -maxdepth 2 \
 fi
 
 release_roots=()
-for release_root in coakka-logger coakka-runtime logger runtime runtime-addons cli demo samples; do
+for release_root in coakka-logger coakka-runtime coakka-http-runtime logger runtime runtime-addons cli demo samples; do
   if [[ -d "${repo_root}/${release_root}" ]]; then
     release_roots+=("${repo_root}/${release_root}")
   fi

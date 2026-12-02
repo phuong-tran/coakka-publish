@@ -164,6 +164,33 @@ EOF
     shasum -a 256 coakka-client-docker-demo-v2-1.3.1-linux-x86_64.tar.gz >SHA256SUMS
   )
 
+  local current_version="0.1.0"
+  local current_release="${current_version}+63c346e"
+  local package="coakka-runtime-native-v2-${current_version}"
+  local current_dir="${fixture}/coakka-runtime/native/releases/${current_release}"
+  mkdir -p "${current_dir}" "${fixture}/${package}"
+  cp -R "${fixture}/native" "${fixture}/${package}/native"
+  COPYFILE_DISABLE=1 tar -czf "${current_dir}/${package}.tar.gz" -C "${fixture}" "${package}"
+  local current_sha
+  current_sha="$(sha256_file "${current_dir}/${package}.tar.gz")"
+  cat >"${fixture}/coakka-runtime/native/current.json" <<EOF
+{"version":"${current_version}","release":"${current_release}","archive":"${package}.tar.gz","sha256":"${current_sha}"}
+EOF
+  cat >"${current_dir}/manifest.json" <<EOF
+{
+  "name": "coakka-runtime-native-v2",
+  "version": "${current_version}",
+  "release": "${current_release}",
+  "archive": "${package}.tar.gz",
+  "sha256": "${current_sha}",
+  "platforms": ["linux-aarch64", "linux-x86_64", "macos-aarch64", "windows-aarch64", "windows-x86_64"]
+}
+EOF
+  (
+    cd "${current_dir}"
+    shasum -a 256 "${package}.tar.gz" manifest.json >SHA256SUMS
+  )
+
   local logger_sha runtime_sha inspect_sha cli_sha demo_sha sample_sha
   logger_sha="$(sha256_file "${fixture}/logger/native/releases/test/coakka-logger-native-test.tar.gz")"
   runtime_sha="$(sha256_file "${fixture}/runtime/native/releases/0.1.0+63c346e/coakka-runtime-native-v2-0.1.0.tar.gz")"

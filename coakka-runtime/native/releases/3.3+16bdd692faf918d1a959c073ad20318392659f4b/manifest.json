@@ -1,0 +1,34 @@
+{
+  "name": "coakka-runtime-native-v2",
+  "version": "3.3",
+  "release": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+  "sourceSnapshot": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "profile": "enterprise-standard",
+  "archive": "coakka-runtime-native-v2-3.3.tar.gz",
+  "sha256": "5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504",
+  "platforms": [
+    "linux-aarch64",
+    "linux-x86_64",
+    "macos-aarch64",
+    "windows-aarch64",
+    "windows-x86_64"
+  ],
+  "headers": [
+    "include/coakka/v2/client.h",
+    "include/coakka/v2/control.h",
+    "include/coakka/v2/file_lane.h",
+    "include/coakka/v2/lane_grant.h",
+    "include/coakka/v2/message_value.h",
+    "include/coakka/v2/runtime.h",
+    "include/coakka/v2/runtime_auth.h",
+    "include/coakka/v2/runtime_distribution.h",
+    "include/coakka/v2/runtime_event_log.h",
+    "include/coakka/v2/runtime_monitor.h",
+    "include/coakka/v2/runtime_startup.h",
+    "include/coakka/v2/runtime_topology.h",
+    "include/coakka/v2/runtime_transport_config.h",
+    "include/coakka/v2/stream_lane.h",
+    "include/coakka/v2/transport.h",
+    "include/coakka/v2/utils.h"
+  ]
+}

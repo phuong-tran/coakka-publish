@@ -66,7 +66,8 @@ The package ledger records the available version for each language and tool.
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
 | Rust | [Rust 3.3.1 source archive](../docs/coakka-runtime/releases/2026-12-02-rust-runtime-3.3.1-source.md) |
 | Tauri Intents, Mojo, Zig | [3.3.1 source archives](../docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md) |
-| C/C++ or source/archive consumers | [Native archive catalog](../runtime/native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
+| C/C++ or source/archive consumers | [Native SDK](native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
+| Review and test the public C ABI | [Runtime Test with Core 3.3](coakka-runtime-test/README.md) |
 
 [Run the matching published example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/README.md)
 when trying a package. That page separates released samples from local candidates.

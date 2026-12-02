@@ -7,11 +7,9 @@ shared library. Native application business dispatch stays application-owned;
 HTTP I/O, route matching, admission, deadlines and authoritative state stay
 inside CoAkka HTTP Runtime.
 
-[Download SDK 2.3.0](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.1)
-and verify the SHA-256 for your target. SDK 2.3.0 implements Core generation
-2.3 and C ABI 10. The Go release carries the same complete SDK used by
-native C/C++ consumers; it does not require installing Go.
-[Archive hashes and verified targets](../../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md#verified-publication).
+[Download SDK 2.3.0 and its checksums](releases/2.3.0/README.md) for your
+target. SDK 2.3.0 implements Core generation 2.3 and C ABI 10.
+[Original publication and target evidence](../../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md#verified-publication).
 
 CoAkka HTTP Runtime is the embeddable HTTP server and client in the
 CoAkka ecosystem. The same native SDK powers the language connectors.

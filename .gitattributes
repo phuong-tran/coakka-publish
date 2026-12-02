@@ -7,3 +7,8 @@ coakka-http-runtime/native/releases/*/windows-*/lib/cmake/CoAkkaHttp/*.cmake -te
 # digests. Keep its source bytes stable when Windows enables core.autocrlf.
 coakka-http-runtime/runtime-test/** text eol=lf
 coakka-runtime/coakka-runtime-test/** text eol=lf
+
+# Release archives under the Runtime Test tree use the exact signed-off bytes.
+coakka-runtime/coakka-runtime-test/releases/**/*.tar.gz binary
+coakka-runtime/coakka-runtime-test/releases/**/*.zip binary
+coakka-http-runtime/native/releases/2.3.0/*.tar.gz binary
