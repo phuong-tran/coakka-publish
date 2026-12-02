@@ -111,12 +111,13 @@ APK installation. See the [Android preview record](../coakka-runtime/releases/20
 
 ## Runtime Artifact And Source-Package Entrypoints
 
-The standalone Core 3.2 SDK and Runtime Test archives are available for direct
-download. The 3.2.1 tools below bundle Core 3.2.
+The standalone Core 3.3 SDK is available for direct download. The Runtime
+Test downloads and the 3.2.1 tools below carry their own Core versions.
 
 | Surface | Exact coordinate |
 | --- | --- |
-| Native C ABI and Runtime Test | [Core 3.2 SDK, runner downloads and SHA-256](../coakka-runtime/releases/2026-11-05-core-runtime-test-3.2.md) |
+| Native C ABI | [Core 3.3 SDK and SHA-256](../coakka-runtime/releases/2026-12-02-core-runtime-3.3.md) |
+| Runtime Test | [Core 3.2 runner downloads and SHA-256](../coakka-runtime/releases/2026-11-05-core-runtime-test-3.2.md) |
 | Historical connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` |
 | coakka-client | [coakka-client 3.2.1](https://github.com/phuong-tran/coakka-publish/tree/86aa17f3d2af26bfd0faee3c02fbd9e82750592e/coakka-tools/coakka-client/releases/3.2.1%2Bf9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45) |
 | coakka-runtime-inspect | [coakka-runtime-inspect 3.2.1](https://github.com/phuong-tran/coakka-publish/tree/86aa17f3d2af26bfd0faee3c02fbd9e82750592e/coakka-tools/coakka-runtime-inspect/releases/3.2.1%2Bf9e5a632d2d046a5b4e89d5ce0c9042aee5c7b45) |

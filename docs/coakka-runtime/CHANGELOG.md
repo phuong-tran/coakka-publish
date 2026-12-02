@@ -14,6 +14,11 @@ names and [first runs](getting-started.md) for the current sample pins.
 Native SDK archives, companion tools and previews have their own release
 records and versions.
 
+### Native SDK 3.3
+
+The standalone archive carries C ABI 1 and five native libraries built
+from `16bdd692f`. [Download and verify the SDK](releases/2026-12-02-core-runtime-3.3.md).
+
 ### Tauri Intents, Mojo and Zig 3.3.1
 
 Released 2026-12-02 as source archives with Core 3.3 and ABI 1.
