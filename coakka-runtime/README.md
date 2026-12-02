@@ -64,6 +64,7 @@ The package ledger records the available version for each language and tool.
 | C# | [NuGet coordinate and version](../docs/common/current-packages.md) |
 | Kotlin / Java, Spring Boot, Quarkus | [Maven Central 3.3.1](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
+| Rust | [Rust 3.3.1 source archive](../docs/coakka-runtime/releases/2026-12-02-rust-runtime-3.3.1-source.md) |
 | C/C++ or source/archive consumers | [Native archive catalog](../runtime/native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
 
 [Run the matching published example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/README.md)
