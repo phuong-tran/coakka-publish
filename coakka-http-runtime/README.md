@@ -82,7 +82,7 @@ The package targets .NET 8 and includes all 5 native targets.
 
 ## Previous coordinated release: connector 2.2.1 and Core SDK 2.2.0
 
-[Release notes](docs/release-2.2.1.md) · [Native SDK downloads and SHA-256 checksums](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.2.1) · [Run an HTTP example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md)
+[Release notes](docs/release-2.2.1.md) · [Native SDK downloads and SHA-256 checksums](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.2.1) · [Run a 2.2.1 example](https://github.com/phuong-tran/coakka-samples/blob/96f5ebc80cc8cb0f7aecfe36d76aaf1ff76b7d26/coakka-http-runtime/protocol-listeners/README.md)
 
 | Host | Package |
 | --- | --- |
