@@ -139,7 +139,7 @@ bdbd1a8ea52a1bf36b10806658609685e538ea0b91ac1baae87b4482d99005ef  docs/coakka-lo
 cd8c202b2f1c1be1bd290bc7e6da763dd04dd4b2450184c2c73ac191834edcb2  docs/coakka-logger/releases/2026-08-17-go-logger-v1.2.6.md
 aa47b319a76b590708abeec2914f40b1810ecff4b637d7923574b52af08c7d6f  docs/coakka-logger/releases/2026-08-17-logger-jvm-maven-central-1.2.2.md
 06f8cb8b6702d39206b81f95d6b079e0e7af2f6d6369c084eee9d63db8cd3397  docs/coakka-logger/releases/README.md
-9acd3346d61d977f1e156f64378ba66c02627c2b8e61d9403789064c7fd76252  docs/coakka-runtime/CHANGELOG.md
+d73ed798f7709d6baa77d747e725071e7309f5fccacecdd5d48dc6200a592e65  docs/coakka-runtime/CHANGELOG.md
 05dcef25c0083965fc47ceffbea58d4ab1be5ea77b442fb3450655aca8d3a3f7  docs/coakka-runtime/README.md
 34517fb50ff479c8f42a118470ac7c362c28b971a183b180a08ea28049252fba  docs/coakka-runtime/assets/coakka-runtime-client.gif
 ae4e41f502fa0279a4d8a4bccbba09b73a8564b0b3115e0b06dbb496a9b72e7f  docs/coakka-runtime/assets/coakka-runtime-client.mp4
@@ -358,7 +358,8 @@ a8c101c37de53b1d733806619dd1c33b90857760520dbc49fdfee934af4bea99  docs/coakka-ru
 7bb62daf376a6de6d34798a23650fd81d114b9cfb6aaf002cab1bb3702ebb28c  docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md
 fa529cb96c4373b2e27be67f77d158caea091f9f208ce988677f1fc59939daca  docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md
 056d8fb5f32c6940c06001c49c7bda402e0be6e01adb7086df87b02be6dcde24  docs/coakka-runtime/releases/2026-12-03-android-runtime-3.3.1-preview.md
-9a74c2101c8681c7612f456714a6ebe74a96a784e1aadc4eb4588209a0fcaaf3  docs/coakka-runtime/releases/README.md
+00d4e6fc464b6cb09a2d1ea32a7d3264dbce30c3184f8eaa33770596f0ba5da4  docs/coakka-runtime/releases/2026-12-03-runtime-tools-3.3.1.md
+584cc9e5220ee4b6434eecb449cd44e1428bd92d13b2edc1837f98f3fcb0a10f  docs/coakka-runtime/releases/README.md
 27d8012fcd074da5f7ae199fb6d4331a0bb49dda4a413f478d92d127d0045e6c  docs/common/README.md
 2e69771a6c92f28fe4e2ce4c93edaaefc0cc92d2b93ce8c784e143c025c85707  docs/common/assets/brand/coakka-icon-dark.png
 2f45fbf0b6c2530f3fb23df60a0be2022422620eae55ed2b8514c79f01513957  docs/common/assets/brand/coakka-icon-dark.svg
