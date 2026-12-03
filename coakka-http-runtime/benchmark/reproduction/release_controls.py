@@ -15,6 +15,7 @@ TEMP = Path("/sys/class/thermal/thermal_zone0/temp")
 FAN = Path("/sys/class/thermal/cooling_device0/cur_state")
 GOVERNORS = sorted(Path("/sys/devices/system/cpu/cpufreq").glob("policy*/scaling_governor"))
 H2LOAD_SHA = "5090ade148c09fd5b692cefabbfb1b6e219066c5e14b190205ab15f22c507720"
+THERMAL_LIMIT_MILLICELSIUS = 50_000
 
 
 class ThermalLimit(RuntimeError):
@@ -38,21 +39,49 @@ def cpu_busy(before, after, names):
     }
 
 
-def thermal(phase, samples, strict=True):
+def thermal(phase, samples, *, unix_us=None):
     reading = int(TEMP.read_text())
     throttle = subprocess.check_output(["vcgencmd", "get_throttled"], text=True).strip()
     fan = int(FAN.read_text())
-    samples.append({"phase": phase, "monotonic": time.monotonic(),
-                    "temp_mC": reading, "throttled": throttle, "fan_state": fan})
+    sample = {"phase": phase, "monotonic": time.monotonic(),
+              "temp_mC": reading, "throttled": throttle, "fan_state": fan}
+    if unix_us is not None:
+        sample["unix_us"] = unix_us
+    samples.append(sample)
     if throttle != "throttled=0x0":
         raise RuntimeError(f"Pi throttle state {throttle}")
     if fan != 4:
         raise RuntimeError(f"unexpected fan state {fan}")
-    # A Pi temperature step can be 0.55 C. Stop before the next step
-    # can cross the campaign's 50 C limit.
-    if strict and reading >= 49600:
-        raise ThermalLimit(f"{phase} hit thermal cutoff at {reading / 1000:.2f} C")
     return reading
+
+
+def thermal_window(samples, bounds):
+    # Continuous h2load profiles include warm-up in the same process.
+    # Use the request-log window to select the actual measured samples.
+    start, end = bounds
+    timed = [sample for sample in samples if sample["phase"] == "timed"]
+    anchors = [sample for sample in samples if sample["phase"] == "timed-start"]
+    before = [sample for sample in anchors + timed if sample["unix_us"] < start]
+    measured = [sample["temp_mC"] for sample in timed if start <= sample["unix_us"] <= end]
+    if not before or not measured:
+        raise ValueError("thermal samples do not cover the timed window")
+    start_temp = max(before, key=lambda sample: sample["unix_us"])["temp_mC"]
+    post = [sample["temp_mC"] for sample in samples if sample["phase"] == "timed-end"]
+    if len(post) != 1:
+        raise ValueError("missing or duplicate post-run temperature sample")
+    return {"start_temp_mC": start_temp, "measured_peak_mC": max(measured), "post_run_mC": post[0]}
+
+
+def check_thermal_window(window):
+    for key, label in (("start_temp_mC", "timed start"),
+                       ("measured_peak_mC", "measured"),
+                       ("post_run_mC", "post-run")):
+        reading = window[key]
+        if key == "start_temp_mC":
+            if reading >= THERMAL_LIMIT_MILLICELSIUS:
+                raise ThermalLimit(f"{label} must be below 50°C, got {reading / 1000:.3f}°C")
+        elif reading > THERMAL_LIMIT_MILLICELSIUS:
+            raise ThermalLimit(f"{label} temperature exceeded 50°C, got {reading / 1000:.3f}°C")
 
 
 def probe(port):

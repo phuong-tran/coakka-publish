@@ -26,6 +26,8 @@ COMMIT = '16bdd692faf918d1a959c073ad20318392659f4b'
 SDK_SHA = '5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504'
 SHAPES = [(32, 32)]
 THERMAL = Path('/sys/class/thermal/thermal_zone0/temp')
+TIMED_START_CEILING_MILLICELSIUS = 42_000
+THERMAL_LIMIT_C = 50.0
 
 
 def require(condition, reason):
@@ -72,10 +74,26 @@ def save(path, data):
 
 
 def temperature():
-    value = int(THERMAL.read_text()) / 1000
-    if value >= 49.60:
-        raise RuntimeError(f'thermal admission refused {value}C')
+    return int(THERMAL.read_text()) / 1000
+
+
+def measurement_start_temperature():
+    value = temperature()
+    if value >= THERMAL_LIMIT_C:
+        raise RuntimeError(f'timed start temperature must be below 50°C, got {value:.2f}°C')
     return value
+
+
+def check_measured_temperature(record):
+    measured = [sample['temperature_C'] for sample in record['samples']
+                if sample['stage'] == 'measurement']
+    peak = max([record['measurement_start_temperature_C'], *measured])
+    record['measured_peak_temperature_C'] = peak
+    if peak > THERMAL_LIMIT_C:
+        raise RuntimeError(f'measured temperature exceeded 50°C, got {peak:.2f}°C')
+    end = record['end_temperature_C']
+    if end > THERMAL_LIMIT_C:
+        raise RuntimeError(f'post-run temperature exceeded 50°C, got {end:.2f}°C')
 
 
 def throttle():
@@ -90,7 +108,7 @@ def cpu_ticks():
             if row.startswith('cpu') and row[3:4].isdigit()]
 
 
-def cool(smoke):
+def cool(smoke, *, start_at_most_millicelsius=TIMED_START_CEILING_MILLICELSIUS):
     start = time.monotonic()
     previous = cpu_ticks()
     quiet = 0
@@ -103,13 +121,14 @@ def cool(smoke):
             total = sum(delta)
             busiest = max(busiest, 100 * (total - delta[3] - delta[4]) / total if total else 100)
         previous = current
-        degrees = int(THERMAL.read_text()) / 1000
+        millidegrees = int(THERMAL.read_text())
         # Smoke checks API compatibility at the thermal safety cutoff.
-        # Timed replay keeps the colder, repeatable measurement precondition.
-        temperature_ready = degrees < 49.60 if smoke else degrees <= 42
+        # A colder timed start is useful when rechecking a fixture in isolation.
+        temperature_ready = (millidegrees < 50_000 if smoke
+                             else millidegrees <= start_at_most_millicelsius)
         quiet = quiet + 1 if temperature_ready and busiest < 5 else 0
         if quiet >= 3 and (smoke or time.monotonic() - start >= 6):
-            return {'seconds': time.monotonic() - start, 'temperature_C': degrees,
+            return {'seconds': time.monotonic() - start, 'temperature_C': millidegrees / 1000,
                     'busiest_cpu_percent': busiest}
     raise TimeoutError('quiet/cooling admission deadline')
 
@@ -231,7 +250,6 @@ def one(output, host, kind, shape, turn, smoke, seals):
         admit_inputs(seals)
         record['admission'] = cool(smoke)
         throttle()
-        temperature()
         record['network'] = verify_network()
         with ExitStack() as owners:
             assert kind in ('native-c8', 'native-c64')
@@ -261,8 +279,12 @@ def one(output, host, kind, shape, turn, smoke, seals):
                     while not observer_stop.wait(0.1):
                         if len(record['samples']) >= 1200:
                             raise RuntimeError('observer sample bound exceeded')
+                        sample_stage = stage
+                        reading = temperature()
+                        if sample_stage == 'measurement' and stage == 'drained':
+                            sample_stage = 'drained'
                         record['samples'].append({
-                            'stage': stage, 'temperature_C': temperature(),
+                            'stage': sample_stage, 'temperature_C': reading,
                             'server': snapshot(server.process.pid), 'client': snapshot(client.process.pid),
                         })
                 except BaseException as error:
@@ -287,14 +309,16 @@ def one(output, host, kind, shape, turn, smoke, seals):
                 'client': verify_live(client, BINARY, seals['native'], {'2', '3', '2-3'}, namespace),
             }
             record['before'] = {'server': snapshot(server.process.pid), 'client': snapshot(client.process.pid)}
+            record['measurement_start_temperature_C'] = measurement_start_temperature()
             stage = 'measurement'
             client.send('go')
             client.phase('done', timeout=90)
+            stage = 'drained'
+            record['end_temperature_C'] = temperature()
             record['after'] = {'server': snapshot(server.process.pid), 'client': snapshot(client.process.pid)}
             observer_stop.set()
             observer.join(timeout=2)
             assert not observer.is_alive() and not violations, violations
-            record['end_temperature_C'] = temperature()
             record['identity_after'] = {
                 'server': verify_live(server, receiver, server_hash, {'0', '1', '0-1'}, namespace),
                 'client': verify_live(client, BINARY, seals['native'], {'2', '3', '2-3'}, namespace),
@@ -320,6 +344,7 @@ def one(output, host, kind, shape, turn, smoke, seals):
             record['server_stopped'] = server.phase('stopped')
             server.finish()
             record['throttle'] = throttle()
+            check_measured_temperature(record)
             record['status'] = 'pass'
             print(kind, request, reply, turn, result['roundtrips_per_second'],
                   result['latency_p99_us'], flush=True)

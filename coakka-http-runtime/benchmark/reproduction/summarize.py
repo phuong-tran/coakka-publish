@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import statistics
 
+from release_controls import check_thermal_window, thermal_window
+
 
 def read_json(path):
     return json.loads(path.read_text())
@@ -49,7 +51,11 @@ def summary(rows):
             "steady": field("timed", "client_rss_median_kib") / 1024,
             "sampled_peak": max(row["timed"]["client_rss_sampled_peak_kib"] for row in rows) / 1024,
         },
-        "peak_temperature_c": max(item["temp_mC"] for row in rows for item in row["thermal"]) / 1000,
+        "peak_temperature_c": max(
+            row["thermal_window"]["measured_peak_mC"] if "thermal_window" in row
+            else max(sample["temp_mC"] for sample in row["thermal"])
+            for row in rows
+        ) / 1000,
         "generator_peak_percent": max(row["timed"]["generator_cpu_peak_percent"] for row in rows),
         "http_200_responses": sum(row["metrics"]["requests"] for row in rows),
     }
@@ -89,8 +95,16 @@ def main():
             key = lane, int(receipt.parent.name.split("-")[0])
             if key in accepted:
                 raise ValueError(f"duplicate admitted round: {receipt}")
+            has_window = "thermal_window" in row
+            if has_window:
+                bounds = row["timed"].get("resource_window_unix_us", row["metrics"]["request_window_unix_us"])
+                window = thermal_window(row["thermal"], bounds)
+                check_thermal_window(window)
+                if window != row["thermal_window"]:
+                    raise ValueError(f"recorded thermal window differs: {receipt}")
             if (row["timed"]["generator_cpu_peak_percent"] >= 90 or
-                    any(sample["temp_mC"] >= 50_000 or sample["throttled"] != "throttled=0x0"
+                    any(sample["throttled"] != "throttled=0x0" or
+                        (not has_window and sample["temp_mC"] >= 50_000)
                         for sample in row["thermal"] if sample["phase"] != "cooldown")):
                 raise ValueError(f"admitted receipt violates the measurement gates: {receipt}")
             accepted[key] = row

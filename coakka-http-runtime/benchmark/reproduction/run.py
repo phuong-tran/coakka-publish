@@ -29,6 +29,9 @@ from release_controls import (
     reduce_log,
     sha,
     thermal,
+    thermal_window,
+    check_thermal_window,
+    THERMAL_LIMIT_MILLICELSIUS,
     timed_counts,
     write_json,
 )
@@ -104,7 +107,7 @@ def cooldown(trace, ceiling_millicelsius):
         before = read_cpu()
         time.sleep(1)
         busy = cpu_busy(before, read_cpu(), before)
-        temperature = thermal("cooldown", trace, strict=False)
+        temperature = thermal("cooldown", trace)
         trace[-1]["busy_by_cpu"] = busy
         clean = clean + 1 if temperature <= ceiling_millicelsius and max(busy.values()) <= 5 else 0
         if clean >= 3 and time.monotonic() - start >= 30:
@@ -230,6 +233,9 @@ def load(command, seconds, server, trace, log, phase):
     samples, intervals = [], []
     started = last_cpu = time.monotonic()
     observer_cpu = time.process_time()
+    initial = thermal(f"{phase}-start", trace, unix_us=time.time_ns() // 1000)
+    if initial >= THERMAL_LIMIT_MILLICELSIUS:
+        raise ThermalLimit(f"{phase} must start below 50°C, got {initial / 1000:.2f}°C")
     with log.open("w") as output:
         client = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT,
                                   start_new_session=True)
@@ -244,11 +250,12 @@ def load(command, seconds, server, trace, log, phase):
                     client.returncode = os.waitstatus_to_exitcode(status)
                     require(client.returncode == 0, f"native generator exited {client.returncode}")
                     break
-                thermal(phase, trace)
+                observed_at = time.time_ns() // 1000
+                thermal(phase, trace, unix_us=observed_at)
                 require(processes(server.pid) == members, "server process membership changed")
                 sample = {
                     "seconds": now - started,
-                    "unix_us": time.time_ns() // 1000,
+                    "unix_us": observed_at,
                     "server": process_metrics(members),
                 }
                 try:
@@ -446,8 +453,11 @@ def run_attempt(lane, name, destination, warm_before_millicelsius, check_only, o
                     window = (first_row_start + 5_000_000, first_row_start + 15_000_000)
                 receipt["metrics"] = reduce_log(latency_log, expected, window)
                 receipt["http_200_total"] = expected
+                bounds = window or receipt["metrics"]["request_window_unix_us"]
+                receipt["thermal_window"] = thermal_window(trace, bounds)
+                check_thermal_window(receipt["thermal_window"])
                 if profile != "separate":
-                    measure_request_window(receipt["timed"], window or receipt["metrics"]["request_window_unix_us"])
+                    measure_request_window(receipt["timed"], bounds)
                 receipt["request_log_sha256"] = sha(latency_log)
                 measured = receipt["metrics"]["requests"]
                 require((0 < measured < expected) if window else measured == expected,
@@ -566,6 +576,7 @@ def main():
             "native_generator_sha256": H2LOAD_SHA,
             "runner_sha256": sha(__file__),
             "cooldown_start_ceilings_mC": ceilings,
+            "thermal_limit_mC": THERMAL_LIMIT_MILLICELSIUS,
             "server_cpus": sorted(SERVER_CPUS),
             "generator_cpus": sorted(LOAD_CPUS),
             "governors_before": original,
