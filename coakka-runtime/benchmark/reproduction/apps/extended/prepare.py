@@ -183,7 +183,7 @@ def prepare_electron(root, manifest, archives, executable):
 def prepare_tauri(root, manifest, archive, rust_bin, cargo_home, target_cache):
     app = root / "app"
     installed = app / "installed"
-    helper = package_tool(archive, "coakka-runtime-tauri-intents-3.3.1-source/rust/tools/package_tools.py",
+    helper = package_tool(archive, f"coakka-runtime-tauri-intents-{manifest['version']}-source/rust/tools/package_tools.py",
                           root / "package_tools.py")
     expected = manifest["packages"][0]["sha256"]
     run([sys.executable, "-B", helper, "unpack", archive, expected, installed], root)
