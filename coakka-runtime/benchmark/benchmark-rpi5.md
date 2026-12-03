@@ -65,8 +65,20 @@ Every run starts a fresh server. The controller waits at least six seconds
 and requires three consecutive idle readings at or below 42°C, with
 busiest-CPU activity under 5%. The client performs a five-second serial
 warm-up. It submits new requests for ten seconds and drains the outstanding
-requests before ending the timed window. The controller stops at 49.60°C
-and requires `throttled=0x0`.
+requests before ending the timed window. The published 3.3 turns used a
+49.60°C cutoff and required `throttled=0x0`.
+
+### Temperature admission for new runs
+
+The Raspberry Pi 5 must be below 50°C immediately before measurement.
+A sample above 50°C during measurement or at the immediate post-run
+reading excludes the turn. Exactly 50°C is eligible at either of those
+points. The receipt records the temperature before measurement, the
+measured peak and the immediate post-run reading separately. Require
+`throttled=0x0` and keep the colder cooldown ceiling for repeatability.
+
+[Pi setup and run guide](../../docs/pi5-benchmark-quickstart.md) ·
+[Reproduction and recheck results](../../docs/pi5-benchmark-reproduction-2026-12-03.md)
 
 ## Metrics and accounting
 

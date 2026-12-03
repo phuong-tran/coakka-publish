@@ -39,11 +39,22 @@ Release confirmation warms up with a separate client. Frameworks, Bun.serve and 
 JVM comparison warm up on the measured connections. The JVM uses three 30-second
 warm-ups plus a distinct 40-second check. The Node/Bun CPU campaign uses seconds
 5 through 15 of a 17-second load, anchored to the first request log entry. Every
-measured window is 10 seconds. Admit only cooled runs below 50°C with clear
-firmware throttle flags. The runner stops at 49.60°C to allow for sensor
-quantization. A colder pre-launch ceiling can be set for retries. Each
-receipt records its warm-up profile, observed temperatures and, when set,
-the pre-launch ceiling.
+measured window is 10 seconds. The published 2.3.1 turns used a 49.60°C
+cutoff and required clear firmware throttle flags. A colder pre-launch
+ceiling can be set for retries. Each receipt records its warm-up profile
+and pre-launch ceiling.
+
+### Temperature admission for new runs
+
+The Raspberry Pi 5 must be below 50°C immediately before measurement.
+A sample above 50°C during measurement or at the immediate post-run
+reading excludes the turn. Exactly 50°C is eligible at either of those
+points. The receipt records the temperature before measurement, the
+measured peak and the immediate post-run reading separately. Require
+`throttled=0x0` and keep the colder cooldown ceiling for repeatability.
+
+[Pi setup and run guide](../../docs/pi5-benchmark-quickstart.md) ·
+[Reproduction and recheck results](../../docs/pi5-benchmark-reproduction-2026-12-03.md)
 
 ## Metrics and accounting
 
