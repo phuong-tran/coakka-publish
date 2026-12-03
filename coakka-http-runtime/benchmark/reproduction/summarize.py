@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize only admitted runs and expose every uncovered matrix row."""
+"""Summarize admitted runs for the full matrix or a selected group."""
 
 import argparse
 import json
@@ -59,12 +59,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("result_dirs", type=Path, nargs="+")
     parser.add_argument("--matrix", type=Path, default=Path(__file__).with_name("matrix.json"))
-    parser.add_argument("--complete", action="store_true")
+    parser.add_argument("--lane", action="append", default=[],
+                        help="select a fixture to report (repeat for more fixtures)")
+    parser.add_argument("--complete", action="store_true",
+                        help="require three admitted runs for every reported fixture")
     args = parser.parse_args()
     lanes = read_json(args.matrix)["lanes"]
     ids = {lane["id"] for lane in lanes}
     if len(ids) != len(lanes):
         raise ValueError("matrix contains duplicate lanes")
+    requested = set(args.lane) or ids
+    if unknown := requested - ids:
+        parser.error("unknown fixture: " + ", ".join(sorted(unknown)))
     accepted = {}
     for directory in args.result_dirs:
         host = read_json(directory / "host.json")
@@ -74,11 +80,15 @@ def main():
             row = read_json(receipt)
             if row["outcome"] != "admitted":
                 continue
-            verify_isolated_receipt(row, receipt)
             lane = row["lane"]
+            if lane not in ids:
+                raise ValueError(f"unknown fixture in receipt: {receipt}")
+            if lane not in requested:
+                continue
+            verify_isolated_receipt(row, receipt)
             key = lane, int(receipt.parent.name.split("-")[0])
-            if lane not in ids or key in accepted:
-                raise ValueError(f"unknown lane or duplicate admitted round: {receipt}")
+            if key in accepted:
+                raise ValueError(f"duplicate admitted round: {receipt}")
             if (row["timed"]["generator_cpu_peak_percent"] >= 90 or
                     any(sample["temp_mC"] >= 50_000 or sample["throttled"] != "throttled=0x0"
                         for sample in row["thermal"] if sample["phase"] != "cooldown")):
@@ -86,6 +96,8 @@ def main():
             accepted[key] = row
     results = []
     for lane in lanes:
+        if lane["id"] not in requested:
+            continue
         rows = [row for (name, _), row in accepted.items() if name == lane["id"]]
         result = {**lane, "admitted": len(rows)}
         if len(rows) == 3:
