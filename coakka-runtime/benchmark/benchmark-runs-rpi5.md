@@ -172,6 +172,21 @@ All six turns passed with 5,043,341 validated measured replies, zero failed term
 
 ## Tauri
 
+### Tauri 3.3.2
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 86,936 | 549,458 | 10.000 | 54,944.8 | 0.137 / 0.292 | 133.2 | 137.9 | 197.72 / 197.73 | 25.91 / 25.91 | 44.10 / 47.95 / 48.50 |
+| 1 | 64 | 86,850 | 469,932 | 10.001 | 46,986.4 | 1.426 / 2.196 | 87.8 | 106.6 | 197.70 / 197.72 | 29.80 / 30.27 | 43.00 / 47.40 / 44.65 |
+| 2 | 64 | 84,454 | 460,788 | 10.001 | 46,071.9 | 1.434 / 2.270 | 81.9 | 101.9 | 197.67 / 197.67 | 30.14 / 30.42 | 45.20 / 47.40 / 45.20 |
+| 2 | 8 | 81,651 | 536,058 | 10.000 | 53,605.0 | 0.142 / 0.266 | 128.6 | 139.1 | 197.66 / 197.66 | 25.89 / 25.89 | 44.10 / 48.50 / 47.40 |
+| 3 | 8 | 87,396 | 567,501 | 10.000 | 56,749.2 | 0.134 / 0.253 | 134.8 | 141.5 | 197.62 / 197.62 | 25.91 / 25.91 | 44.10 / 49.60 / 48.50 |
+| 3 | 64 | 80,930 | 466,413 | 10.002 | 46,633.3 | 1.439 / 2.180 | 89.6 | 105.9 | 197.61 / 197.61 | 29.64 / 30.14 | 44.10 / 47.40 / 46.30 |
+
+All six turns passed with 3,050,150 validated measured replies, zero failed terminal outcomes and clear throttle flags. CPU percentages use 100% for one CPU. Peak RSS is sampled.
+
+### Tauri 3.3.1
+
 | Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Admission / peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 8 | 85,851 | 551,455 | 10.000 | 55,144.5 | 0.137 / 0.260 | 131.9 | 139.1 | 198.12 / 198.12 | 25.89 / 25.89 | 41.90 / 49.05 |

@@ -195,17 +195,19 @@ main-process intent API.
 
 ## Tauri
 
+Native C → Tauri Intents **3.3.2** exercises the trusted application
+dispatcher. Each envelope carries a 32 B serialized JSON string per
+direction. The nested Rust connector is 3.3.2.
+
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 55,144.5 | 54,630.1–55,856.8 | 0.260 | 131.9 | 139.1 | 198.12 / 198.14 | 25.91 / 25.91 | 49.05 |
-| 64 | 47,739.2 | 46,883.8–48,416.9 | 2.247 | 92.1 | 108.6 | 198.11 / 198.20 | 29.84 / 30.36 | 47.95 |
+| 8 | 54,944.8 | 53,605.0–56,749.2 | 0.266 | 133.2 | 139.1 | 197.66 / 197.73 | 25.91 / 25.91 | 49.60 |
+| 64 | 46,633.3 | 46,071.9–46,986.4 | 2.196 | 87.8 | 105.9 | 197.67 / 197.72 | 29.80 / 30.42 | 47.40 |
 
-[Individual Tauri runs](benchmark-runs-rpi5.md#tauri)
+[Individual Tauri runs and historical 3.3.1 results](benchmark-runs-rpi5.md#tauri) · [Reproduction fixture](reproduction/README.md)
 
-The Tauri service handles a 32 B typed JSON payload through its Runtime
-intent dispatcher. Tauri uses the Rust connector, so improvements there may
-also benefit Tauri. Profiling the Rust path and JSON
-work will show where Tauri has room to improve.
+There is still room to profile the dispatcher and its JSON projection.
+The desktop WebView's interactive request-generation path has a different workload.
 
 ## Coverage
 

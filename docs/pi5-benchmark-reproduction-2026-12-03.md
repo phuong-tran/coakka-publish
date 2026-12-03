@@ -2,15 +2,16 @@
 
 The December 3, 2026 recheck admitted **3/3 HTTP Native C turns**, **3/3
 HTTP Native C++ turns**, and **3/3 Kestrel turns** under the 50°C rule.
-CoAkka Runtime Tauri completed all six turns at C8 and C64.
+The original Tauri 3.3.1 recheck completed all six turns at C8 and C64.
 
 [Reproduction guide](pi5-benchmark-quickstart.md) ·
 [Published CoAkka Runtime results](../coakka-runtime/benchmark/README.md) ·
 [Published CoAkka HTTP Runtime results](../coakka-http-runtime/benchmark/README.md)
 
+- [Runtime Tauri 3.3.2 replay](#coakka-runtime-33-tauri-332-replay)
 - [Runtime Rust 3.3.2 replay](#coakka-runtime-33-rust-332-replay)
 - [50°C rechecks](#isolated-temperature-rechecks)
-- [CoAkka Runtime 3.3](#coakka-runtime-33-tauri-rechecks)
+- [Runtime Tauri 3.3.1 rechecks](#coakka-runtime-33-tauri-rechecks)
 - [CoAkka HTTP Runtime 2.3.1](#coakka-http-runtime-231-rechecks)
 - [Board and workload setup](#coverage-and-thermal-admission)
 
@@ -43,6 +44,36 @@ method. Follow the [Rust prepare and run commands](../coakka-runtime/benchmark/r
 | 3 | 64 | 118,927 | 851,676 | 10.001 | 85,158.2 | 0.759 / 1.031 | 124.0 | 116.2 | 22.81 / 22.81 | 28.89 / 29.05 | 45.20 / 47.95 / 46.30 |
 
 All six turns passed with 5,043,341 validated measured replies, zero failed terminal outcomes and `throttled=0x0`. CPU percentages use 100% for one fully used CPU. Peak RSS is sampled resident memory. The cooldown target was 42°C.
+
+## CoAkka Runtime 3.3 Tauri 3.3.2 replay
+
+A clean checkout at `cedac82c4346b1a219cb5428474984fb2afaeb88` ran the public Runtime Test 3.3
+Linux ARM64 smoke with 128 requests. The Tauri fixture built with Rust 1.92.0
+from source archive SHA-256 `ffe3a7621b2f3522b0a175063e4141f9e8369dd26a11d4c562be8fbee472f29d`, which bundles
+Rust 3.3.2. Both endpoints loaded Core image SHA-256 `caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d`.
+
+The C generator and Tauri dispatcher used isolated TCP loopback, 32 B of
+serialized JSON per envelope direction, two CPUs per endpoint and the
+default multiplex connection with the reply cache off. Each measured
+turn used five seconds of warm-up and ten measured seconds plus drain. The
+cooldown target was 42°C. Server CPU and RSS cover the owned process tree.
+[Public fixture and commands](../coakka-runtime/benchmark/reproduction/README.md)
+
+| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 54,944.8 | 53,605.0–56,749.2 | 0.266 | 133.2 | 139.1 | 197.66 / 197.73 | 25.91 / 25.91 | 49.60 |
+| 64 | 46,633.3 | 46,071.9–46,986.4 | 2.196 | 87.8 | 105.9 | 197.67 / 197.72 | 29.80 / 30.42 | 47.40 |
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 86,936 | 549,458 | 10.000 | 54,944.8 | 0.137 / 0.292 | 133.2 | 137.9 | 197.72 / 197.73 | 25.91 / 25.91 | 44.10 / 47.95 / 48.50 |
+| 1 | 64 | 86,850 | 469,932 | 10.001 | 46,986.4 | 1.426 / 2.196 | 87.8 | 106.6 | 197.70 / 197.72 | 29.80 / 30.27 | 43.00 / 47.40 / 44.65 |
+| 2 | 64 | 84,454 | 460,788 | 10.001 | 46,071.9 | 1.434 / 2.270 | 81.9 | 101.9 | 197.67 / 197.67 | 30.14 / 30.42 | 45.20 / 47.40 / 45.20 |
+| 2 | 8 | 81,651 | 536,058 | 10.000 | 53,605.0 | 0.142 / 0.266 | 128.6 | 139.1 | 197.66 / 197.66 | 25.89 / 25.89 | 44.10 / 48.50 / 47.40 |
+| 3 | 8 | 87,396 | 567,501 | 10.000 | 56,749.2 | 0.134 / 0.253 | 134.8 | 141.5 | 197.62 / 197.62 | 25.91 / 25.91 | 44.10 / 49.60 / 48.50 |
+| 3 | 64 | 80,930 | 466,413 | 10.002 | 46,633.3 | 1.439 / 2.180 | 89.6 | 105.9 | 197.61 / 197.61 | 29.64 / 30.14 | 44.10 / 47.40 / 46.30 |
+
+All six turns passed with 3,050,150 validated measured replies, zero failed terminal outcomes and clear throttle flags. CPU percentages use 100% for one CPU. Peak RSS is sampled.
 
 ## Isolated temperature rechecks
 
