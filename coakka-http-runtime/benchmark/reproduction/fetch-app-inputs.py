@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch the pinned HTTP app-host inputs from their public distributions."""
 
+import argparse
 import json
 from pathlib import Path
 from urllib.request import urlopen
@@ -36,10 +37,18 @@ def download_link(name, digest):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--package", help="fetch just this filename from inputs.sha256")
+    args = parser.parse_args()
+    entries = [row.split("  ", 1)
+               for row in (ROOT / "inputs.sha256").read_text().splitlines()]
+    if args.package:
+        entries = [(digest, name) for digest, name in entries if name == args.package]
+        if len(entries) != 1:
+            parser.error(f"package must appear exactly once in inputs.sha256: {args.package}")
     target = ROOT / "inputs"
     target.mkdir(exist_ok=True)
-    for row in (ROOT / "inputs.sha256").read_text().splitlines():
-        digest, name = row.split("  ", 1)
+    for digest, name in entries:
         if Path(name).name != name or name in ("", ".", ".."):
             raise ValueError(f"invalid package filename: {name}")
         destination = target / name

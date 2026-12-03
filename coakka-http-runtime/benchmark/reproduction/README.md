@@ -73,6 +73,35 @@ rounds. The reducer checks the isolated namespace,
 thermal evidence, generator headroom and loaded identities before reducing
 any timed cohort.
 
+## Run Python by itself
+
+From the checkout root, enter `coakka-http-runtime/benchmark/reproduction`.
+Check the source manifest and run `bash prepare.sh` once. This installs the
+verified public SDK and builds the native fixtures. If you already prepared
+the native fixtures in that directory, use the existing build and start at
+`prepare-release-hosts.sh`.
+
+On Debian 13, install Python 3.13 and `python3.13-venv`. The Python-only
+preparation downloads the pinned ARM64 wheel from PyPI, verifies its SHA-256
+and installs it into a local virtual environment in `python-release-host`.
+
+```sh
+sha256sum --strict --check source.sha256
+bash prepare.sh
+BENCHMARK_PYTHON="$(command -v python3.13)" bash prepare-release-hosts.sh --python-only
+bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
+  --lane python-coakka --check --out "$PWD/python-smoke"
+bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
+  --lane python-coakka --out "$PWD/python-results"
+python3 -B summarize.py --lane python-coakka --complete python-results \
+  > python-results/summary.json
+cat python-results/summary.json
+```
+
+The Python service uses the same `GET /fixed` request, 32-byte response and
+64 persistent HTTP/1.1 connections as the native fixture. The report is
+complete after three admitted Python runs.
+
 ## Build and run the included connector services
 
 The included Go, Node.js, Bun, Python and JVM services use released
