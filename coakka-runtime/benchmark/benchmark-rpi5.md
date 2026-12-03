@@ -78,7 +78,7 @@ measured peak and the immediate post-run reading separately. Require
 `throttled=0x0` and keep the colder cooldown ceiling for repeatability.
 
 [Pi setup and run guide](../../docs/pi5-benchmark-quickstart.md) ·
-[Reproduction and recheck results](../../docs/pi5-benchmark-reproduction-2026-12-03.md)
+[Recheck results under the 50°C rule](../../docs/pi5-benchmark-reproduction-2026-12-03.md#isolated-temperature-rechecks)
 
 ## Metrics and accounting
 
