@@ -1,6 +1,6 @@
 # CoAkka Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md)
+[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Pi 5 source and run commands](reproduction/README.md)
 
 Core and native SDK **3.3** (`16bdd692f`). Connector releases **3.3.1**.
 

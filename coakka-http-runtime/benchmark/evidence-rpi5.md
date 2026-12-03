@@ -21,6 +21,7 @@ From the repository root, verify the evidence and tables.
 python3 -B coakka-http-runtime/benchmark/verify-evidence.py
 ```
 
-The [historical replay harness](release-confirmation/README.md) is pinned to
-the prior release. The [current workload](benchmark-rpi5.md#acceptance-and-reproduction)
-describes the generator commands used with SDK 2.3.0 and connectors 2.3.1.
+The [current replay source](reproduction/README.md) includes build and run
+commands for SDK 2.3.0 and the included 2.3.1 connectors. The
+[historical replay harness](release-confirmation/README.md) remains pinned
+to the prior release.
