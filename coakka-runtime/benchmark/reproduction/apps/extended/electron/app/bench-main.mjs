@@ -69,7 +69,7 @@ function facts() {
   assert.equal(capabilities.effectiveCapabilities, 223);
   assert.equal(security.mode, 0);
   assert.equal(startup.requestedCpuPolicy, 0);
-  assert.deepEqual(startup.selectedCpuIds, role === 'server' ? [0, 1] : [2, 3]);
+  assert.deepEqual(startup.selectedCpuIds, [0, 1]);
   assert.equal(startup.connection.mode, 3);
   assert.equal(startup.connection.explicitlyConfiguredFields, 0);
   assert.equal(startup.monitorEnabled, false);
