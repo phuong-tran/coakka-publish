@@ -25,7 +25,16 @@ def main():
         seconds = result["seconds"]
         resources = {}
         timed = [sample for sample in row["samples"] if sample["stage"] == "measurement"]
-        for side in ("server", "client"):
+        sides = ("server", "client")
+        # An older observer could label the final temperature sample before
+        # the drain transition and check whether to read RSS after it.
+        if timed and all(side not in timed[-1] for side in sides):
+            timed.pop()
+        if not timed or any(side not in sample for sample in timed for side in sides):
+            raise ValueError(
+                f"missing paired RSS samples for {row['host']} C{row['concurrency']} turn {row['turn']}"
+            )
+        for side in sides:
             before, after = row["before"][side], row["after"][side]
             ticks = sum(after[key] - before[key] for key in ("user_ticks", "system_ticks"))
             rss = [sample[side]["rss_KiB"] / 1024 for sample in timed]

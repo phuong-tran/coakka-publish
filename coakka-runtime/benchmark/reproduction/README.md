@@ -71,7 +71,9 @@ Read `rows.json` for the individual attempts and `summarize.py` output for
 median throughput, p99, client and service CPU, and steady and sampled peak
 RSS. CPU percentages use 100% for one fully used CPU. A row reaches the
 summary only after the required runs finish with successful terminal
-accounting and thermal admission.
+accounting and thermal admission. The summary can read older receipts with
+one final temperature-only sample. It uses that sample for the temperature
+peak and uses paired process samples for RSS.
 
 ## Run the included app-hosts
 

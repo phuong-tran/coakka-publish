@@ -176,8 +176,10 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
             def observe():
                 try:
                     while not stopped.wait(0.1):
-                        sample = {"stage": stage, "temperature_C": pi.temperature()}
-                        if stage == "measurement":
+                        # The phase can advance while the temperature is being read.
+                        sample_stage = stage
+                        sample = {"stage": sample_stage, "temperature_C": pi.temperature()}
+                        if sample_stage == "measurement":
                             sample["server"] = process_snapshot(pids)
                             sample["client"] = pi.snapshot(client.process.pid)
                         if len(record["samples"]) >= 1800:
