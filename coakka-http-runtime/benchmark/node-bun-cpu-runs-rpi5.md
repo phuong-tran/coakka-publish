@@ -1,36 +1,43 @@
 # Node.js and Bun CPU efficiency on Raspberry Pi 5
 
-[Benchmark overview](README.md) · [Evidence JSON](node-bun-cpu-evidence-rpi5.json)
+## Contents
 
-The generator ran continuously for 17 seconds. The harness counted completed
-requests and process CPU time over the same 10-second window after warm-up.
-The table uses the median by requests per CPU-second. Node.js used version
-22.23.3 and Bun used version 1.4.2.
+[Node.js](#nodejs) · [Bun](#bun)
 
-<!-- summary:start -->
-| Fixture | Median req/s | Req/CPU-s | p99 (ms) | Peak °C / status |
-| --- | --- | --- | --- | --- |
-| CoAkka Node.js | 85,535.3 | 44,977.3 | 0.994 | 47.95 |
-| Fastify 5.12.4 | 16,762.3 | 16,749.5 | 4.180 | 44.65 |
-| CoAkka Bun | 80,560.2 | 43,266.3 | 1.926 | 47.40 |
-| Bun.serve() | 46,861.7 | 46,713.1 | 2.200 | 45.20 |
-<!-- summary:end -->
+Throughput and p99 are from the median requests-per-CPU-second round.
 
-## Individual runs
+## Node.js
 
-<!-- attempts:start -->
-| Fixture | Attempt | Warm-up (s) | Req/s | p99 (ms) | CPU (s) | Peak °C | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| <a name="bun-coakka-run-1"></a>CoAkka Bun | 01-bun-coakka-1 | 5 | 80,560.2 | 1.926 | 18.61962 | 47.40 | Admitted |
-| <a name="bun-direct-run-1"></a>Bun.serve() | 01-bun-direct-1 | 5 | 49,197.8 | 2.162 | 10.03719 | 45.20 | Admitted |
-| <a name="node-coakka-run-1"></a>CoAkka Node.js | 01-node-coakka-1 | 5 | 85,535.3 | 0.994 | 19.01743 | 46.85 | Admitted |
-| <a name="node-fastify-run-1"></a>Fastify 5.12.4 | 01-node-fastify-1 | 5 | 16,710.4 | 4.165 | 10.00874 | 44.65 | Admitted |
-| <a name="bun-coakka-run-2"></a>CoAkka Bun | 02-bun-coakka-1 | 5 | 80,942.4 | 1.589 | 18.67890 | 47.40 | Admitted |
-| <a name="bun-direct-run-2"></a>Bun.serve() | 02-bun-direct-1 | 5 | 46,861.7 | 2.200 | 10.03182 | 45.20 | Admitted |
-| <a name="node-coakka-run-2"></a>CoAkka Node.js | 02-node-coakka-1 | 5 | 86,336.1 | 0.981 | 19.01702 | 47.95 | Admitted |
-| <a name="node-fastify-run-2"></a>Fastify 5.12.4 | 02-node-fastify-1 | 5 | 17,016.2 | 4.130 | 10.01013 | 44.10 | Admitted |
-| <a name="bun-coakka-run-3"></a>CoAkka Bun | 03-bun-coakka-1 | 5 | 82,181.6 | 1.521 | 19.15385 | 47.40 | Admitted |
-| <a name="bun-direct-run-3"></a>Bun.serve() | 03-bun-direct-1 | 5 | 46,536.1 | 2.209 | 10.03773 | 45.20 | Admitted |
-| <a name="node-coakka-run-3"></a>CoAkka Node.js | 03-node-coakka-1 | 5 | 85,988.6 | 0.968 | 19.15314 | 47.95 | Admitted |
-| <a name="node-fastify-run-3"></a>Fastify 5.12.4 | 03-node-fastify-1 | 5 | 16,762.3 | 4.180 | 10.00763 | 44.65 | Admitted |
-<!-- attempts:end -->
+| Fixture | Req/s | Median req/CPU-s | p99 (ms) | Server CPU % | Client CPU % | Server peak RSS (MiB) | Client peak RSS (MiB) | Peak °C / status |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| CoAkka Node.js | 84,878.3 | 44,635.2 | 1.880 | 190.2 | 79.9 | 74.03 | 50.55 | 47.95 |
+| Fastify 5.12.4 | 16,750.7 | 16,749.3 | 4.164 | 100.1 | 21.8 | 87.33 | 21.55 | 44.10 |
+
+### Individual runs
+
+| Fixture | Attempt | Warm-up (s) | Req/s | p99 (ms) | Server CPU (s) | Start / peak °C | Status | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| CoAkka Node.js | 01-node-coakka-1 | 5 | 86,033.1 | 0.991 | 19.21 | 39.15 / 46.85 | Admitted | 192.1 | 80.1 | 73.48 / 73.48 | 44.05 / 50.05 |
+| CoAkka Node.js | 02-node-coakka-1 | 5 | 84,277.4 | 1.935 | 18.92 | 39.15 / 47.95 | Admitted | 189.2 | 79.9 | 74.03 / 74.03 | 43.80 / 50.05 |
+| CoAkka Node.js | 03-node-coakka-1 | 5 | 84,878.3 | 1.880 | 19.02 | 39.70 / 47.40 | Admitted | 190.2 | 79.4 | 74.03 / 74.03 | 44.05 / 50.55 |
+| Fastify 5.12.4 | 01-node-fastify-1 | 5 | 15,980.6 | 4.423 | 10.01 | 39.70 / 43.55 | Admitted | 100.1 | 20.9 | 86.67 / 86.67 | 17.80 / 21.05 |
+| Fastify 5.12.4 | 02-node-fastify-1 | 5 | 17,012.7 | 4.139 | 10.01 | 39.70 / 44.10 | Admitted | 100.1 | 21.8 | 86.38 / 86.38 | 18.05 / 21.55 |
+| Fastify 5.12.4 | 03-node-fastify-1 | 5 | 16,750.7 | 4.164 | 10.00 | 39.70 / 44.10 | Admitted | 100.0 | 22.4 | 87.33 / 87.33 | 18.55 / 21.55 |
+
+## Bun
+
+| Fixture | Req/s | Median req/CPU-s | p99 (ms) | Server CPU % | Client CPU % | Server peak RSS (MiB) | Client peak RSS (MiB) | Peak °C / status |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| CoAkka Bun | 81,377.3 | 42,685.3 | 1.852 | 190.6 | 80.8 | 74.47 | 50.05 | 47.40 |
+| Bun.serve() | 38,551.3 | 38,401.3 | 2.566 | 100.4 | 46.2 | 46.39 | 34.09 | 45.20 |
+
+### Individual runs
+
+| Fixture | Attempt | Warm-up (s) | Req/s | p99 (ms) | Server CPU (s) | Start / peak °C | Status | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| CoAkka Bun | 01-bun-coakka-1 | 5 | 80,320.3 | 1.957 | 18.71 | 38.60 / 46.85 | Admitted | 187.1 | 79.8 | 72.52 / 73.52 | 42.30 / 50.05 |
+| CoAkka Bun | 02-bun-coakka-1 | 5 | 81,708.0 | 1.685 | 19.16 | 39.15 / 47.40 | Admitted | 191.6 | 80.8 | 74.47 / 74.47 | 43.05 / 50.05 |
+| CoAkka Bun | 03-bun-coakka-1 | 5 | 81,377.3 | 1.852 | 19.06 | 39.70 / 46.85 | Admitted | 190.6 | 80.9 | 73.02 / 73.52 | 42.55 / 50.05 |
+| Bun.serve() | 01-bun-direct-1 | 5 | 38,522.0 | 2.514 | 10.03 | 39.70 / 44.10 | Admitted | 100.3 | 47.1 | 43.58 / 46.09 | 26.84 / 34.09 |
+| Bun.serve() | 02-bun-direct-1 | 5 | 38,551.3 | 2.566 | 10.04 | 39.15 / 44.10 | Admitted | 100.4 | 46.0 | 43.66 / 46.38 | 26.84 / 34.09 |
+| Bun.serve() | 03-bun-direct-1 | 5 | 38,458.2 | 2.559 | 10.04 | 38.60 / 45.20 | Admitted | 100.4 | 46.2 | 43.52 / 46.39 | 26.84 / 34.09 |
