@@ -19,14 +19,56 @@ and the conditions for admitting a run.
 
 [C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift) · [Rust](#rust) · [Zig](#zig) · [Mojo](#mojo) · [Electron](#electron) · [Tauri](#tauri)
 
-[Coverage](#coverage)
+[Choosing concurrency](#start-with-c8-for-small-requests) · [Reading the HTTP Runtime comparison](#reading-the-http-runtime-comparison) · [Where Runtime fits](#where-runtime-fits) · [Coverage](#coverage)
 
 ## Results at a glance
 
 All 84 timed runs passed. The client validated 60,305,804 replies and the
 highest recorded temperature was 49.05°C with clear throttle flags.
-C64 increased median throughput by 1.9% for C and 3.5% for C++. Median
-p99 increased for every receiver.
+
+## Start with C8 for small requests
+
+**Start with C8 for latency-sensitive, small request/reply workloads.**
+C8 produced a lower median p99 on every receiver in this campaign.
+For native C, increasing from C8 to C64 raised throughput by 1.9%,
+from 94,882.9 to 96,721.9 round-trips/s, while p99 rose from 0.118 to
+0.874 ms. Native C++ gained 3.5% throughput while p99 rose from 0.119 to
+0.861 ms. Use C64 to see how the handler and queues behave with more
+concurrent work. Measure sustained load with your own handlers and
+latency budget before choosing a deployment limit.
+
+## Reading the HTTP Runtime comparison
+
+Both campaigns ran on a Pi 5. The 32 B label describes different
+application data, and the two clients perform different timed work.
+
+| | CoAkka Runtime | CoAkka HTTP Runtime |
+| --- | --- | --- |
+| What 32 B means | Payload of the request and payload of the reply. Each is carried inside a Runtime envelope. | Body of the fixed HTTP 200 response to `GET /fixed`. HTTP request and response headers are additional bytes. |
+| What the client drives | 8 or 64 concurrent logical requests using one C11 client runtime with default multiplex. | `h2load` drives 64 persistent HTTP/1.1 connections. |
+| Application protocol | Runtime messages over TCP, with named targets and correlated replies. | HTTP/1.1 request and response over TCP for this benchmark. |
+
+The Runtime envelope carries the target and message identity needed to
+route application work and match a reply to its pending request. The
+client also validates correlation and the reply payload in the timed
+round trip. The figures cover those complete paths. Isolating envelope
+handling would require an experiment that holds the client, messages and
+connection model fixed. [HTTP Runtime results and methodology](../../coakka-http-runtime/benchmark/README.md)
+
+## Where Runtime fits
+
+Use CoAkka Runtime for service-to-service work across processes and
+languages. Core routes requests by target, applies bounded admission,
+and exposes reply, deadletter and timeout outcomes so applications can
+respond to delivery failure and expired wait budgets. Optional monitoring
+provides runtime observations when enabled. [Routing and message outcomes](../../docs/coakka-runtime/explanation/runtime-message-and-routing-model.md) · [Runtime monitoring](../../docs/coakka-runtime/operations/runtime-monitoring.md)
+
+HTTP Runtime fits browser-facing frontends and HTTP APIs. A service can
+serve HTTP at its edge and use Runtime to reach application peers. Runtime
+also supports TLS and mutual TLS in Core for peers across network
+boundaries, with explicitly configured certificate trust. This benchmark
+used plaintext with monitoring off. See the deployment evidence for
+sustained load, failures and security checks. [TLS and mTLS](../../docs/coakka-runtime/reference/tls-and-mtls.md) · [Production evidence](../../docs/coakka-runtime/operations/production-evidence.md)
 
 ## Native C
 
