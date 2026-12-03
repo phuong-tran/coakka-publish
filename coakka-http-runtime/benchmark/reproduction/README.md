@@ -49,7 +49,7 @@ sha256sum --check source.sha256
 bash prepare.sh
 bash run-isolated.sh --check --out "$PWD/native-smoke"
 bash run-isolated.sh --out "$PWD/native-results"
-python3 -B summarize.py native-results
+python3 -B summarize.py --lane native-c --lane native-cpp --complete native-results
 ```
 
 `prepare.sh` downloads the published Linux arm64 SDK, checks the archive
@@ -67,7 +67,9 @@ admission. Keep the machine idle and the fan at state 4. Runs reaching
 
 Read `host.json` for the campaign configuration and each `receipt.json`
 for the corresponding attempt. Use the summary for three-round medians.
-It marks unavailable rows as incomplete and checks the isolated namespace,
+Use `--lane` once per fixture to report a selected group. With `--complete`,
+the command returns a failure if a selected fixture lacks three admitted
+rounds. The reducer checks the isolated namespace,
 thermal evidence, generator headroom and loaded identities before reducing
 any timed cohort.
 

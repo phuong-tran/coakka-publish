@@ -18,15 +18,20 @@ starting.
 
 ```sh
 tr -d '\000' < /proc/device-tree/model
+printf '\n'
 uname -m
 vcgencmd measure_temp
 vcgencmd get_throttled
+cat /sys/class/thermal/cooling_device0/cur_state
 ```
 
-Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C, and
-`throttled=0x0`. The runner waits for its cooler starting condition and
-rejects a run at 49.60°C. If a check fails, read the attempt's receipt,
-restore the cooling and idle conditions, and use a fresh output directory.
+Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C,
+`throttled=0x0`, and fan state `4`. The timed Runtime run starts at
+42°C or below. The timed HTTP Runtime run normally starts at 43°C or below.
+Both reject a run at 49.60°C. If the fan is below state `4` at the
+cooled starting temperature, adjust the firmware's fan temperature
+thresholds and check the state again.
+[Pi 5 fan settings](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README)
 [Raspberry Pi OS command reference](https://www.raspberrypi.com/documentation/computers/os.html)
 
 Install Git, curl, Python 3, the Linux networking tools and the compiler
@@ -35,15 +40,16 @@ with administrator-authorized noninteractive sudo for the runner's
 network namespace and CPU governor operations. Run the launcher as that
 regular user.
 
-On the Debian 13 arm64 base image, install the shared tools and then the
-tools for the benchmark you chose.
+On Debian 13 arm64, install the shared tools and any missing tools
+for the benchmark you chose. The commands use `--no-upgrade` to
+keep installed package versions when preparing an existing Pi.
 
 ```sh
-sudo apt install git curl python3 iproute2 nftables util-linux
+sudo apt install --no-upgrade git curl python3 iproute2 nftables util-linux
 # Runtime
-sudo apt install clang-19 libssl-dev
+sudo apt install --no-upgrade clang-19 libssl-dev
 # HTTP Runtime
-sudo apt install build-essential cmake nghttp2-client=1.64.0-1.1+deb13u1
+sudo apt install --no-upgrade build-essential cmake nghttp2-client=1.64.0-1.1+deb13u1
 ```
 
 ## 2. Download both fixture directories
@@ -62,17 +68,22 @@ The generator sends a 32-byte payload inside a Runtime envelope and checks
 the matching reply. **C8** and **C64** mean 8 or 64 outstanding requests.
 Both use the same two service CPUs and two generator CPUs.
 
-Run these commands from the checkout root.
+Run this block from the checkout root. It returns to that directory
+when it finishes, ready for the HTTP Runtime block.
 
 ```sh
-cd coakka-runtime/benchmark/reproduction
-sha256sum --strict --check inputs.sha256
-python3 -B prepare.py
-flock -n "$HOME/.coakka-pi-performance.lock" \
-  bash run-isolated.sh --smoke --output "$PWD/first-smoke"
-flock -n "$HOME/.coakka-pi-performance.lock" \
-  bash run-isolated.sh --output "$PWD/first-results"
-python3 -B summarize.py first-results
+(
+  set -eu
+  cd coakka-runtime/benchmark/reproduction
+  sha256sum --strict --check inputs.sha256
+  python3 -B prepare.py
+  flock -n "$HOME/.coakka-pi-performance.lock" \
+    bash run-isolated.sh --smoke --output "$PWD/first-smoke"
+  flock -n "$HOME/.coakka-pi-performance.lock" \
+    bash run-isolated.sh --output "$PWD/first-results"
+  python3 -B summarize.py first-results > first-results/summary.md
+  cat first-results/summary.md
+)
 ```
 
 The smoke run checks a short request/reply exchange at each concurrency.
@@ -85,15 +96,21 @@ The generator sends `GET /fixed` over 64 persistent HTTP/1.1 connections
 and counts valid 200 responses with a 32-byte body. Install the pinned
 arm64 `nghttp2-client` package from the HTTP fixture guide for `h2load`.
 
-Run these commands from the checkout root.
+Run this block from the checkout root. These commands report just the
+two native fixtures selected by this walkthrough.
 
 ```sh
-cd coakka-http-runtime/benchmark/reproduction
-sha256sum --strict --check source.sha256
-bash prepare.sh
-bash run-isolated.sh --check --out "$PWD/first-smoke"
-bash run-isolated.sh --out "$PWD/first-results"
-python3 -B summarize.py first-results
+(
+  set -eu
+  cd coakka-http-runtime/benchmark/reproduction
+  sha256sum --strict --check source.sha256
+  bash prepare.sh
+  bash run-isolated.sh --check --out "$PWD/first-smoke"
+  bash run-isolated.sh --out "$PWD/first-results"
+  python3 -B summarize.py --lane native-c --lane native-cpp --complete first-results \
+    > first-results/summary.json
+  cat first-results/summary.json
+)
 ```
 
 The smoke run checks startup, the returned body, persistent connections,
@@ -102,6 +119,11 @@ fixture. [HTTP Runtime fixture guide](../coakka-http-runtime/benchmark/reproduct
 [Debian h2load package](https://packages.debian.org/trixie/nghttp2-client)
 
 ## 4. Read your results
+
+Runtime writes a Markdown table to `first-results/summary.md`. HTTP Runtime
+writes `first-results/summary.json` with `complete: true` when both native
+fixtures have three accepted runs. The JSON uses `requests_per_second`
+for throughput and `p99_ms` for p99.
 
 | Column | What it tells you |
 | --- | --- |
@@ -117,3 +139,8 @@ files identify what was run and why any attempt was rejected. Compare
 your results with the published tables using the same receiver and
 workload. [Runtime results](../coakka-runtime/benchmark/README.md)
 [HTTP Runtime results](../coakka-http-runtime/benchmark/README.md)
+
+If a run is rejected, check its receipt and restore the idle or cooling
+conditions. Once preparation has passed, keep the installed fixtures and
+rerun the failed command with a fresh output directory. Pass that directory
+to the summary command.
