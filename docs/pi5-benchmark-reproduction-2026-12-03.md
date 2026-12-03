@@ -8,10 +8,41 @@ CoAkka Runtime Tauri completed all six turns at C8 and C64.
 [Published CoAkka Runtime results](../coakka-runtime/benchmark/README.md) ·
 [Published CoAkka HTTP Runtime results](../coakka-http-runtime/benchmark/README.md)
 
+- [Runtime Rust 3.3.2 replay](#coakka-runtime-33-rust-332-replay)
 - [50°C rechecks](#isolated-temperature-rechecks)
 - [CoAkka Runtime 3.3](#coakka-runtime-33-tauri-rechecks)
 - [CoAkka HTTP Runtime 2.3.1](#coakka-http-runtime-231-rechecks)
 - [Board and workload setup](#coverage-and-thermal-admission)
+
+## CoAkka Runtime 3.3 Rust 3.3.2 replay
+
+A fresh checkout at `35158e228e3822c7940843308c045d53a101d45a` ran the public Runtime Test 3.3 Linux
+ARM64 smoke with 128 requests and the pinned Core. For the benchmark, the
+Rust fixture used the 3.3.2 input recipe below and built with Rust 1.92.0.
+The receiver reported archive SHA-256 `aa0be816a4876887b386c329f4659dbc60e1e8f4e689fa2b19f36e56eeb5f1e0`. Both endpoints
+loaded the Core image with SHA-256 `caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d`.
+
+The C client and Rust service ran over isolated TCP loopback using CPUs 2–3
+and 0–1 respectively. Both carried 32 B per envelope payload in each
+direction. The default multiplex connection, disabled reply cache, five
+seconds of warm-up and ten measured seconds plus drain matched the published
+method. Follow the [Rust prepare and run commands](../coakka-runtime/benchmark/reproduction/README.md).
+
+| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 84,398.8 | 83,897.1–85,320.8 | 0.132 | 123.9 | 113.5 | 22.81 / 22.83 | 25.81 / 25.81 | 49.05 |
+| 64 | 85,112.5 | 80,415.1–85,158.2 | 1.040 | 123.3 | 113.3 | 22.81 / 22.83 | 28.91 / 29.05 | 48.50 |
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 116,757 | 844,000 | 10.000 | 84,398.8 | 0.098 / 0.132 | 123.9 | 115.3 | 22.81 / 22.83 | 25.81 / 25.81 | 44.65 / 48.50 / 46.85 |
+| 1 | 64 | 114,481 | 804,243 | 10.001 | 80,415.1 | 0.791 / 1.095 | 118.2 | 108.2 | 22.77 / 22.78 | 28.94 / 29.03 | 44.10 / 47.95 / 45.75 |
+| 2 | 64 | 119,330 | 851,216 | 10.001 | 85,112.5 | 0.760 / 1.040 | 123.3 | 113.3 | 22.83 / 22.83 | 28.91 / 29.03 | 44.65 / 48.50 / 47.95 |
+| 2 | 8 | 119,497 | 838,985 | 10.000 | 83,897.1 | 0.097 / 0.132 | 124.3 | 110.5 | 22.81 / 22.81 | 25.81 / 25.81 | 44.10 / 48.50 / 46.30 |
+| 3 | 8 | 119,646 | 853,221 | 10.000 | 85,320.8 | 0.096 / 0.131 | 123.8 | 113.5 | 22.81 / 22.81 | 25.81 / 25.81 | 45.20 / 49.05 / 47.95 |
+| 3 | 64 | 118,927 | 851,676 | 10.001 | 85,158.2 | 0.759 / 1.031 | 124.0 | 116.2 | 22.81 / 22.81 | 28.89 / 29.05 | 45.20 / 47.95 / 46.30 |
+
+All six turns passed with 5,043,341 validated measured replies, zero failed terminal outcomes and `throttled=0x0`. CPU percentages use 100% for one fully used CPU. Peak RSS is sampled resident memory. The cooldown target was 42°C.
 
 ## Isolated temperature rechecks
 

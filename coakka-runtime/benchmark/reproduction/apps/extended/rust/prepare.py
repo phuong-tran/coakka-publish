@@ -14,7 +14,7 @@ CORE_COMMIT = "16bdd692faf918d1a959c073ad20318392659f4b"
 CORE_SHA256 = "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d"
 CORE_RESOURCE = Path("native/linux-aarch64/libcoakka_runtime_v2.so")
 FILES = ("main.rs", "prepare.py")
-VERSION = "3.3.1"
+VERSION = "3.3.2"
 BENCH_RUST = "1.92.0"
 ROOT = Path(__file__).resolve().parent
 
