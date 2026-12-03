@@ -130,8 +130,7 @@ def expand(value, bindings):
     return value
 
 
-def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, smoke,
-            start_at_most_millicelsius):
+def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, smoke):
     directory = output / f"{lane_name}-c{concurrence}-{turn}"
     directory.mkdir()
     prepared = root / f"{lane_name}-prepared.json"
@@ -157,7 +156,7 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
     pids = None
 
     try:
-        record["admission"] = pi.cool(smoke, start_at_most_millicelsius=start_at_most_millicelsius)
+        record["admission"] = pi.cool(smoke)
         pi.throttle()
         network = pi.verify_network()
         record["network"] = network
@@ -286,13 +285,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--lane", action="append")
     parser.add_argument("--smoke", action="store_true")
-    parser.add_argument(
-        "--start-at-most-millicelsius", type=int, default=pi.TIMED_START_CEILING_MILLICELSIUS,
-        help="lower the starting temperature for each timed turn",
-    )
     args = parser.parse_args()
-    if not 0 < args.start_at_most_millicelsius <= pi.TIMED_START_CEILING_MILLICELSIUS:
-        parser.error("the timed start ceiling must be positive and at most 42000 m°C")
     assert __debug__ and "Raspberry Pi 5" in Path("/proc/device-tree/model").read_text()
     assert os.uname().machine == "aarch64"
     assert Path("/proc/sys/kernel/sched_schedstats").read_text().strip() == "0"
@@ -311,7 +304,6 @@ def main():
         kernel=os.uname().release, clock_ticks=os.sysconf("SC_CLK_TCK"),
         service_cpus=[0, 1], generator_cpus=[2, 3], network=pi.verify_network(),
         connection_mode="Core default multiplex", cache=False,
-        start_at_most_millicelsius=args.start_at_most_millicelsius,
         controller_sha256=pi.digest(Path(__file__)), inputs=seals,
         plan_sha256=pi.digest(args.plan),
     ))
@@ -333,8 +325,7 @@ def main():
                 order = (8, 64) if turn % 2 == 0 else (64, 8)
                 for concurrency in order:
                     row = run_one(args.plan.resolve().parent, name, plan["lanes"][name],
-                                  plan, output, concurrency, turn, seals, args.smoke,
-                                  args.start_at_most_millicelsius)
+                                  plan, output, concurrency, turn, seals, args.smoke)
                     rows.append(row)
                     pi.save(output / "rows.json", rows)
                     if row["status"] != "pass":
