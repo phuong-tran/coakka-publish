@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "product": "coakka-runtime-tauri-intents",
+  "version": "3.3.2",
+  "distribution": "source_archive",
+  "archive": "coakka-runtime-tauri-intents-3.3.2-source.tar.gz",
+  "bytes": 15899218,
+  "sha256": "ffe3a7621b2f3522b0a175063e4141f9e8369dd26a11d4c562be8fbee472f29d",
+  "core_generation": "3.3",
+  "core_source_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_abi": 1,
+  "core_sdk_sha256": "5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504",
+  "bundled_native_sha256": {
+    "rust/native/linux-aarch64/libcoakka_runtime_v2.so": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+    "rust/native/linux-x86_64/libcoakka_runtime_v2.so": "0af4847dccd278cce04223a04395250e6707947638783532cbec0ea5b7539cdf",
+    "rust/native/macos-aarch64/libcoakka_runtime_v2.dylib": "e54ec1ace0c74a2d82f1f58b9dac8f5213955236d1029e48d5df28a0b74e7021",
+    "rust/native/windows-aarch64/libcoakka_runtime_v2.dll": "70ce99d8933bb167f451ea08d75ad8fae3967488e63398d83b50c81d96b63344",
+    "rust/native/windows-x86_64/libcoakka_runtime_v2.dll": "308ba485152288fbe722db0fdc74fb71c9b807fa0e0edfb3e1fd2818b8621aa8"
+  },
+  "publisher_signing": "absent",
+  "connector_packaging_source_commit": "488136b6edc30949a565a980c5bc4877380ecb89",
+  "canonical_docs_commit": "cd16ad8958c8521474a71928b8e183a21a721b77",
+  "core_manifest_sha256": "790a55c55fd886659b4df2691a26b297d64068b89ac6c2625415b3476c209137",
+  "core_sdk_lock_sha256": "4247a4fa641cabb7163d95ef527b30caeda4df578308765a89054e4e34547a95",
+  "rust_archive_sha256": "aa0be816a4876887b386c329f4659dbc60e1e8f4e689fa2b19f36e56eeb5f1e0",
+  "rust_package_manifest_sha256": "4b7933e433778a817f3a4fb58ea1be2048f1558dea048e4a804eeac8fb932dde",
+  "rust_connector_version": "3.3.2",
+  "release_status": "released"
+}
