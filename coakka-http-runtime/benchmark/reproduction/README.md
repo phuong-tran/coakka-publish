@@ -100,6 +100,16 @@ JVM warm-up check, use `--same-connections --rounds 1 --warmup-seconds 40`
 and select only `kotlin-coakka`. Keep that check separate from the
 three-run median.
 
+To confirm the C# or Swift release independently, prepare its comparison
+group below and run the connector alone with a separate warm-up.
+
+```sh
+group=csharp  # or swift
+bash prepare-comparisons.sh "$group"
+bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
+  --lane "$group-coakka" --out "$PWD/$group-release-results"
+```
+
 ## Run a framework comparison
 
 Keep the same 64 connections for the warm-up and the measurement. The

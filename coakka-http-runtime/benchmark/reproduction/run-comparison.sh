@@ -25,12 +25,12 @@ case "$profile" in
   python) prepared=python; lanes=(python-coakka python-fastapi python-starlette) ;;
   jvm)
     prepared=jvm
-    lanes=(kotlin-coakka jvm-tomcat-direct kotlin-mvc-tomcat kotlin-jetty kotlin-webflux kotlin-undertow kotlin-vertx)
+    lanes=(kotlin-coakka jvm-tomcat-direct kotlin-jetty kotlin-undertow kotlin-vertx kotlin-webflux kotlin-mvc-tomcat)
     ;;
   jvm-warmup)
     prepared=jvm
     mode+=(--rounds 1 --warmup-seconds 40)
-    lanes=(kotlin-coakka jvm-tomcat-direct kotlin-mvc-tomcat kotlin-jetty kotlin-webflux)
+    lanes=(kotlin-coakka jvm-tomcat-direct kotlin-jetty kotlin-undertow kotlin-vertx kotlin-webflux kotlin-mvc-tomcat)
     ;;
   csharp) prepared=csharp; lanes=(csharp-coakka csharp-kestrel) ;;
   swift) prepared=swift; lanes=(swift-coakka swift-vapor swift-hummingbird) ;;
