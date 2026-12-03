@@ -23,6 +23,7 @@ uname -m
 vcgencmd measure_temp
 vcgencmd get_throttled
 cat /sys/class/thermal/cooling_device0/cur_state
+cat /proc/sys/kernel/sched_schedstats
 ```
 
 Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C,
@@ -33,6 +34,11 @@ cooled starting temperature, adjust the firmware's fan temperature
 thresholds and check the state again.
 [Pi 5 fan settings](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README)
 [Raspberry Pi OS command reference](https://www.raspberrypi.com/documentation/computers/os.html)
+
+Runtime also requires the last line, `kernel.sched_schedstats`, to be
+`0`. If it is `1`, have the administrator temporarily set
+`kernel.sched_schedstats=0` on the benchmark Pi and restore the previous
+value when the campaign ends.
 
 Install Git, curl, Python 3, the Linux networking tools and the compiler
 listed in the guide for your chosen runtime. Use a regular user account
