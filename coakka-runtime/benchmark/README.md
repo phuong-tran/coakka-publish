@@ -2,7 +2,7 @@
 
 [Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md)
 
-Core and native SDK **3.3** (`16bdd692f`). Connector releases **3.3.1**.
+Core and native SDK **3.3** (`16bdd692f`). Connector revisions are listed with their results.
 
 The same C11 client drives each app-host over TCP loopback. Holding the
 request source and its CPU budget fixed makes it possible to observe how
@@ -23,7 +23,7 @@ and the conditions for admitting a run.
 
 ## Results at a glance
 
-All 84 timed runs passed. The client validated 60,305,804 replies and the
+All 84 timed runs in the original 3.3.1 campaign passed. The client validated 60,305,804 replies and the
 highest recorded temperature was 49.05°C with clear throttle flags.
 
 ## Start with C8 for small requests
@@ -153,16 +153,15 @@ sustained load, failures and security checks. [TLS and mTLS](../../docs/coakka-r
 
 ## Rust
 
+Native C → Rust connector **3.3.2** uses the envelope request/reply API.
+Each direction carries 32 B of application payload.
+
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 69,262.8 | 67,378.2–70,058.0 | 0.192 | 116.8 | 133.7 | 22.89 / 22.91 | 25.89 / 25.89 | 48.50 |
-| 64 | 66,216.7 | 65,333.3–68,327.6 | 1.314 | 111.0 | 133.4 | 22.89 / 22.89 | 28.42 / 28.80 | 49.05 |
+| 8 | 84,398.8 | 83,897.1–85,320.8 | 0.132 | 123.9 | 113.5 | 22.81 / 22.83 | 25.81 / 25.81 | 49.05 |
+| 64 | 85,112.5 | 80,415.1–85,158.2 | 1.040 | 123.3 | 113.3 | 22.81 / 22.83 | 28.91 / 29.05 | 48.50 |
 
-[Individual Rust runs](benchmark-runs-rpi5.md#rust)
-
-The Rust service uses the connector's envelope request/reply API. The
-gap to the native C result gives a starting point for profiling the Rust
-connector. These results leave the source and size of any gain open.
+[Individual Rust runs and historical 3.3.1 results](benchmark-runs-rpi5.md#rust) · [Reproduction fixture](reproduction/README.md)
 
 ## Zig
 

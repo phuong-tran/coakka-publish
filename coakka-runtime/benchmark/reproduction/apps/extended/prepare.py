@@ -84,7 +84,7 @@ def prepare_compiled(lane, root, manifest, archive, rust_bin):
     expected = manifest["packages"][0]["sha256"]
     if lane == "rust":
         command.extend([archive, expected, root / "prepared", "--package-tools",
-                        package_tool(archive, "coakka-runtime-rs-3.3.1/tools/package_tools.py",
+                        package_tool(archive, f"coakka-runtime-rs-{manifest['version']}/tools/package_tools.py",
                                      root / "package_tools.py"), "--cargo", rust_bin / "cargo",
                         "--rustc", rust_bin / "rustc"])
         seal_path = root / "prepared/seal.json"

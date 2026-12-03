@@ -113,6 +113,21 @@ terminal accounting with zero deadletters and zero connection failures.
 
 ## Rust
 
+### Rust 3.3.2
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 116,757 | 844,000 | 10.000 | 84,398.8 | 0.098 / 0.132 | 123.9 | 115.3 | 22.81 / 22.83 | 25.81 / 25.81 | 44.65 / 48.50 / 46.85 |
+| 1 | 64 | 114,481 | 804,243 | 10.001 | 80,415.1 | 0.791 / 1.095 | 118.2 | 108.2 | 22.77 / 22.78 | 28.94 / 29.03 | 44.10 / 47.95 / 45.75 |
+| 2 | 64 | 119,330 | 851,216 | 10.001 | 85,112.5 | 0.760 / 1.040 | 123.3 | 113.3 | 22.83 / 22.83 | 28.91 / 29.03 | 44.65 / 48.50 / 47.95 |
+| 2 | 8 | 119,497 | 838,985 | 10.000 | 83,897.1 | 0.097 / 0.132 | 124.3 | 110.5 | 22.81 / 22.81 | 25.81 / 25.81 | 44.10 / 48.50 / 46.30 |
+| 3 | 8 | 119,646 | 853,221 | 10.000 | 85,320.8 | 0.096 / 0.131 | 123.8 | 113.5 | 22.81 / 22.81 | 25.81 / 25.81 | 45.20 / 49.05 / 47.95 |
+| 3 | 64 | 118,927 | 851,676 | 10.001 | 85,158.2 | 0.759 / 1.031 | 124.0 | 116.2 | 22.81 / 22.81 | 28.89 / 29.05 | 45.20 / 47.95 / 46.30 |
+
+All six turns passed with 5,043,341 validated measured replies, zero failed terminal outcomes and `throttled=0x0`. CPU percentages use 100% for one fully used CPU. Peak RSS is sampled resident memory. The cooldown target was 42°C.
+
+### Rust 3.3.1
+
 | Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Admission / peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 8 | 100,456 | 673,796 | 10.000 | 67,378.2 | 0.117 / 0.202 | 113.6 | 134.3 | 22.89 / 22.89 | 25.89 / 25.89 | 41.90 / 47.95 |
