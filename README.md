@@ -2,7 +2,7 @@
 
 Versioned downloads, package coordinates and documentation for the CoAkka products.
 
-**Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)**
+**Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)** · **[Run your first benchmark](docs/pi5-benchmark-quickstart.md)**
 
 ## Choose your product
 
