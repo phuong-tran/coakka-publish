@@ -26,6 +26,7 @@ COMMIT = '16bdd692faf918d1a959c073ad20318392659f4b'
 SDK_SHA = '5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504'
 SHAPES = [(32, 32)]
 THERMAL = Path('/sys/class/thermal/thermal_zone0/temp')
+TIMED_START_CEILING_MILLICELSIUS = 42_000
 
 
 def require(condition, reason):
@@ -90,7 +91,7 @@ def cpu_ticks():
             if row.startswith('cpu') and row[3:4].isdigit()]
 
 
-def cool(smoke):
+def cool(smoke, *, start_at_most_millicelsius=TIMED_START_CEILING_MILLICELSIUS):
     start = time.monotonic()
     previous = cpu_ticks()
     quiet = 0
@@ -103,13 +104,14 @@ def cool(smoke):
             total = sum(delta)
             busiest = max(busiest, 100 * (total - delta[3] - delta[4]) / total if total else 100)
         previous = current
-        degrees = int(THERMAL.read_text()) / 1000
+        millidegrees = int(THERMAL.read_text())
         # Smoke checks API compatibility at the thermal safety cutoff.
-        # Timed replay keeps the colder, repeatable measurement precondition.
-        temperature_ready = degrees < 49.60 if smoke else degrees <= 42
+        # A colder timed start is useful when rechecking a fixture in isolation.
+        temperature_ready = (millidegrees < 49_600 if smoke
+                             else millidegrees <= start_at_most_millicelsius)
         quiet = quiet + 1 if temperature_ready and busiest < 5 else 0
         if quiet >= 3 and (smoke or time.monotonic() - start >= 6):
-            return {'seconds': time.monotonic() - start, 'temperature_C': degrees,
+            return {'seconds': time.monotonic() - start, 'temperature_C': millidegrees / 1000,
                     'busiest_cpu_percent': busiest}
     raise TimeoutError('quiet/cooling admission deadline')
 

@@ -154,6 +154,12 @@ Prepare each receiver to get its own descriptor. Reuse the same native
 generator and the same smoke and measurement commands above. For these
 receivers set `plan="$PWD/build/extended/$lane/descriptor.json"`.
 
+For an isolated recheck after a thermal rejection, add
+`--start-at-most-millicelsius 38500` to the timed `run-other-isolated.sh`
+command. The runner then waits for 38.50°C or below before each timed turn.
+The host receipt records this starting ceiling. The measured window,
+warm-up, CPU split and 49.60°C exclusion rule apply as usual.
+
 | Service | Preparation arguments for `python3 -B apps/extended/prepare.py` | Toolchain |
 | --- | --- | --- |
 | Rust | `rust --rust-bin "$HOME/.rustup/toolchains/1.92.0-aarch64-unknown-linux-gnu/bin"` | Rust and Cargo 1.92.0 |
