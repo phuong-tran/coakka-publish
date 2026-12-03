@@ -124,6 +124,22 @@ and shutdown. The benchmark takes three measurements for each native
 fixture. [HTTP Runtime fixture guide](../coakka-http-runtime/benchmark/reproduction/README.md)
 [Debian h2load package](https://packages.debian.org/trixie/nghttp2-client)
 
+### Native → Python
+
+To measure Python receivers, use the same Pi preparation and checkout.
+On Debian 13 arm64, install the virtual environment support for CPython
+3.13 with `sudo apt install --no-upgrade python3.13-venv` if needed. Each
+fixture guide walks through SDK preparation, package verification, smoke
+and measured runs. Choose one at a time so both measurements have the
+Pi to themselves.
+
+- Runtime runs the native C generator against Python at C8 and C64. Open
+  `python-results/summary.md` under the reproduction directory.
+  [Runtime Python fixture](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts)
+- HTTP Runtime uses h2load against Python over 64 HTTP/1.1 connections.
+  Open `python-results/summary.json` under the reproduction directory.
+  [HTTP Runtime Python fixture](../coakka-http-runtime/benchmark/reproduction/README.md#run-python-by-itself)
+
 ## 4. Read your results
 
 Runtime writes a Markdown table to `first-results/summary.md`. HTTP Runtime

@@ -34,14 +34,36 @@ def connector(argv, libraries, modules, *, warmup=5, env=None, exit_codes=None, 
     }
 
 
+def python_lane(stage):
+    python = stage / "python"
+    package, = (python / "venv/lib").glob("python*/site-packages/coakka_http")
+    core = package / "native/libcoakka_http_host.so.2.3.0"
+    adapter, = (package / "native").glob("*.abi3.so")
+    source = python / "server.py"
+    return connector(
+        [python / "venv/bin/python", "-I", "-B", "-u", source, "{port}"],
+        native(core, adapter),
+        files(source, package / "__init__.py"),
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
-    parser.add_argument("node", type=Path)
-    parser.add_argument("bun", type=Path)
-    parser.add_argument("java", type=Path)
+    parser.add_argument("node", type=Path, nargs="?")
+    parser.add_argument("bun", type=Path, nargs="?")
+    parser.add_argument("java", type=Path, nargs="?")
+    parser.add_argument("--python-only", action="store_true")
     args = parser.parse_args()
     root = args.root.resolve(strict=True)
+    if args.python_only:
+        if any((args.node, args.bun, args.java)):
+            parser.error("--python-only takes only the fixture root")
+        stage = root / "python-release-host"
+        write_json(stage / "lanes.json", {"python-coakka": python_lane(stage)})
+        return
+    if not all((args.node, args.bun, args.java)):
+        parser.error("the full connector group requires node, bun and java paths")
     stage = root / "release-hosts"
     inputs = root / "inputs"
     lanes = {}
@@ -58,16 +80,7 @@ def main():
             native(core, *adapters),
             files(source, package / "src/index.mjs", platform / "src/index.mjs"),
         )
-    python = stage / "python"
-    package, = (python / "venv/lib").glob("python*/site-packages/coakka_http")
-    core = package / "native/libcoakka_http_host.so.2.3.0"
-    adapter, = (package / "native").glob("*.abi3.so")
-    source = python / "server.py"
-    lanes["python-coakka"] = connector(
-        [python / "venv/bin/python", "-I", "-B", "-u", source, "{port}"],
-        native(core, adapter),
-        files(source, package / "__init__.py"),
-    )
+    lanes["python-coakka"] = python_lane(stage)
     go = stage / "go-fixed"
     lanes["go-coakka"] = connector(
         [go, "coakka", "{port}"],
