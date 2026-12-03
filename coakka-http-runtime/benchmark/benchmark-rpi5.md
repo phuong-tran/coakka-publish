@@ -1,89 +1,84 @@
 # Raspberry Pi 5 Benchmark Methodology
 
-## Contents
+## Artifact scope
 
-- [Status](#status)
-- [Comparison scope](#comparison-scope)
-- [Machine record](#machine-record)
-- [Workload and CPU budgets](#workload-and-cpu-budgets)
-- [Warm-up and cooldown](#warm-up-and-cooldown)
-- [Metrics and accounting](#metrics-and-accounting)
-- [Acceptance and reproduction](#acceptance-and-reproduction)
-
-## Status
-
-This campaign measured the released HTTP Runtime 2.2.1 connectors and
-native SDK 2.2.0 with C ABI 10 on November 12, 2026. [Current results](README.md)
+Core and native SDK 2.3.0 and connectors 2.3.1. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts.
 
 ## Comparison scope
 
-| Campaign | Workload | Measurements |
-| --- | --- | --- |
-| Release confirmation | Native C and the five connectors | Three runs per fixture |
-| Framework comparison | Go, Node.js, Bun and Python fixtures | Three runs per fixture |
-| Bun.serve() | Two Bun 1.4.2 fixtures | Three runs per fixture |
-| CPU efficiency | Node.js and Bun fixtures | Three runs per fixture |
-| JVM | Seven JVM fixtures | Three measurements and one warm-up check per fixture |
-
-These measurements cover a fixed loopback response. TLS, HTTP/2, HTTP/3,
-remote traffic and application logic require separate measurements.
+The release confirmation covers native C and C++, Go, Node.js, Bun, Python, JVM, C# and Swift.
+The review covers the prior frameworks and adds Kestrel, Vapor and Hummingbird.
+The comparison tables list qualified results. The JVM reports record exclusions
+and individual attempts.
 
 ## Machine record
 
-Raspberry Pi 5 Model B Rev 1.1, AArch64, Debian 13.7, kernel
-`6.18.50+rpt-rpi-2712` and h2load 1.64.0. The fan remained at state 4.
-The CPU governor was set to `performance` during load and restored to
-`ondemand` at the end of each campaign.
+Physical Raspberry Pi 5, Linux AArch64, CPU governor set to performance during load.
+The native generator is h2load 1.64.0. Evidence records the
+kernel and SHA-256 digests of the measured artifacts.
 
-The release confirmation used Go 1.26.3, Node.js 22.0.0, Bun 1.4.2,
-Python 3.13.5 and OpenJDK 21.0.12.1. The framework and CPU efficiency
-comparisons used Node.js 22.23.3. The JSON evidence records the host
-and file digests.
+## Network isolation
+
+App-host and h2load share a fresh Linux network namespace on the physical Pi.
+Only `lo` is enabled and both use real IPv4 TCP on `127.0.0.1`. The harness
+requires empty netfilter tables and zero tracked connections when the kernel
+exposes that count. The host firewall and container networking stay intact.
+Checks run outside the request loop. Evidence from the host network namespace
+is kept separately and does not enter this refresh's comparisons.
 
 ## Workload and CPU budgets
 
-h2load ran two threads on CPUs 2–3. The server ran on CPUs 0–1.
-The generator used 64 persistent HTTP/1.1 connections to `GET /fixed`.
-The response was HTTP 200 with a fixed 32-byte binary body. Native C
-used two I/O loops and one host event reader. Each CoAkka connector
-used one active I/O loop. Framework fixture topology is described
-alongside its results.
+Native h2load uses two workers on CPUs 2–3 to send GET /fixed on 64 persistent HTTP/1.1
+connections. CPUs 0–1 serve HTTP 200 with a 32-byte body through the selected app-host.
+A common generator keeps the client work fixed while the server changes. The native C and
+C++ hosts each run two I/O loops with the same public SDK and request reader.
 
 ## Warm-up and cooldown
 
-Each measurement window was 10 seconds. Release confirmation used
-separate warm-up and timed connections, with five seconds of warm-up
-for C, Go, Node.js, Bun and Python and 30 seconds for JVM. The framework
-and Bun.serve() comparisons warmed the measured connections for five
-seconds. The JVM comparison used 30 seconds for its three measurements
-and 40 seconds for the separate warm-up check. The CPU efficiency fixture ran for
-17 seconds and selected the middle 10 seconds after a five-second warm-up.
-
-The runner waited at least 30 seconds for cooldown. It checked CPU idle
-time, temperature and firmware throttle state before starting, then
-sampled temperature during warm-up and load. Admitted runs stayed below
-50°C with no throttling. After an excluded Jetty attempt reached 50.15°C,
-the JVM campaign used a 49.60°C cutoff and cooler starts for Jetty,
-Undertow and Vert.x.
+Release confirmation warms up with a separate client. Frameworks, Bun.serve and the
+JVM comparison warm up on the measured connections. The JVM uses three 30-second
+warm-ups plus a distinct 40-second check. The Node/Bun CPU campaign uses seconds
+5 through 15 of a 17-second load, anchored to the first request log entry. Every
+measured window is 10 seconds. Admit only cooled runs below 50°C with clear
+firmware throttle flags. The runner stops at 49.60°C to allow for sensor
+quantization. A colder pre-launch ceiling can be set for retries. Each
+receipt records its warm-up profile, observed temperatures and, when set,
+the pre-launch ceiling.
 
 ## Metrics and accounting
 
-- Throughput is the number of successful responses in the 10-second window
-  divided by ten. p50, p95 and p99 come from exact latency frequencies.
-- Throughput tables use the median-throughput run for p99. The CPU
-  efficiency table uses the median requests per CPU-second and reports
-  throughput and p99 from that same run.
-- Release confirmation records process RSS and high-water mark after
-  measurement. Framework comparisons record sampled mean and peak RSS
-  during warm-up and load. Both are available in the evidence.
-- JVM ranking requires three admitted measurements and an admitted
-  40-second warm-up check within 5% of the throughput median.
+Record valid completed responses, p50/p95/p99 and response/error accounting.
+CPU is measured separately for the server process tree and generator, with 100%
+equal to one CPU. RSS columns report idle, timed steady, sampled peak and recovery.
+Each fixture lists its individual attempts. Summary throughput is the median
+of three admitted rounds. p99 comes from the median-throughput round. CPU
+and steady RSS summaries are medians of their own observations. Peak RSS is
+the highest timed sample across admitted rounds, reported per side. Failed
+or excluded attempts remain in the evidence and are excluded from the median.
 
 ## Acceptance and reproduction
 
-The harness verifies the response, the process's loaded file identities,
-CPU affinity, the I/O loop count and clean shutdown. It admits a run
-with complete HTTP 200 accounting, no throttling and peak generator CPU
-below 90%. The JVM temperature exclusions remain visible in the run log.
+Require three matching passing runs, verified loaded artifacts, clean
+shutdown and generator headroom. The benchmark compares this fixed response
+workload on one Pi 5.
 
-[Evidence files and reproduction commands](evidence-rpi5.md)
+The commands below describe the generator profiles. Start the installed
+app-host on CPU 0–1 and run the driver on CPU 2–3, in the same IPv4 loopback-only
+network namespace. Verify the body and connection reuse before load and apply
+the temperature, throttle and correctness admission rules throughout the run.
+Set `url` to the fixture's loopback URL ending in `/fixed` and `warmup` to
+the value recorded for that fixture.
+
+```sh
+# Release confirmation uses a separate warm-up client.
+taskset -c 2-3 h2load --h1 -c 64 -t 2 -m 1 -D "${warmup}s" "$url"
+taskset -c 2-3 h2load --h1 -c 64 -t 2 -m 1 -D 10s --log-file=requests.tsv "$url"
+
+# Framework comparison retains the same connections.
+taskset -c 2-3 h2load --h1 -c 64 -t 2 -m 1 --warm-up-time="${warmup}s" \
+  --duration=10s --log-file=requests.tsv "$url"
+```
+
+The CPU-efficiency profile runs a continuous 17-second load and selects
+completions in the documented middle 10 seconds. The [evidence index](evidence-rpi5.md)
+links the original observations and the table verifier.
