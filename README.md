@@ -2,6 +2,8 @@
 
 Versioned downloads, package coordinates and documentation for the CoAkka products.
 
+**Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)**
+
 ## Choose your product
 
 | I need… | First steps | Package catalog |
@@ -56,7 +58,6 @@ including a shared TLS port with MultiProtocol.
 - [CoAkka Runtime Core 3.3](coakka-runtime/native/README.md) and
   [Runtime Test](coakka-runtime/coakka-runtime-test/README.md)
 - [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md) and [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md)
-- [HTTP benchmarks on Pi 5](coakka-http-runtime/benchmark/README.md)
 - [Product layout and legacy locations](docs/common/product-layout.md)
 
 ## Try the Node–Python web demo
