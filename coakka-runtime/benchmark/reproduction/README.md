@@ -71,23 +71,30 @@ Read `rows.json` for the individual attempts and `summarize.py` output for
 median throughput, p99, client and service CPU, and steady and sampled peak
 RSS. CPU percentages use 100% for one fully used CPU. A row reaches the
 summary only after the required runs finish with successful terminal
-accounting and thermal admission.
+accounting and thermal admission. The summary can read older receipts with
+one final temperature-only sample. It uses that sample for the temperature
+peak and uses paired process samples for RSS.
 
 ## Run the included app-hosts
 
 Go, Node.js, Bun and Python services use their public Runtime 3.3.1
 connectors. The preparation commands fetch and verify the selected
 release packages. Go uses Go 1.26.3, Node.js uses the upstream Linux arm64
-v22.23.3 executable, and the Bun executable is identified by the SHA-256
-in [the input plan](apps/plan.json). Python uses the Linux arm64 CPython
-3.11+ wheel. On Debian 13, use Python 3.13 with the `python3.13-venv` package.
+v22.23.3 executable. Runtime uses Bun 1.3.14 from the Linux arm64
+`bun-linux-aarch64.zip` release asset. The runner checks the extracted
+`bun` executable against the SHA-256 in the input plan. When both runtimes
+are installed on the Pi, pass the Runtime executable via `--engine`. The
+HTTP Runtime fixture uses Bun 1.4.2.
+[Runtime input plan](apps/plan.json) · [Bun 1.3.14 release](https://github.com/oven-sh/bun/releases/tag/bun-v1.3.14)
+
+Python uses the Linux arm64 CPython 3.11+ wheel. On Debian 13, use Python
+3.13 with the `python3.13-venv` package.
 
 From the checkout root, enter `coakka-runtime/benchmark/reproduction`.
 Run `sha256sum --strict --check inputs.sha256` and `python3 -B prepare.py`
-once to build the C
-generator from the public SDK. If you already prepared the native fixtures
-in that directory, use the existing build. You can go straight to the
-Python smoke run and then measure both C8 and C64.
+once to build the C generator from the public SDK. If you already prepared
+the native fixtures in that directory, use the existing build. Pick a
+receiver to smoke-test and measure at both C8 and C64.
 
 The Go replay records the public proxy ZIP digest. It verifies the same
 Go module and `go.mod` content checksums and source tag used for the
@@ -137,7 +144,8 @@ flock -n "$HOME/.coakka-pi-performance.lock" \
 flock -n "$HOME/.coakka-pi-performance.lock" \
   bash run-other-isolated.sh --plan "$plan" --lane "$lane" \
   --output "$PWD/$lane-results"
-python3 -B summarize.py "$lane-results"
+python3 -B summarize.py "$lane-results" > "$lane-results/summary.md"
+cat "$lane-results/summary.md"
 ```
 
 ## Run Rust, Zig, Mojo, Electron or Tauri

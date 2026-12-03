@@ -109,7 +109,9 @@ connectors at 2.3.1. Preparation fetches the versioned packages and
 checks [the input digests](inputs.sha256). Install Go 1.26.3, Node.js
 22, Bun 1.4.2, CPython 3.13 with `venv`, JDK 21 and `unzip`.
 Give the preparation script the paths to the toolchain that it should
-use. Start with the verified native SDK in `sdk` from the previous section.
+use. Replace a `command -v` substitution with the tool's absolute path
+if it is installed outside `PATH`. Start with the verified native SDK in
+`sdk` from the previous section.
 
 ```sh
 BENCHMARK_GO="$(command -v go)" \
@@ -124,6 +126,9 @@ bash run-isolated.sh --supplemental-lanes release-hosts/lanes.json \
 bash run-isolated.sh --supplemental-lanes release-hosts/lanes.json \
   --lane go-coakka --lane node-coakka --lane bun-coakka \
   --lane python-coakka --lane kotlin-coakka --out "$PWD/connectors-results"
+python3 -B summarize.py --lane go-coakka --lane node-coakka --lane bun-coakka \
+  --lane python-coakka --lane kotlin-coakka --complete connectors-results \
+  > connectors-results/summary.json
 ```
 
 The JVM service uses its recorded 30-second warm-up. For the dedicated
@@ -138,7 +143,11 @@ group below and run the connector alone with a separate warm-up.
 group=csharp  # or swift
 bash prepare-comparisons.sh "$group"
 bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
+  --lane "$group-coakka" --check --out "$PWD/$group-release-smoke"
+bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
   --lane "$group-coakka" --out "$PWD/$group-release-results"
+python3 -B summarize.py --lane "$group-coakka" --complete "$group-release-results" \
+  > "$group-release-results/summary.json"
 ```
 
 ## Run a framework comparison
@@ -172,8 +181,15 @@ For example, after preparing the Go comparison:
 ```sh
 bash run-comparison.sh go "$PWD/go-smoke" --check
 bash run-comparison.sh go "$PWD/go-results"
-python3 -B summarize.py go-results
+python3 -B summarize.py --lane go-coakka --lane go-chi --lane go-gin go-results \
+  > go-results/summary.json
 ```
+
+Select the fixtures you actually ran. Add `--complete` to require three
+admitted runs per selected fixture. A fixture with fewer than three
+admitted runs has no three-turn median. Read its attempt receipts to
+recover the reason for any rejected runs. Keep the one-round warm-up
+diagnostic with its individual receipts.
 
 The other profile names are `node`, `bun`, `python`, `jvm`, `csharp`
 and `swift`. Use `bun-pair` for the CoAkka Bun and Bun.serve pair.

@@ -140,6 +140,23 @@ Pi to themselves.
   Open `python-results/summary.json` under the reproduction directory.
   [HTTP Runtime Python fixture](../coakka-http-runtime/benchmark/reproduction/README.md#run-python-by-itself)
 
+### Other receivers and HTTP frameworks
+
+Keep the public SDK and native generator from the preparation step. Run
+one receiver or comparison group at a time. Each fixture guide lists the
+exact toolchain versions and accepts explicit executable paths for tools
+installed outside your shell's `PATH`.
+
+- Runtime runs C8 and C64 for each receiver.
+  [Go, Node.js and Bun](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts) ·
+  [C#, JVM and Swift](../coakka-runtime/benchmark/reproduction/README.md#run-c-jvm-and-swift) ·
+  [Rust, Zig, Mojo, Electron and Tauri](../coakka-runtime/benchmark/reproduction/README.md#run-rust-zig-mojo-electron-or-tauri)
+- HTTP Runtime offers connector confirmation and framework comparison
+  profiles using 64 HTTP/1.1 connections. Keep the profiles in separate
+  result directories so their warm-up and measurement receipts stay together.
+  [Connector services](../coakka-http-runtime/benchmark/reproduction/README.md#build-and-run-the-included-connector-services) ·
+  [Framework comparisons](../coakka-http-runtime/benchmark/reproduction/README.md#run-a-framework-comparison)
+
 ## 4. Read your results
 
 Runtime writes a Markdown table to `first-results/summary.md`. HTTP Runtime
