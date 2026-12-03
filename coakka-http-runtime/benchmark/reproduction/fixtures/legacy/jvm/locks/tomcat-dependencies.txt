@@ -1,0 +1,7 @@
+jakarta.annotation:jakarta.annotation-api:2.1.1 jakarta.annotation-api-2.1.1.jar
+org.apache.tomcat.embed:tomcat-embed-core:10.1.50 tomcat-embed-core-10.1.50.jar
+org.apache.tomcat:tomcat-annotations-api:10.1.50 tomcat-annotations-api-10.1.50.jar
+org.jetbrains.kotlin:kotlin-stdlib:2.3.21 kotlin-stdlib-2.3.21.jar
+org.jetbrains:annotations:13.0 annotations-13.0.jar
+org.slf4j:slf4j-api:2.0.17 slf4j-api-2.0.17.jar
+org.slf4j:slf4j-nop:2.0.17 slf4j-nop-2.0.17.jar

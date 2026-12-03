@@ -1,6 +1,6 @@
 # Replay the CoAkka Runtime 3.3 benchmark on Raspberry Pi 5
 
-[Published results](../README.md) · [Measurement protocol](../benchmark-rpi5.md)
+[Published results](../README.md) · [Measurement protocol](../benchmark-rpi5.md) · [First-time Pi guide](../../../docs/pi5-benchmark-quickstart.md)
 
 The C11 generator and native C and C++ receivers build against the installed
 public SDK. Each request and reply carries a 32-byte payload inside a Runtime
@@ -104,13 +104,68 @@ identity before and after load, reciprocal TCP loopback socket endpoints,
 CPU masks, and client and server delivery counts. Cooling, warm-up,
 and receipt collection take place outside the request handlers.
 
-## Scope of this source bundle
+## Run C#, JVM and Swift
 
-The native C/C++ and the four included language-service paths have local
-replay commands. The remaining published receiver rows require their own
-fixture and toolchain staging. A consumer can still read their reported
-parameters and individual runs. The Android AAR needs an Android host.
+Build the native generator first. Pick one service in the following table
+and run its preparation command from this directory.
 
-The complete release measurements live in the [result tables](../benchmark-runs-rpi5.md).
-Builds and replay output belong in a writable staging copy of this
-directory. Use fresh output names for every campaign.
+| Service | Preparation | Toolchain |
+| --- | --- | --- |
+| C# | `python3 -B apps/managed/prepare.py csharp --tool "$(command -v dotnet)"` | .NET SDK 8 |
+| JVM | `python3 -B apps/managed/prepare.py jvm --tool "$(command -v java)" --gradle "$(command -v gradle)"` | JDK 21 and Gradle 9.2.1 |
+| Swift | `python3 -B apps/managed/prepare.py swift --tool "$(command -v swift)"` | Swift 6.4.3 and LLD on Debian 13 arm64 |
+
+The commands restore the pinned NuGet, Maven or SwiftPM release. They
+record the compiled fixture and check that the connector selects Core
+3.3. The same C driver sends and checks the request and reply.
+
+```sh
+lane=csharp  # or jvm or swift
+plan="$PWD/build/managed/$lane/descriptor.json"
+flock -n "$HOME/.coakka-pi-performance.lock" \
+  bash run-other-isolated.sh --plan "$plan" --lane "$lane" \
+  --smoke --output "$PWD/$lane-smoke"
+flock -n "$HOME/.coakka-pi-performance.lock" \
+  bash run-other-isolated.sh --plan "$plan" --lane "$lane" \
+  --output "$PWD/$lane-results"
+python3 -B summarize.py "$lane-results"
+```
+
+## Run Rust, Zig, Mojo, Electron or Tauri
+
+Prepare each receiver to get its own descriptor. Reuse the same native
+generator and the same smoke and measurement commands above. For these
+receivers set `plan="$PWD/build/extended/$lane/descriptor.json"`.
+
+| Service | Preparation arguments for `python3 -B apps/extended/prepare.py` | Toolchain |
+| --- | --- | --- |
+| Rust | `rust --rust-bin "$HOME/.rustup/toolchains/1.92.0-aarch64-unknown-linux-gnu/bin"` | Rust and Cargo 1.92.0 |
+| Zig | `zig --zig "$(command -v zig)"` | Zig 0.16.0 Linux arm64 |
+| Mojo | `mojo --mojo-home "$HOME/mojo-env"` | Mojo 1.0.0b2.dev2026052115, installed in a CPython 3.13 environment |
+| Electron | `electron --electron /path/to/electron-linux-arm64/electron` | Electron 42.0.0 and Xvfb |
+| Tauri | `tauri --rust-bin "$HOME/.rustup/toolchains/1.92.0-aarch64-unknown-linux-gnu/bin"` | Rust and Cargo 1.92.0, D-Bus, Xvfb, GTK 3 and WebKitGTK 4.1 development files |
+
+Replace example tool paths with the paths on your Pi. Preparation
+downloads and verifies the published Runtime connector archives. Tauri
+uses the checked-in Cargo lock. It can reuse a dependency cache supplied
+with `--tauri-cargo-home`. The first build can take longer than the other
+receivers. [Tauri Linux prerequisites](https://tauri.app/distribute/debian/)
+
+Rust, Zig and Mojo use the released connector's request and reply API.
+Electron and Tauri exercise their application-side intent handlers.
+Electron receives a 32-byte serialized JSON object in its main process.
+Tauri receives a 32-byte serialized JSON string in its Runtime intent
+dispatcher. This Native → App Host series measures the receiver process.
+The driver checks the corresponding reply bytes. The desktop runner
+verifies the loaded Core image and counts resources in the owned process
+group.
+
+## Coverage and output
+
+The [published results](../benchmark-runs-rpi5.md) and each replay retain
+their own fixture and binary identities. The Android AAR requires an
+Android app process. The Linux arm64 Pi campaign has no Android row.
+
+Builds and output belong in a writable checkout. Pick a fresh output
+directory for each run. Keep the manifest, `host.json`, individual
+receipts, and the summary when sharing measurements.

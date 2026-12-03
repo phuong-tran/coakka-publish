@@ -1,0 +1,28 @@
+{
+  "lane": "tauri",
+  "version": "3.3.1",
+  "target": "linux-aarch64",
+  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_abi": 1,
+  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+  "packages": [
+    {
+      "name": "coakka-runtime-tauri-intents-3.3.1-source.tar.gz",
+      "sha256": "1395cbecf0a9fb616032fb2f15368fd1baa5407de56c5914cd29eb491531e73a",
+      "url": "https://raw.githubusercontent.com/phuong-tran/coakka-publish/0ca21fbe95986f9bcca250992b3e4bd0fc8f6c29/coakka-runtime/tauri/releases/3.3.1%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-tauri-intents-3.3.1-source.tar.gz"
+    }
+  ],
+  "payload": {
+    "request": "\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
+    "reply": "\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+    "bytes": 32,
+    "target": "svc.echo",
+    "encoding": "json",
+    "message_type": "benchmark.echo.v1",
+    "schema_version": 1,
+    "properties": {
+      "method": "POST",
+      "operation": "echo"
+    }
+  }
+}

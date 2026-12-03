@@ -1,0 +1,22 @@
+{
+  "lane": "mojo",
+  "version": "3.3.1",
+  "target": "linux-aarch64",
+  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_abi": 1,
+  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+  "packages": [
+    {
+      "name": "coakka-runtime-mojo-3.3.1-source.tar.gz",
+      "sha256": "a9b1a9cc78086d92d81294f7c1efa7e42c510f81df115d3830545bf5f143e5c1",
+      "url": "https://raw.githubusercontent.com/phuong-tran/coakka-publish/0ca21fbe95986f9bcca250992b3e4bd0fc8f6c29/coakka-runtime/mojo/releases/3.3.1%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-mojo-3.3.1-source.tar.gz"
+    }
+  ],
+  "payload": {
+    "request": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "reply": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "bytes": 32,
+    "target": "svc.echo",
+    "encoding": "raw"
+  }
+}

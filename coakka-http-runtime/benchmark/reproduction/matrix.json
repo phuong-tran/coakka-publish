@@ -1,11 +1,143 @@
 {
   "lanes": [
-    {"id": "native-c", "receiver": "C"},
-    {"id": "native-cpp", "receiver": "C++"},
-    {"id": "go-coakka", "receiver": "Go"},
-    {"id": "node-coakka", "receiver": "Node.js"},
-    {"id": "bun-coakka", "receiver": "Bun"},
-    {"id": "python-coakka", "receiver": "Python"},
-    {"id": "kotlin-coakka", "receiver": "JVM (Kotlin connector)"}
+    {
+      "id": "native-c",
+      "receiver": "C",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "go-coakka",
+      "receiver": "Go",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "go-chi",
+      "receiver": "Go",
+      "implementation": "Chi 5.3.2"
+    },
+    {
+      "id": "go-gin",
+      "receiver": "Go",
+      "implementation": "Gin 1.12.0"
+    },
+    {
+      "id": "kotlin-coakka",
+      "receiver": "Kotlin/JVM",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "kotlin-jetty",
+      "receiver": "Kotlin/JVM",
+      "implementation": "Jetty 12.1.13",
+      "published_status": "excluded"
+    },
+    {
+      "id": "kotlin-undertow",
+      "receiver": "Kotlin/JVM",
+      "implementation": "Undertow 2.3.26.Final",
+      "published_status": "excluded"
+    },
+    {
+      "id": "kotlin-vertx",
+      "receiver": "Kotlin/JVM",
+      "implementation": "Vert.x Web 4.5.34",
+      "published_status": "excluded"
+    },
+    {
+      "id": "kotlin-webflux",
+      "receiver": "Kotlin/JVM",
+      "implementation": "Spring WebFlux 6.2.19 + Reactor Netty 1.2.18",
+      "published_status": "excluded"
+    },
+    {
+      "id": "kotlin-mvc-tomcat",
+      "receiver": "Kotlin/JVM",
+      "implementation": "Spring MVC 6.2.19 + Tomcat 10.1.50"
+    },
+    {
+      "id": "python-coakka",
+      "receiver": "Python",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "python-fastapi",
+      "receiver": "Python",
+      "implementation": "FastAPI 0.141.1 + Uvicorn 0.52.4"
+    },
+    {
+      "id": "python-starlette",
+      "receiver": "Python",
+      "implementation": "Starlette 1.6.0 + Uvicorn 0.52.4"
+    },
+    {
+      "id": "node-coakka",
+      "receiver": "Node.js",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "node-express",
+      "receiver": "Node.js",
+      "implementation": "Express 5.2.1"
+    },
+    {
+      "id": "node-fastify",
+      "receiver": "Node.js",
+      "implementation": "Fastify 5.12.4"
+    },
+    {
+      "id": "bun-coakka",
+      "receiver": "Bun",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "bun-elysia",
+      "receiver": "Bun",
+      "implementation": "Elysia 1.4.30"
+    },
+    {
+      "id": "bun-hono",
+      "receiver": "Bun",
+      "implementation": "Hono 4.13.7"
+    },
+    {
+      "id": "bun-direct",
+      "receiver": "Bun",
+      "implementation": "Bun.serve()"
+    },
+    {
+      "id": "jvm-tomcat-direct",
+      "receiver": "JVM",
+      "implementation": "Tomcat direct servlet"
+    },
+    {
+      "id": "native-cpp",
+      "receiver": "C++",
+      "implementation": "CoAkka host-inlined"
+    },
+    {
+      "id": "csharp-coakka",
+      "receiver": "C#",
+      "implementation": "CoAkka HTTP Runtime"
+    },
+    {
+      "id": "csharp-kestrel",
+      "receiver": "C#",
+      "implementation": "ASP.NET Core Minimal APIs + Kestrel"
+    },
+    {
+      "id": "swift-coakka",
+      "receiver": "Swift",
+      "implementation": "CoAkka HTTP Runtime"
+    },
+    {
+      "id": "swift-vapor",
+      "receiver": "Swift",
+      "implementation": "Vapor"
+    },
+    {
+      "id": "swift-hummingbird",
+      "receiver": "Swift",
+      "implementation": "Hummingbird"
+    }
   ]
 }
