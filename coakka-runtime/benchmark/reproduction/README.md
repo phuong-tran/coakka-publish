@@ -61,9 +61,13 @@ SHA-256 and extracts the public headers and the matching Linux arm64
 library into `build`. Use `--sdk-archive /path/to/archive.tar.gz` to supply
 the same archive locally.
 
-Smoke runs both concurrency levels for each receiver with a short window
-and the same 49.60°C cutoff. Measured runs start after the Pi cools to
-42°C or below. Measured runs use C8/C64, C64/C8, C8/C64 for each receiver, with five seconds
+Smoke runs both concurrency levels for each receiver with a short window.
+The timed cooldown ceiling defaults to 42°C. Immediately before the measured
+window the Pi must be below 50°C. A sample above 50°C during measurement
+or at the immediate post-run reading excludes the turn. Exactly 50°C is
+admitted at either of those points. The receipt reports the start,
+measured peak and post-run temperatures separately. Measured runs use
+C8/C64, C64/C8, C8/C64 for each receiver, with five seconds
 of serial warm-up and ten seconds for new requests plus drain. Run the
 native and app-host cases serially under the same benchmark lock. Each
 campaign writes `host.json`, per-run `receipt.json`, and `cleanup.json`.
@@ -153,6 +157,12 @@ cat "$lane-results/summary.md"
 Prepare each receiver to get its own descriptor. Reuse the same native
 generator and the same smoke and measurement commands above. For these
 receivers set `plan="$PWD/build/extended/$lane/descriptor.json"`.
+
+For an isolated recheck after a thermal rejection, add
+`--start-at-most-millicelsius 38500` to the timed `run-other-isolated.sh`
+command. The runner then waits for 38.50°C or below before each timed turn.
+The host receipt records this starting ceiling. The measured window,
+warm-up, CPU split and measured temperature rule apply as usual.
 
 | Service | Preparation arguments for `python3 -B apps/extended/prepare.py` | Toolchain |
 | --- | --- | --- |

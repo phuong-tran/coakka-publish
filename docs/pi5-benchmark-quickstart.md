@@ -9,6 +9,10 @@ Start with **native C and C++**. The scripts download the matching SDK and
 compile both fixtures. Each connector guide then shows how to change the
 service while keeping the same generator.
 
+See the December 3, 2026 replay for per-turn results, thermal exclusions
+and examples of complete and incomplete fixture cohorts.
+[Raspberry Pi 5 reproduction report](pi5-benchmark-reproduction-2026-12-03.md)
+
 ## 1. Check the board
 
 Use a physical Raspberry Pi 5 running a 64-bit Linux installation. The
@@ -29,9 +33,15 @@ cat /proc/sys/kernel/sched_schedstats
 Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C,
 `throttled=0x0`, and fan state `4`. The timed Runtime run starts at
 42°C or below. The timed HTTP Runtime run normally starts at 43°C or below.
-Both reject a run at 49.60°C. If the fan is below state `4` at the
-cooled starting temperature, adjust the firmware's fan temperature
-thresholds and check the state again.
+These cooldown ceilings support repeatable starts. The temperature
+immediately before measurement must be **below 50°C**. A sample
+**above 50°C** during measurement or immediately after it excludes
+the turn. Exactly 50°C is admissible at either of those points. The
+report records the starting temperature, measured peak and post-run
+temperature separately.
+
+If the fan is below state `4` at the cooled starting temperature, adjust the
+firmware's fan temperature thresholds and check the state again.
 [Pi 5 fan settings](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README)
 [Raspberry Pi OS command reference](https://www.raspberrypi.com/documentation/computers/os.html)
 

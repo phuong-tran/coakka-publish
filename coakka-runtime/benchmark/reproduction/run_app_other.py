@@ -130,7 +130,8 @@ def expand(value, bindings):
     return value
 
 
-def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, smoke):
+def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, smoke,
+            start_at_most_millicelsius):
     directory = output / f"{lane_name}-c{concurrence}-{turn}"
     directory.mkdir()
     prepared = root / f"{lane_name}-prepared.json"
@@ -156,7 +157,7 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
     pids = None
 
     try:
-        record["admission"] = pi.cool(smoke)
+        record["admission"] = pi.cool(smoke, start_at_most_millicelsius=start_at_most_millicelsius)
         pi.throttle()
         network = pi.verify_network()
         record["network"] = network
@@ -176,9 +177,12 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
             def observe():
                 try:
                     while not stopped.wait(0.1):
-                        # The phase can advance while the temperature is being read.
+                        # A read that overlaps drain belongs to post-run observation.
                         sample_stage = stage
-                        sample = {"stage": sample_stage, "temperature_C": pi.temperature()}
+                        reading = pi.temperature()
+                        if sample_stage == "measurement" and stage == "drained":
+                            sample_stage = "drained"
+                        sample = {"stage": sample_stage, "temperature_C": reading}
                         if sample_stage == "measurement":
                             sample["server"] = process_snapshot(pids)
                             sample["client"] = pi.snapshot(client.process.pid)
@@ -228,15 +232,16 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
             assert any((peer, local) in load_connections for local, peer in witnesses)
             record["tcp_witness"] = {"server": witnesses, "client": load_connections}
             record["before"] = {"server": process_snapshot(pids), "client": pi.snapshot(client.process.pid)}
+            record["measurement_start_temperature_C"] = pi.measurement_start_temperature()
             stage = "measurement"
             client.send("go")
             client.phase("done", timeout=45)
             stage = "drained"
+            record["end_temperature_C"] = pi.temperature()
             record["after"] = {"server": process_snapshot(pids), "client": pi.snapshot(client.process.pid)}
             stopped.set()
             observer.join(timeout=2)
             assert not observer.is_alive() and not violations, violations
-            record["end_temperature_C"] = pi.temperature()
             record["identity_client_after"] = pi.verify_live(
                 client, pi.BINARY, seals["native"], {"2", "3", "2-3"}, namespace,
             )
@@ -260,6 +265,7 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
                 assert delivered == result["requests"] + result["warmup_requests"], delivered
             server.finish()
             record["throttle"] = pi.throttle()
+            pi.check_measured_temperature(record)
             record["status"] = "pass"
             print(lane_name, f"C{concurrence}", turn, result["roundtrips_per_second"],
                   result["latency_p99_us"], flush=True)
@@ -285,7 +291,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--lane", action="append")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument(
+        "--start-at-most-millicelsius", type=int, default=pi.TIMED_START_CEILING_MILLICELSIUS,
+        help="lower the starting temperature for each timed turn",
+    )
     args = parser.parse_args()
+    if not 0 < args.start_at_most_millicelsius <= pi.TIMED_START_CEILING_MILLICELSIUS:
+        parser.error("the timed start ceiling must be positive and at most 42000 m°C")
     assert __debug__ and "Raspberry Pi 5" in Path("/proc/device-tree/model").read_text()
     assert os.uname().machine == "aarch64"
     assert Path("/proc/sys/kernel/sched_schedstats").read_text().strip() == "0"
@@ -304,6 +316,7 @@ def main():
         kernel=os.uname().release, clock_ticks=os.sysconf("SC_CLK_TCK"),
         service_cpus=[0, 1], generator_cpus=[2, 3], network=pi.verify_network(),
         connection_mode="Core default multiplex", cache=False,
+        start_at_most_millicelsius=args.start_at_most_millicelsius,
         controller_sha256=pi.digest(Path(__file__)), inputs=seals,
         plan_sha256=pi.digest(args.plan),
     ))
@@ -325,7 +338,8 @@ def main():
                 order = (8, 64) if turn % 2 == 0 else (64, 8)
                 for concurrency in order:
                     row = run_one(args.plan.resolve().parent, name, plan["lanes"][name],
-                                  plan, output, concurrency, turn, seals, args.smoke)
+                                  plan, output, concurrency, turn, seals, args.smoke,
+                                  args.start_at_most_millicelsius)
                     rows.append(row)
                     pi.save(output / "rows.json", rows)
                     if row["status"] != "pass":

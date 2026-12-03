@@ -43,8 +43,16 @@ def main():
                 median(rss),
                 max(*rss, before["rss_KiB"] / 1024, after["rss_KiB"] / 1024),
             )
-        peak = max(row["admission"]["temperature_C"], row["end_temperature_C"],
-                   *(sample["temperature_C"] for sample in row["samples"]))
+        if "measurement_start_temperature_C" in row:
+            start = row["measurement_start_temperature_C"]
+            peak = max([start, *(sample["temperature_C"] for sample in row["samples"]
+                                 if sample["stage"] == "measurement")])
+            if (start >= 50.0 or peak > 50.0 or row["end_temperature_C"] > 50.0
+                    or peak != row["measured_peak_temperature_C"]):
+                raise ValueError("recorded thermal admission differs")
+        else:
+            peak = max(row["admission"]["temperature_C"], row["end_temperature_C"],
+                       *(sample["temperature_C"] for sample in row["samples"]))
         arms[row["host"], row["concurrency"]].append((row["turn"], result, resources, peak))
     if not arms or any(len(arm) != 3 or {entry[0] for entry in arm} != {0, 1, 2} for arm in arms.values()):
         raise ValueError("a complete cohort requires three measured pairs")

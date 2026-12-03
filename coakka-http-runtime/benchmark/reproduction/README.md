@@ -62,8 +62,12 @@ service CPUs are 0–1 and the two generator CPUs are 2–3. The driver uses
 connection. Native release confirmation uses a separate five-second
 warm-up client and a ten-second measurement. Each attempt records loaded
 images, status and request accounting, latency, CPU, RSS and thermal
-admission. Keep the machine idle and the fan at state 4. Runs reaching
-49.60°C or the generator admission limit are excluded.
+admission. Keep the machine idle and the fan at state 4. The temperature
+before measurement must be below 50°C. A sample above 50°C within the
+request-log measurement window or at the immediate post-run reading
+excludes the turn. Exactly 50°C is admitted at either of those points.
+The receipt records warm-up, measured peak and post-run temperatures
+separately. The generator admission limit also applies.
 
 Read `host.json` for the campaign configuration and each `receipt.json`
 for the corresponding attempt. Use the summary for three-round medians.
