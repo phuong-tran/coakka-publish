@@ -61,8 +61,9 @@ SHA-256 and extracts the public headers and the matching Linux arm64
 library into `build`. Use `--sdk-archive /path/to/archive.tar.gz` to supply
 the same archive locally.
 
-Smoke runs both concurrency levels for each receiver with a short window.
-Measured runs use C8/C64, C64/C8, C8/C64 for each receiver, with five seconds
+Smoke runs both concurrency levels for each receiver with a short window
+and the same 49.60°C cutoff. Measured runs start after the Pi cools to
+42°C or below. Measured runs use C8/C64, C64/C8, C8/C64 for each receiver, with five seconds
 of serial warm-up and ten seconds for new requests plus drain. Run the
 native and app-host cases serially under the same benchmark lock. Each
 campaign writes `host.json`, per-run `receipt.json`, and `cleanup.json`.
