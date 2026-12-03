@@ -1,0 +1,17 @@
+io.micrometer:micrometer-commons:1.15.12 micrometer-commons-1.15.12.jar
+io.micrometer:micrometer-observation:1.15.12 micrometer-observation-1.15.12.jar
+jakarta.annotation:jakarta.annotation-api:2.1.1 jakarta.annotation-api-2.1.1.jar
+org.apache.tomcat.embed:tomcat-embed-core:10.1.50 tomcat-embed-core-10.1.50.jar
+org.apache.tomcat:tomcat-annotations-api:10.1.50 tomcat-annotations-api-10.1.50.jar
+org.jetbrains.kotlin:kotlin-stdlib:2.3.21 kotlin-stdlib-2.3.21.jar
+org.jetbrains:annotations:13.0 annotations-13.0.jar
+org.slf4j:slf4j-api:2.0.17 slf4j-api-2.0.17.jar
+org.slf4j:slf4j-nop:2.0.17 slf4j-nop-2.0.17.jar
+org.springframework:spring-aop:6.2.19 spring-aop-6.2.19.jar
+org.springframework:spring-beans:6.2.19 spring-beans-6.2.19.jar
+org.springframework:spring-context:6.2.19 spring-context-6.2.19.jar
+org.springframework:spring-core:6.2.19 spring-core-6.2.19.jar
+org.springframework:spring-expression:6.2.19 spring-expression-6.2.19.jar
+org.springframework:spring-jcl:6.2.19 spring-jcl-6.2.19.jar
+org.springframework:spring-web:6.2.19 spring-web-6.2.19.jar
+org.springframework:spring-webmvc:6.2.19 spring-webmvc-6.2.19.jar

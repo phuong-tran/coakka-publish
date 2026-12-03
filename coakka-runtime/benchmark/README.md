@@ -1,6 +1,6 @@
 # CoAkka Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Pi 5 source and run commands](reproduction/README.md)
+[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md)
 
 Core and native SDK **3.3** (`16bdd692f`). Connector releases **3.3.1**.
 
@@ -203,9 +203,9 @@ main-process intent API.
 
 [Individual Tauri runs](benchmark-runs-rpi5.md#tauri)
 
-The Tauri service handles a 32 B typed JSON payload through the one-intent
-WebView path. Tauri uses the Rust connector, so improvements there may
-also benefit Tauri. Profiling the Rust path and the WebView IPC and JSON
+The Tauri service handles a 32 B typed JSON payload through its Runtime
+intent dispatcher. Tauri uses the Rust connector, so improvements there may
+also benefit Tauri. Profiling the Rust path and JSON
 work will show where Tauri has room to improve.
 
 ## Coverage

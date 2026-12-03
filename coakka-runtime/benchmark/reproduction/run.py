@@ -104,7 +104,10 @@ def cool(smoke):
             busiest = max(busiest, 100 * (total - delta[3] - delta[4]) / total if total else 100)
         previous = current
         degrees = int(THERMAL.read_text()) / 1000
-        quiet = quiet + 1 if degrees <= 42 and busiest < 5 else 0
+        # Smoke checks API compatibility at the thermal safety cutoff.
+        # Timed replay keeps the colder, repeatable measurement precondition.
+        temperature_ready = degrees < 49.60 if smoke else degrees <= 42
+        quiet = quiet + 1 if temperature_ready and busiest < 5 else 0
         if quiet >= 3 and (smoke or time.monotonic() - start >= 6):
             return {'seconds': time.monotonic() - start, 'temperature_C': degrees,
                     'busiest_cpu_percent': busiest}

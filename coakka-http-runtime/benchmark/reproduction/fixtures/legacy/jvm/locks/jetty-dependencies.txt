@@ -1,0 +1,8 @@
+org.eclipse.jetty:jetty-http:12.1.13 jetty-http-12.1.13.jar
+org.eclipse.jetty:jetty-io:12.1.13 jetty-io-12.1.13.jar
+org.eclipse.jetty:jetty-server:12.1.13 jetty-server-12.1.13.jar
+org.eclipse.jetty:jetty-util:12.1.13 jetty-util-12.1.13.jar
+org.jetbrains.kotlin:kotlin-stdlib:2.3.21 kotlin-stdlib-2.3.21.jar
+org.jetbrains:annotations:13.0 annotations-13.0.jar
+org.slf4j:slf4j-api:2.0.17 slf4j-api-2.0.17.jar
+org.slf4j:slf4j-nop:2.0.17 slf4j-nop-2.0.17.jar

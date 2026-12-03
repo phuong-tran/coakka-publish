@@ -49,7 +49,7 @@ HTTP connections, a separate transport profile.
 | --- | --- |
 | Native C, Native C++ and language connectors | Opaque 32-byte payload in each direction |
 | Electron | 32-byte serialized JSON object through the main-process intent handler |
-| Tauri | 32-byte serialized JSON string in each direction through the one-intent WebView handler |
+| Tauri | 32-byte serialized JSON string in each direction through the application’s Runtime intent dispatcher |
 
 ## Warm-up and cooldown
 

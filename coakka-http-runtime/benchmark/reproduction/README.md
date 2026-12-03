@@ -1,6 +1,6 @@
 # Replay the CoAkka HTTP Runtime 2.3.1 benchmark on Raspberry Pi 5
 
-[Published results](../README.md) · [Measurement protocol](../benchmark-rpi5.md)
+[Published results](../README.md) · [Measurement protocol](../benchmark-rpi5.md) · [First-time Pi guide](../../../docs/pi5-benchmark-quickstart.md)
 
 The C and C++ fixed-response servers build against the public Core 2.3.0 SDK.
 The application reads events and answers `GET /fixed` with HTTP 200 and a
@@ -100,10 +100,69 @@ JVM warm-up check, use `--same-connections --rounds 1 --warmup-seconds 40`
 and select only `kotlin-coakka`. Keep that check separate from the
 three-run median.
 
-## Scope of this source bundle
+To confirm the C# or Swift release independently, prepare its comparison
+group below and run the connector alone with a separate warm-up.
 
-This bundle covers the native C/C++ and the included connector paths.
-The published C#, Swift and framework comparison results have separate
-fixture and dependency staging. See the [original evidence and individual
-runs](../evidence-rpi5.md) for those measurements and their profiles.
-New replays record their own fixture and loaded package identities.
+```sh
+group=csharp  # or swift
+bash prepare-comparisons.sh "$group"
+bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
+  --lane "$group-coakka" --out "$PWD/$group-release-results"
+```
+
+## Run a framework comparison
+
+Keep the same 64 connections for the warm-up and the measurement. The
+comparison script selects this profile and the recorded warm-up for
+each service. Start with the native SDK prepared above. Prepare the
+release connectors first for Go, JavaScript, Python and JVM comparisons.
+
+| Compare | Prepare with | Fixture toolchain |
+| --- | --- | --- |
+| CoAkka Go, Chi and Gin | `bash prepare-comparisons.sh go` | Go 1.26.3 |
+| CoAkka Node.js, Express and Fastify | `bash prepare-comparisons.sh js` | Node.js 22.23.3, npm and Bun 1.4.2 |
+| CoAkka Bun, Elysia, Hono and Bun.serve | `bash prepare-comparisons.sh js` | Same JavaScript dependency lock |
+| CoAkka Python, FastAPI and Starlette | `bash prepare-comparisons.sh python` | CPython 3.13 arm64 with `venv` |
+| CoAkka JVM, direct Tomcat, Spring MVC, Jetty, Undertow, Vert.x and WebFlux | `bash prepare-comparisons.sh jvm` | JDK 21 and Gradle 9.2.1 |
+| CoAkka C# and Kestrel | `bash prepare-comparisons.sh csharp` | .NET SDK 10.0.300 and ASP.NET Core Runtime 10.0.15 |
+| CoAkka Swift, Vapor and Hummingbird | `bash prepare-comparisons.sh swift` | Swift 6.4.3 and LLD on Debian 13 arm64 |
+
+Preparation fetches public dependencies and checks Go and npm lockfiles,
+Python wheel hashes, JVM JAR hashes, NuGet package identity and SwiftPM
+release pins. Select a tool with `BENCHMARK_GO`, `BENCHMARK_NODE`,
+`BENCHMARK_BUN`, `BENCHMARK_PYTHON`, `BENCHMARK_JAVA`,
+`BENCHMARK_GRADLE`, `BENCHMARK_DOTNET` or `BENCHMARK_SWIFT`.
+For C#, `BENCHMARK_DOTNET_RUN` selects the executable from the installed
+ASP.NET Core Runtime 10.0.15. For Swift, dependency compilation can take
+several minutes on the first build. [Swift installation](https://www.swift.org/install/linux/tarball/)
+
+For example, after preparing the Go comparison:
+
+```sh
+bash run-comparison.sh go "$PWD/go-smoke" --check
+bash run-comparison.sh go "$PWD/go-results"
+python3 -B summarize.py go-results
+```
+
+The other profile names are `node`, `bun`, `python`, `jvm`, `csharp`
+and `swift`. Use `bun-pair` for the CoAkka Bun and Bun.serve pair.
+Use `js-cpu` for the Node.js and Bun CPU-efficiency profile. It uses
+the middle ten seconds of a continuous 17-second load, as in the
+published measurement. Use `jvm-warmup` for the separate 40-second check.
+Keep its output separate from the 30-second JVM measurements.
+
+Jetty, Undertow, Vert.x and WebFlux are here so their startup and
+measurement attempts can be replayed. The published report records
+which of their runs were excluded and why. A successful smoke checks
+API and workload compatibility. The thermal rules still apply during
+every measured run. [Evidence and exclusions](../evidence-rpi5.md)
+
+### How the fixtures relate to the published numbers
+
+All hosts serve the same bytes at the same loopback route. Each framework
+keeps its own routing, connection and response behavior. Read the short
+server files under `fixtures/legacy` for that request path. The runner
+does the hash checks and records the loaded code before sending load.
+Recompilation creates new executable identities. Keep those receipts
+with each new campaign and keep the original release numbers attached
+to their published evidence.

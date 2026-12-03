@@ -29,11 +29,13 @@ def summary(rows):
     def field(group, name):
         return statistics.median(row[group][name] for row in rows)
 
-    rates = [row["metrics"]["req_s"] for row in rows]
+    ranked = sorted(rows, key=lambda row: row["metrics"]["req_s"])
+    rates = [row["metrics"]["req_s"] for row in ranked]
+    median_run = ranked[len(ranked) // 2]
     return {
         "requests_per_second": statistics.median(rates),
         "request_rate_range": [min(rates), max(rates)],
-        "p99_ms": field("metrics", "p99_ms"),
+        "p99_ms": median_run["metrics"]["p99_ms"],
         "server_cpu_percent": field("timed", "server_cpu_percent"),
         "client_cpu_percent": field("timed", "client_cpu_percent"),
         "server_cpu_seconds_per_million": field("timed", "server_cpu_s_per_million_responses"),
@@ -87,10 +89,14 @@ def main():
         rows = [row for (name, _), row in accepted.items() if name == lane["id"]]
         result = {**lane, "admitted": len(rows)}
         if len(rows) == 3:
-            identities = [(row["loaded_before"]["sha256"], row["loaded_before"]["native"])
-                          for row in rows]
+            identities = [
+                (row["warmup_mode"], row["warmup_seconds"],
+                 {key: row["loaded_before"][key] for key in
+                  ("sha256", "native", "loaded_files", "file_inputs")})
+                for row in rows
+            ]
             if any(identity != identities[0] for identity in identities[1:]):
-                raise ValueError(f"mixed loaded identities for {lane['id']}")
+                raise ValueError(f"mixed profile or loaded identity for {lane['id']}")
             result.update(summary(rows))
         results.append(result)
     complete = all(lane["admitted"] == 3 for lane in results)
