@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Summarize only admitted runs and expose every uncovered matrix row."""
+
+import argparse
+import json
+from pathlib import Path
+import statistics
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def verify_isolated_receipt(row, receipt):
+    network = row.get("network", {})
+    namespace = network.get("namespace")
+    if (network.get("mode") != "isolated-linux-loopback"
+            or not namespace or not network.get("host_namespace")
+            or namespace == network["host_namespace"]
+            or network.get("interfaces") != ["lo"]
+            or network.get("nft_tables") != []
+            or any(network.get("legacy_tables", {}).values())
+            or network.get("conntrack_entries") not in (0, None)
+            or row["timed"].get("network_namespace") != namespace):
+        raise ValueError(f"missing or incompatible isolated loopback evidence: {receipt}")
+
+
+def summary(rows):
+    def field(group, name):
+        return statistics.median(row[group][name] for row in rows)
+
+    rates = [row["metrics"]["req_s"] for row in rows]
+    return {
+        "requests_per_second": statistics.median(rates),
+        "request_rate_range": [min(rates), max(rates)],
+        "p99_ms": field("metrics", "p99_ms"),
+        "server_cpu_percent": field("timed", "server_cpu_percent"),
+        "client_cpu_percent": field("timed", "client_cpu_percent"),
+        "server_cpu_seconds_per_million": field("timed", "server_cpu_s_per_million_responses"),
+        "server_rss_mib": {
+            "idle": statistics.median(row["server_rss_idle_kib"] for row in rows) / 1024,
+            "steady": field("timed", "server_rss_median_kib") / 1024,
+            "sampled_peak": max(row["timed"]["server_rss_sampled_peak_kib"] for row in rows) / 1024,
+            "recovered": statistics.median(row["server_rss_recovered_kib"] for row in rows) / 1024,
+        },
+        "client_rss_mib": {
+            "steady": field("timed", "client_rss_median_kib") / 1024,
+            "sampled_peak": max(row["timed"]["client_rss_sampled_peak_kib"] for row in rows) / 1024,
+        },
+        "peak_temperature_c": max(item["temp_mC"] for row in rows for item in row["thermal"]) / 1000,
+        "generator_peak_percent": max(row["timed"]["generator_cpu_peak_percent"] for row in rows),
+        "http_200_responses": sum(row["metrics"]["requests"] for row in rows),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("result_dirs", type=Path, nargs="+")
+    parser.add_argument("--matrix", type=Path, default=Path(__file__).with_name("matrix.json"))
+    parser.add_argument("--complete", action="store_true")
+    args = parser.parse_args()
+    lanes = read_json(args.matrix)["lanes"]
+    ids = {lane["id"] for lane in lanes}
+    if len(ids) != len(lanes):
+        raise ValueError("matrix contains duplicate lanes")
+    accepted = {}
+    for directory in args.result_dirs:
+        host = read_json(directory / "host.json")
+        if not host["governors_restored"] or host["core_release_seal"] != "af7116c6":
+            raise ValueError(f"mixed or unfinished campaign: {directory}")
+        for receipt in sorted(directory.glob("*/receipt.json")):
+            row = read_json(receipt)
+            if row["outcome"] != "admitted":
+                continue
+            verify_isolated_receipt(row, receipt)
+            lane = row["lane"]
+            key = lane, int(receipt.parent.name.split("-")[0])
+            if lane not in ids or key in accepted:
+                raise ValueError(f"unknown lane or duplicate admitted round: {receipt}")
+            if (row["timed"]["generator_cpu_peak_percent"] >= 90 or
+                    any(sample["temp_mC"] >= 50_000 or sample["throttled"] != "throttled=0x0"
+                        for sample in row["thermal"] if sample["phase"] != "cooldown")):
+                raise ValueError(f"admitted receipt violates the measurement gates: {receipt}")
+            accepted[key] = row
+    results = []
+    for lane in lanes:
+        rows = [row for (name, _), row in accepted.items() if name == lane["id"]]
+        result = {**lane, "admitted": len(rows)}
+        if len(rows) == 3:
+            identities = [(row["loaded_before"]["sha256"], row["loaded_before"]["native"])
+                          for row in rows]
+            if any(identity != identities[0] for identity in identities[1:]):
+                raise ValueError(f"mixed loaded identities for {lane['id']}")
+            result.update(summary(rows))
+        results.append(result)
+    complete = all(lane["admitted"] == 3 for lane in results)
+    print(json.dumps({"complete": complete, "results": results}, indent=2))
+    return int(args.complete and not complete)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

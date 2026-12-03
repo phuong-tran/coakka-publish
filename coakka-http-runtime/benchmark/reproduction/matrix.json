@@ -1,0 +1,11 @@
+{
+  "lanes": [
+    {"id": "native-c", "receiver": "C"},
+    {"id": "native-cpp", "receiver": "C++"},
+    {"id": "go-coakka", "receiver": "Go"},
+    {"id": "node-coakka", "receiver": "Node.js"},
+    {"id": "bun-coakka", "receiver": "Bun"},
+    {"id": "python-coakka", "receiver": "Python"},
+    {"id": "kotlin-coakka", "receiver": "JVM (Kotlin connector)"}
+  ]
+}

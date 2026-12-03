@@ -1,6 +1,6 @@
 # CoAkka HTTP Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Evidence and reproduction](evidence-rpi5.md)
+[Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Pi 5 source and run commands](reproduction/README.md)
 
 Core and native SDK **2.3.0**. Connector releases **2.3.1**.
 

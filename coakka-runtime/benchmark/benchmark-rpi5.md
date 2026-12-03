@@ -1,6 +1,6 @@
 # Raspberry Pi 5 Benchmark Methodology
 
-[Benchmark overview](README.md) · [Individual runs](benchmark-runs-rpi5.md)
+[Benchmark overview](README.md) · [Individual runs](benchmark-runs-rpi5.md) · [Replay from the published SDK](reproduction/README.md)
 
 ## Artifact scope
 

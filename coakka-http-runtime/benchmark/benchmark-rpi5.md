@@ -2,7 +2,7 @@
 
 ## Artifact scope
 
-Core and native SDK 2.3.0 and connectors 2.3.1. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts.
+Core and native SDK 2.3.0 and connectors 2.3.1. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts. The [replay guide](reproduction/README.md) links to the fixture source and build commands.
 
 ## Comparison scope
 

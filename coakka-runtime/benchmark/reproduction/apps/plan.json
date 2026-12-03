@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+  "archive_core_sha256": "5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504",
+  "route": "svc.echo",
+  "request_payload_bytes": 32,
+  "reply_payload_bytes": 32,
+  "request_fill_hex": "78",
+  "reply_fill_hex": "78",
+  "transport": "TCP loopback 127.0.0.1",
+  "connection": "default multiplex",
+  "buffer_cache": "off",
+  "cpu_allocation": {
+    "service": "0-1",
+    "load": "2-3"
+  },
+  "concurrency": [
+    8,
+    64
+  ],
+  "control": {
+    "schema": 1,
+    "ready_phase": "ready",
+    "stop_command": "stop\n",
+    "stopped_phase": "stopped"
+  },
+  "lanes": {
+    "go": {
+      "argv": [
+        "{lane}/go-service",
+        "{port}",
+        "32"
+      ],
+      "env": {
+        "QUAL_BINARY_SHA256": "{go_binary_sha256}",
+        "QUAL_IDENTITY_RECEIPT": "{run}/go-identity.json",
+        "COAKKA_RUNTIME_CACHE_DIR": "{run}/go-native"
+      },
+      "archive": "proxy/github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.3.1.zip",
+      "archive_sha256": "bc0e6fa1189b091ad215adfcf8d2db02a611b50351aa9079391f9fdc76ac3eaa",
+      "images": [
+        {
+          "path_field": "identity.executable",
+          "sha256": "{go_binary_sha256}",
+          "hash_field": "identity.executable_sha256"
+        },
+        {
+          "path_field": "identity.native",
+          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "hash_field": "identity.native_sha256"
+        }
+      ],
+      "ready_port_field": "port",
+      "delivered_field": "delivered",
+      "module": "github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1",
+      "module_sum": "h1:4F40mYP7nmV2g8fNuMnyubE9AR9//QgO0PVSaq60R8c=",
+      "module_go_mod_sum": "h1:YbxEwaKnLkDglr5ztXvOKWYeUzJV5LCOMa7D6dJj4Po=",
+      "compiler": "{engine}"
+    },
+    "node": {
+      "argv": [
+        "{engine}",
+        "{lane}/service.mjs",
+        "node",
+        "{port}",
+        "32"
+      ],
+      "env": {},
+      "archive": "coakka-runtime-node-3.3.1.tgz",
+      "archive_sha256": "019572c1ceb9809aa5c9c919f39ea7cd24a9b46e3e00d711c75e457bf954c4e1",
+      "images": [
+        {
+          "path_field": "identity.executable",
+          "sha256": "d09e299258c24f7cdf6f5d5ec185e3a56512b27a697113735dac909f1cac7b8d",
+          "hash_field": "identity.executableSha256"
+        },
+        {
+          "path_field": "identity.modulePath",
+          "sha256": "{module_sha256}",
+          "hash_field": "identity.moduleSha256"
+        },
+        {
+          "path_field": "identity.loaded.runtime.path",
+          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "hash_field": "identity.loaded.runtime.sha256"
+        },
+        {
+          "path_field": "identity.loaded.bridge.path",
+          "sha256": "20ef59241da8bf9d3032d7d3fd59bbebec3f2b9ee94fe3d0ae2239a4ecb5ff95",
+          "hash_field": "identity.loaded.bridge.sha256"
+        },
+        {
+          "path_field": "identity.loaded.values.path",
+          "sha256": "05acf4ac242eb1f27a6cbf5e4aea13b21e8fb893ce63904cc8d4eb89d766785a",
+          "hash_field": "identity.loaded.values.sha256"
+        }
+      ],
+      "ready_port_field": "port",
+      "delivered_field": "delivered"
+    },
+    "bun": {
+      "argv": [
+        "{engine}",
+        "{lane}/service.mjs",
+        "bun",
+        "{port}",
+        "32"
+      ],
+      "env": {},
+      "archive": "coakka-runtime-bun-3.3.1.tgz",
+      "archive_sha256": "a71db533e496c3e578338345692494a28c2561c367016cfcba0ff635d942db0e",
+      "images": [
+        {
+          "path_field": "identity.executable",
+          "sha256": "37141662ebed915a2ab89313156e455e2a1374395f5f6760d06407f49406f086",
+          "hash_field": "identity.executableSha256"
+        },
+        {
+          "path_field": "identity.modulePath",
+          "sha256": "{module_sha256}",
+          "hash_field": "identity.moduleSha256"
+        },
+        {
+          "path_field": "identity.loaded.runtime.path",
+          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "hash_field": "identity.loaded.runtime.sha256"
+        },
+        {
+          "path_field": "identity.loaded.bridge.path",
+          "sha256": "da6bee91e6fd731bc4f925ae4b976fb0c35d57815ea2b4343c2c4fb72e82be54",
+          "hash_field": "identity.loaded.bridge.sha256"
+        },
+        {
+          "path_field": "identity.loaded.values.path",
+          "sha256": "8159a768e063a64a194cfd594dc5d11091a0a655fc6cb42d384a1156fe98364a",
+          "hash_field": "identity.loaded.values.sha256"
+        }
+      ],
+      "ready_port_field": "port",
+      "delivered_field": "delivered"
+    },
+    "python": {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-S",
+        "{lane}/native_load_server.py",
+        "--site",
+        "{lane}/site-packages",
+        "--wheel",
+        "{lane}/coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
+        "--sha256",
+        "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c",
+        "--reply-bytes",
+        "32"
+      ],
+      "env": {
+        "PYTHONPATH": "{lane}/site-packages",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "archive": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
+      "archive_sha256": "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c",
+      "images": [
+        {
+          "path_field": "identity.package",
+          "sha256": "82b0e035e80d066b0e7fe00effcb3fa41e5c74f2d2289026b609f4abd829ab2d",
+          "hash_field": null
+        },
+        {
+          "path_field": "identity.loaded.core.path",
+          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "hash_field": "identity.loaded.core.sha256"
+        },
+        {
+          "path_field": "identity.loaded.adapter.path",
+          "sha256": "8badf5d3ce4f4668dafec90b044b80b1c3a57c91978140c53a962dcb9372d5c2",
+          "hash_field": "identity.loaded.adapter.sha256"
+        }
+      ],
+      "ready_port_field": "port",
+      "delivered_field": "host.delivered_requests",
+      "port_selected_by_service": true
+    }
+  }
+}
