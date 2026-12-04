@@ -184,8 +184,8 @@ Consumer-facing downloads are listed in
 [`artifacts/public-artifacts.tsv`](../../../artifacts/public-artifacts.tsv) and are
 verified by checksum before public sample use.
 
-Go 3.3.2 is [released on GitHub](../releases/2026-12-02-go-runtime-3.3.2-github.md) with Core 3.3. It requires the `/v3` import path and C11 cgo; Go 1.22.12 is the floor on four targets, with Go 1.25.5 for native Windows ARM64. Its five native images are included in the module.
+Go 3.3.2 is [released on GitHub](../releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md) with Core 3.3. It requires the `/v3` import path and C11 cgo; Go 1.22.12 is the floor on four targets, with Go 1.25.5 for native Windows ARM64. Its five native images are included in the module.
 
-Swift 3.3.2 is [released on GitHub](../releases/2026-12-02-swift-runtime-3.3.2-github.md) with Core 3.3. It carries all five native images; only Windows ARM64 has preview scope. Supported compiler profiles remain Apple Swift 6.2/macOS and Swift 6.0.3/Linux/Windows x64, with manifest/language floor 6.0.
+Swift 3.3.2 is [released on GitHub](../releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md) with Core 3.3. It carries all five native images; only Windows ARM64 has preview scope. Supported compiler profiles remain Apple Swift 6.2/macOS and Swift 6.0.3/Linux/Windows x64, with manifest/language floor 6.0.
 
 Maven Runtime, Spring Boot and Quarkus 3.3.2 are [published together](../releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md). Plain JVM remains Java 8; framework apps use Java 17. Native Windows ARM64 requires ARM64 JDK11+.
