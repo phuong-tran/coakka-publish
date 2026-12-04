@@ -17,13 +17,9 @@ release metadata, report it privately first.
 
 Please do not open a public issue first for a suspected security problem.
 
-Instead:
-
-- use the repository security reporting flow if it is enabled
-- or contact the repository owner privately and clearly mark the report as a
-  security issue
-- or contact `gabrielgun1983@gmail.com` directly and clearly mark the report as
-  a security issue
+Use the repository’s private security reporting flow when available. You can
+also email [support@coakka.io](mailto:support@coakka.io) and mark the message
+as a security report.
 
 General support contact is listed in
 [SUPPORT.md](https://github.com/phuong-tran/coakka-publish/blob/main/SUPPORT.md).
