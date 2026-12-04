@@ -11,6 +11,12 @@ C++ replay contains the measured receiver loop and a public POSIX setup
 and control path. Builds report their own executable identities. Compare
 new observations with the published table while retaining their own receipts.
 
+The Go and Swift fixtures pin 3.3.1 to reproduce the versions used in the
+published Pi 5 measurement. For a first run with the current packages, use the
+[Go 3.3.2](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/go/registry-basic)
+or [Swift 3.3.2](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/swift/registry-basic)
+quickstart.
+
 ## Read the fixture
 
 1. [The C generator](native_client.c) creates one outstanding ask per load

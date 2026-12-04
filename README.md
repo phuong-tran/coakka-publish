@@ -111,8 +111,10 @@ On npm, Node.js, Bun and Electron `3.3.2` use Core 3.3. Electron installs
 `coakka-runtime-node@3.3.2` as its exact dependency. See the [npm release record](docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md)
 and [current package versions](docs/common/current-packages.md).
 
-Go module `github.com/phuong-tran/coakka-runtime-go/v3` uses Core 3.3 at tag
-`v3.3.1`. [Go installation and release record](docs/coakka-runtime/releases/2026-12-02-go-runtime-3.3.1-github.md).
+Go and Swift use Core 3.3 at connector revision 3.3.2. Use the
+[`github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2`](https://github.com/phuong-tran/coakka-runtime-go/releases/tag/v3.3.2)
+module or select [SwiftPM exact version 3.3.2](package-manager/swiftpm/README.md#coakka-runtime).
+See the [release and first-run links](docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md).
 
 ## CoAkka Runtime addons
 
