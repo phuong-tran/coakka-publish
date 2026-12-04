@@ -104,4 +104,5 @@ Payload presence is not execution evidence; exact connector and consumer
 evidence is reported per platform. Use [common troubleshooting](https://github.com/phuong-tran/coakka-publish/blob/61f61cdff41cfea82dc43f3f4f9e5e684cd82cb7/docs/coakka-runtime/operations/troubleshooting.md)
 for RID/loader, OS/CPU, dependencies, certificates, Gatekeeper, Authenticode,
 digests, and signing status. Publisher signing is currently absent.
-Contact `gabrielgun1983@gmail.com` or use the public issue tracker.
+For support, email [support@coakka.io](mailto:support@coakka.io) or use
+the public issue tracker.

@@ -1,6 +1,7 @@
 # CoAkka Publish
 
-Versioned downloads, package coordinates and documentation for the CoAkka products.
+Find released packages, native SDKs, checksums and installation guides for
+CoAkka Runtime, HTTP Runtime and Logger.
 
 **Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)** · **[Run your first benchmark](docs/pi5-benchmark-quickstart.md)**
 
@@ -8,7 +9,7 @@ Versioned downloads, package coordinates and documentation for the CoAkka produc
 
 | I need… | First steps | Package catalog |
 | --- | --- | --- |
-| Calls between application work across processes or languages | [Runtime in my language](docs/coakka-runtime/getting-started.md) | [Runtime packages](coakka-runtime/README.md) |
+| Send requests and replies between processes or languages | [Runtime in my language](docs/coakka-runtime/getting-started.md) | [Runtime packages](coakka-runtime/README.md) |
 | An HTTP API, web frontend or streaming endpoint | [Run a first HTTP request](docs/coakka-http-runtime/getting-started.md) | [HTTP packages and native downloads](coakka-http-runtime/README.md) |
 | Application logging and visible pressure | [Logger in my language](docs/coakka-logger/README.md#start-with-one-consumer) | [Logger packages](coakka-logger/README.md) |
 
@@ -217,4 +218,9 @@ version and release; local evaluations are labeled separately.
 [Artifact contract](docs/common/public-artifact-contract.md) ·
 [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
 
-Contact: gabrielgun1983@gmail.com
+## Support and contact
+
+For packages, downloads and installation help, email [support@coakka.io](mailto:support@coakka.io).
+For general inquiries or partnerships, email [contact@coakka.io](mailto:contact@coakka.io).
+See [Contact and support](docs/common/contact-and-support.md) for issue trackers
+and private reporting.

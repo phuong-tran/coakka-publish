@@ -3,20 +3,18 @@
 For questions about public artifacts, release metadata, manifests, checksums,
 or release-train coordination, contact:
 
-- `gabrielgun1983@gmail.com`
+- [support@coakka.io](mailto:support@coakka.io)
 
 Please use the repository issue tracker for normal publish-surface bugs and
 documentation fixes when public discussion is appropriate.
 
-Release feedback, publish-surface bug reports, doc fixes, and small
-sponsorships are all appreciated.
+For general inquiries, licensing or sponsorship, email [contact@coakka.io](mailto:contact@coakka.io).
 
 Please use private contact first for:
 
 - security concerns
 - sensitive release or disclosure coordination
 - artifact issues that should not start as a public issue
-- licensing questions about offering a Managed CoAkka Service
 
 ## What To Send
 
