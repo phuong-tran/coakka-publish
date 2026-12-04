@@ -37,9 +37,9 @@ PyPI Python `3.3.1` includes Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`
 `cp311-abi3` wheels. Use GIL-enabled CPython 3.11 or later.
 See the [release record](../releases/2026-12-02-pypi-python-runtime-3.3.1.md).
 
-Node.js, Bun and Electron Runtime `3.3.1` use Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, across five native targets.
-Electron requires version 42 or later and installs `coakka-runtime-node@3.3.1` exactly.
-See the [npm release record](../releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md).
+Node.js, Bun and Electron Runtime `3.3.2` use Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, across five native targets.
+Electron requires version 42 or later and installs `coakka-runtime-node@3.3.2` exactly.
+See the [npm release record](../releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md).
 
 The `2.5.3` connectors expose typed File receive and Stream publish owner
 grants for replica-pinned lanes. ONE selects one enumerated owner; ALL creates
@@ -54,8 +54,8 @@ request does not implement ALL semantics.
 | Quarkus adapter | `io.github.phuong-tran.coakka:quarkus-extension` | `3.3.1` | Runtime `3.3.1` / Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | JVM signed public tree | `https://repo1.maven.org/maven2/io/github/phuong-tran/coakka/runtime/3.3.1/` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | Connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` | `2.5.3` | `2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be` |
-| npm (Node.js and Bun) | `coakka-runtime-{node,bun}@3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| npm (Electron) | `coakka-runtime-electron@3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` via Node `3.3.1` |
+| npm (Node.js and Bun) | `coakka-runtime-{node,bun}@3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| npm (Electron) | `coakka-runtime-electron@3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` via Node `3.3.2` |
 | PyPI | `coakka-runtime-python==3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | NuGet | `CoAkka.Runtime==3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | Go module | `github.com/phuong-tran/coakka-runtime-go/v3` | `v3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
@@ -124,7 +124,7 @@ All logger connector lanes below align to logger native generation
 
 | Channel | Available surface | Status |
 | --- | --- | --- |
-| npm | Node.js, Bun, and Electron coakka-runtime/logger packages | Runtime Node.js, Bun and Electron `3.3.1`, Logger `1.2.7` |
+| npm | Node.js, Bun, and Electron coakka-runtime/logger packages | Runtime Node.js, Bun and Electron `3.3.2`, Logger `1.2.7` |
 | PyPI | Python coakka-runtime/logger wheels | runtime `coakka-runtime-python==3.3.1` and logger `coakka-logger==1.2.2`; registry verified |
 | Go modules | Go coakka-runtime/logger packages | runtime `github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1`, logger `github.com/phuong-tran/coakka-logger-go@v1.2.6` |
 | SwiftPM | Swift coakka-runtime/logger source packages | runtime `github.com/phuong-tran/coakka-runtime-swift@3.3.1`, logger `github.com/phuong-tran/coakka-logger-swift@1.2.2` |
@@ -138,9 +138,9 @@ Runtime npm packages are published for the sealed package boundary:
 
 | Surface | npm coordinate | Native generation |
 | --- | --- | --- |
-| Node.js runtime | `coakka-runtime-node@3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| Bun runtime | `coakka-runtime-bun@3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| Electron runtime | `coakka-runtime-electron@3.3.1` | via `coakka-runtime-node@3.3.1` |
+| Node.js runtime | `coakka-runtime-node@3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| Bun runtime | `coakka-runtime-bun@3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| Electron runtime | `coakka-runtime-electron@3.3.2` | via `coakka-runtime-node@3.3.2` |
 | Node.js logger | `coakka-logger-node@1.2.7` | `1.2.1+f50756ebff0d` |
 | Bun logger | `coakka-logger-bun@1.2.7` | `1.2.1+f50756ebff0d` |
 | Electron logger | `coakka-logger-electron@1.2.7` | via `coakka-logger-node@1.2.7` |
