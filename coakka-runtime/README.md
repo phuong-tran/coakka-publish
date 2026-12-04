@@ -62,7 +62,7 @@ The package ledger records the available version for each language and tool.
 | Node.js, Bun, Electron | [npm coordinates and versions](../docs/common/current-packages.md) |
 | Python | [PyPI coordinate and version](../docs/common/current-packages.md) |
 | C# | [NuGet coordinate and version](../docs/common/current-packages.md) |
-| Kotlin / Java, Spring Boot, Quarkus | [Maven Central 3.3.1](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md) |
+| Kotlin / Java, Spring Boot, Quarkus | [JVM installation and package guide](jvm/README.md) · [Maven Central 3.3.1](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
 | Rust | [Rust 3.3.1 source archive](../docs/coakka-runtime/releases/2026-12-02-rust-runtime-3.3.1-source.md) |
 | Tauri Intents, Mojo, Zig | [3.3.1 source archives](../docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md) |
