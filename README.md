@@ -18,7 +18,7 @@ To see a request and reply before choosing an integration, run the
 
 <p align="center"><img src="docs/common/assets/brand/coakka-logo.png" alt="CoAkka" width="480"></p>
 
-[Website](https://coakka-ecosystem-preview.vivid-plume-2955.chatgpt.site/) · [Documentation](docs/README.md) · [Current packages](docs/common/current-packages.md) · [Product layout and legacy locations](docs/common/product-layout.md)
+[CoAkka Portal](https://coakka.io) · [Documentation](docs/README.md) · [Current packages](docs/common/current-packages.md) · [Product layout and legacy locations](docs/common/product-layout.md)
 
 **Contents**
 
