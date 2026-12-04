@@ -1,5 +1,13 @@
 # CoAkka on PyPI
 
+[CoAkka Portal](https://coakka.io)
+
+For new CoAkka Runtime Python projects, install `coakka-runtime-python==3.3.1`.
+Existing applications can upgrade in place with `coakka-v2-connector==3.3.1`.
+Both names use the `coakka_v2_connector` import.
+[Upgrade and migration guide](../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md#install-or-upgrade) ·
+[Python transport configuration](../../docs/coakka-runtime/reference/python-configuration.md)
+
 For Runtime and HTTP Runtime, use GIL-enabled CPython 3.11 or later. The first-run guides show how to create a virtual environment and run the sample.
 
 <!-- package-catalog -->
