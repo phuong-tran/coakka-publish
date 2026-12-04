@@ -30,12 +30,12 @@ listed `2.4.0+c2f53117` generation. The current Runtime
 package train contains five libraries: Linux ARM64/x86-64 `.so`, macOS ARM64
 `.dylib`, and Windows ARM64/x86-64 `.dll`.
 
-NuGet C# `3.3.1` includes Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, for five native RIDs.
-Use .NET 8 or later. See the [C# release](../releases/2026-12-02-nuget-csharp-runtime-3.3.1.md).
+NuGet C# `3.3.2` includes Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, for five native RIDs.
+Use .NET 8 or later. See the [C# release](../releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md).
 
-PyPI Python `3.3.1` includes Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, in five
+PyPI Python `3.3.2` includes Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, in five
 `cp311-abi3` wheels. Use GIL-enabled CPython 3.11 or later.
-See the [release record](../releases/2026-12-02-pypi-python-runtime-3.3.1.md).
+See the [release record](../releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md).
 
 Node.js, Bun and Electron Runtime `3.3.2` use Core `3.3+16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1, across five native targets.
 Electron requires version 42 or later and installs `coakka-runtime-node@3.3.2` exactly.
@@ -56,10 +56,10 @@ request does not implement ALL semantics.
 | Connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` | `2.5.3` | `2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be` |
 | npm (Node.js and Bun) | `coakka-runtime-{node,bun}@3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | npm (Electron) | `coakka-runtime-electron@3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` via Node `3.3.2` |
-| PyPI | `coakka-runtime-python==3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| NuGet | `CoAkka.Runtime==3.3.1` | `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| Go module | `github.com/phuong-tran/coakka-runtime-go/v3` | `v3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
-| SwiftPM | `github.com/phuong-tran/coakka-runtime-swift` | `v3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| PyPI | `coakka-runtime-python==3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| NuGet | `CoAkka.Runtime==3.3.2` | `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| Go module | `github.com/phuong-tran/coakka-runtime-go/v3` | `v3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| SwiftPM | `github.com/phuong-tran/coakka-runtime-swift` | `v3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 
 The artifact mirror is complete independently of npm, PyPI, and NuGet. Exact
 registry coordinates and authenticated publication receipts are listed below.
@@ -125,10 +125,10 @@ All logger connector lanes below align to logger native generation
 | Channel | Available surface | Status |
 | --- | --- | --- |
 | npm | Node.js, Bun, and Electron coakka-runtime/logger packages | Runtime Node.js, Bun and Electron `3.3.2`, Logger `1.2.7` |
-| PyPI | Python coakka-runtime/logger wheels | runtime `coakka-runtime-python==3.3.1` and logger `coakka-logger==1.2.2`; registry verified |
-| Go modules | Go coakka-runtime/logger packages | runtime `github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1`, logger `github.com/phuong-tran/coakka-logger-go@v1.2.6` |
-| SwiftPM | Swift coakka-runtime/logger source packages | runtime `github.com/phuong-tran/coakka-runtime-swift@3.3.1`, logger `github.com/phuong-tran/coakka-logger-swift@1.2.2` |
-| NuGet | C# coakka-runtime/logger packages | runtime `CoAkka.Runtime==3.3.1` (`net8.0` minimum; fresh registry consumer verified on .NET 8), logger `CoAkka.Logger==1.2.3` (verified on .NET 8/9/10) |
+| PyPI | Python coakka-runtime/logger wheels | runtime `coakka-runtime-python==3.3.2` and logger `coakka-logger==1.2.2`; registry verified |
+| Go modules | Go coakka-runtime/logger packages | runtime `github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2`, logger `github.com/phuong-tran/coakka-logger-go@v1.2.6` |
+| SwiftPM | Swift coakka-runtime/logger source packages | runtime `github.com/phuong-tran/coakka-runtime-swift@3.3.2`, logger `github.com/phuong-tran/coakka-logger-swift@1.2.2` |
+| NuGet | C# coakka-runtime/logger packages | runtime `CoAkka.Runtime==3.3.2` (`net8.0` minimum; fresh registry consumer verified on .NET 8), logger `CoAkka.Logger==1.2.3` (verified on .NET 8/9/10) |
 
 PyPI superseded versions are yanked, not deleted:
 `coakka-v2-connector==1.3.2`, `coakka-v2-connector==1.3.3`, and
@@ -149,7 +149,7 @@ Runtime PyPI package:
 
 | Surface | PyPI coordinate | Native generation |
 | --- | --- | --- |
-| Python runtime | `coakka-runtime-python==3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| Python runtime | `coakka-runtime-python==3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 
 Logger PyPI package:
 
@@ -161,14 +161,14 @@ NuGet packages:
 
 | Surface | NuGet coordinate | Native generation |
 | --- | --- | --- |
-| C# runtime | `CoAkka.Runtime==3.3.1` (`net8.0`; fresh registry verification on .NET 8) | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| C# runtime | `CoAkka.Runtime==3.3.2` (`net8.0`; fresh registry verification on .NET 8) | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | C# logger | `CoAkka.Logger==1.2.3` (`net8.0`; verified on .NET 8/9/10) | `1.2.1+f50756ebff0d` |
 
 SwiftPM packages:
 
 | Surface | SwiftPM coordinate | Native generation |
 | --- | --- | --- |
-| Swift runtime | `https://github.com/phuong-tran/coakka-runtime-swift.git`, exact `3.3.1` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
+| Swift runtime | `https://github.com/phuong-tran/coakka-runtime-swift.git`, exact `3.3.2` | `3.3+16bdd692faf918d1a959c073ad20318392659f4b` |
 | Swift logger | `https://github.com/phuong-tran/coakka-logger-swift.git`, exact `1.2.2` | `1.2.1+f50756ebff0d` |
 
 See [package-manager-roadmap.md](../../common/package-manager-roadmap.md) for current
@@ -184,8 +184,8 @@ Consumer-facing downloads are listed in
 [`artifacts/public-artifacts.tsv`](../../../artifacts/public-artifacts.tsv) and are
 verified by checksum before public sample use.
 
-Go 3.3.1 is [released on GitHub](../releases/2026-12-02-go-runtime-3.3.1-github.md) with Core 3.3. It requires the `/v3` import path and C11 cgo; Go 1.22.12 is the floor on four targets, with Go 1.25.5 for native Windows ARM64. Its five native images are included in the module.
+Go 3.3.2 is [released on GitHub](../releases/2026-12-02-go-runtime-3.3.2-github.md) with Core 3.3. It requires the `/v3` import path and C11 cgo; Go 1.22.12 is the floor on four targets, with Go 1.25.5 for native Windows ARM64. Its five native images are included in the module.
 
-Swift 3.3.1 is [released on GitHub](../releases/2026-12-02-swift-runtime-3.3.1-github.md) with Core 3.3. It carries all five native images; only Windows ARM64 has preview scope. Supported compiler profiles remain Apple Swift 6.2/macOS and Swift 6.0.3/Linux/Windows x64, with manifest/language floor 6.0.
+Swift 3.3.2 is [released on GitHub](../releases/2026-12-02-swift-runtime-3.3.2-github.md) with Core 3.3. It carries all five native images; only Windows ARM64 has preview scope. Supported compiler profiles remain Apple Swift 6.2/macOS and Swift 6.0.3/Linux/Windows x64, with manifest/language floor 6.0.
 
 Maven Runtime, Spring Boot and Quarkus 3.3.2 are [published together](../releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md). Plain JVM remains Java 8; framework apps use Java 17. Native Windows ARM64 requires ARM64 JDK11+.

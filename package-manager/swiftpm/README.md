@@ -8,7 +8,7 @@ Use the package URL and exact version in your dependencies. For Runtime, use Swi
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-runtime-swift.git", exact: "3.3.1")`](https://github.com/phuong-tran/coakka-runtime-swift/releases/tag/v3.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/swift/registry-basic) |
+| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-runtime-swift.git", exact: "3.3.2")`](https://github.com/phuong-tran/coakka-runtime-swift/releases/tag/v3.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/swift/registry-basic) |
 
 ### CoAkka HTTP Runtime
 
