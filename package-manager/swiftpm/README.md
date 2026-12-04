@@ -25,7 +25,7 @@ Use the package URL and exact version in your dependencies. For Runtime, use Swi
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
- · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md)
+ · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)
  · [Machine-readable package record](current.json)
 
 For earlier versions and migration instructions, use the

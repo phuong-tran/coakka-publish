@@ -3,6 +3,12 @@
 This changelog summarizes the public artifact surface. Detailed per-drop notes
 remain under [docs/coakka-runtime/releases/](docs/coakka-runtime/releases/README.md).
 
+## Runtime Go and Swift 3.3.2 — 2026-12-04
+
+- Published Runtime Go `v3.3.2` and Swift `v3.3.2` on GitHub. The Go
+  module and the SwiftPM package still use Core 3.3, ABI 1.
+  [Release details and first runs](docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md).
+
 ## Runtime Node.js, Bun and Electron 3.3.2 — 2026-12-04
 
 - Recorded the six npm coordinates on Core 3.3, ABI 1. The release record
