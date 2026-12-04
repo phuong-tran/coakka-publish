@@ -54,7 +54,7 @@ coordinates, or the catalogs below when choosing an archive.
 
 The [published package ledger](../docs/common/current-packages.md) owns exact
 versions and coordinates. **[C# `CoAkka.Runtime 3.3.1` on NuGet](../docs/coakka-runtime/releases/2026-12-02-nuget-csharp-runtime-3.3.1.md)**
-and **[Python `coakka-runtime-python==3.3.1` on PyPI](../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md)**. **[Node.js, Bun and Electron 3.3.1 are available on npm](../docs/coakka-runtime/releases/2026-12-02-npm-node-bun-electron-runtime-3.3.1.md).** **[Go 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-go-runtime-3.3.1-github.md)**. **[Swift 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md)**. **[JVM Runtime, Spring Boot and Quarkus 3.3.1 are published on Maven Central](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md)**.
+and **[Python `coakka-runtime-python==3.3.1` on PyPI](../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md)**. **[Node.js, Bun and Electron 3.3.2 are available on npm](../docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md).** **[Go 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-go-runtime-3.3.1-github.md)**. **[Swift 3.3.1 is available on GitHub](../docs/coakka-runtime/releases/2026-12-02-swift-runtime-3.3.1-github.md)**. **[JVM Runtime, Spring Boot and Quarkus 3.3.1 are published on Maven Central](../docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md)**.
 The package ledger records the available version for each language and tool.
 
 | Application | Distribution and installation reference |

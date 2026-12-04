@@ -3,6 +3,12 @@
 This changelog summarizes the public artifact surface. Detailed per-drop notes
 remain under [docs/coakka-runtime/releases/](docs/coakka-runtime/releases/README.md).
 
+## Runtime Node.js, Bun and Electron 3.3.2 — 2026-12-04
+
+- Recorded the six npm coordinates on Core 3.3, ABI 1. The release record
+  includes verified tarball hashes, migration guidance and the Electron
+  whole-host sanitizer limits. [npm release record](docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md).
+
 ## HTTP Runtime 2.3.1 — 2026-11-18
 
 - Released C# as `CoAkka.Http.Runtime` on NuGet and Swift as
