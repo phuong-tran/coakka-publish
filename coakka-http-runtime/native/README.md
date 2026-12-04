@@ -40,6 +40,21 @@ independently.
 
 [Package license map](../PACKAGE-LICENSE.md) · [Package licensing guide](../../docs/common/package-licensing.md)
 
+### Choose a matching macOS compiler and SDK
+
+If CMake's compiler check fails with `tapi error` or `unknown architecture`
+while reading a macOS SDK `.tbd` file, select the compilers and SDK from the
+same active Xcode installation before configuring.
+
+```sh
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export CC="$(xcrun --sdk macosx --find clang)"
+export CXX="$(xcrun --sdk macosx --find clang++)"
+```
+
+After changing the toolchain, configure in a fresh build directory. Use the
+same directory for the build and when running the executable.
+
 ## Choose an HTTP version
 
 The [C and C++ samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/protocol-listeners#c-and-c) build against the installed SDK.
