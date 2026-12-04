@@ -87,9 +87,9 @@ peak and uses paired process samples for RSS.
 
 ## Run the included app-hosts
 
-Go, Node.js, Bun and Python services use their public Runtime 3.3.1
-connectors. The preparation commands fetch and verify the selected
-release packages. Go uses Go 1.26.3, Node.js uses the upstream Linux arm64
+Node.js and Bun use their public npm connectors at 3.3.2. Go and Python
+use the 3.3.1 connector releases. The preparation commands verify the
+pinned packages. Go uses Go 1.26.3. Node.js uses the upstream Linux arm64
 v22.23.3 executable. Runtime uses Bun 1.3.14 from the Linux arm64
 `bun-linux-aarch64.zip` release asset. The runner checks the extracted
 `bun` executable against the SHA-256 in the input plan. When both runtimes
@@ -183,6 +183,11 @@ downloads and verifies the published Runtime connector archives. Tauri
 uses the checked-in Cargo lock. It can reuse a dependency cache supplied
 with `--tauri-cargo-home`. The first build can take longer than the other
 receivers. [Tauri Linux prerequisites](https://tauri.app/distribute/debian/)
+
+Electron uses `coakka-runtime-electron@3.3.2` and its exact
+`coakka-runtime-node@3.3.2` dependency. Preparation verifies both npm
+tarballs. Use the [historical npm 3.3.1 replay snapshot](https://github.com/phuong-tran/coakka-publish/tree/5b360b21cc02f82415726908b85018e36fabe8f8/coakka-runtime/benchmark/reproduction)
+to reproduce the original Node.js, Bun and Electron rows.
 
 Rust, Zig and Mojo use the released connector's request and reply API.
 Electron and Tauri exercise their application-side intent handlers.

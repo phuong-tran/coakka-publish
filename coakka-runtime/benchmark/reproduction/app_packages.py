@@ -52,7 +52,7 @@ def npm(lane, kind, descriptor):
             (directory / name).chmod(member.mode & 0o777)
             files[str(name)] = sha256(directory / name)
     metadata = json.loads((directory / "package.json").read_text())
-    require(metadata["name"] == package_name and metadata["version"] == "3.3.1", "Wrong npm coordinate")
+    require(metadata["name"] == package_name and metadata["version"] == descriptor["connector_version"], "Wrong npm coordinate")
     exports = metadata.get("exports", {})
     module = exports.get(".") if isinstance(exports, dict) and "." in exports else exports
     while isinstance(module, dict):

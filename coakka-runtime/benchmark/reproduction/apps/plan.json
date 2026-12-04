@@ -67,8 +67,8 @@
         "32"
       ],
       "env": {},
-      "archive": "coakka-runtime-node-3.3.1.tgz",
-      "archive_sha256": "019572c1ceb9809aa5c9c919f39ea7cd24a9b46e3e00d711c75e457bf954c4e1",
+      "archive": "coakka-runtime-node-3.3.2.tgz",
+      "archive_sha256": "cddcd8fc94b210f647b8684dd2a00e83738da7315586081e3f2fa4051ecb0cea",
       "images": [
         {
           "path_field": "identity.executable",
@@ -87,7 +87,7 @@
         },
         {
           "path_field": "identity.loaded.bridge.path",
-          "sha256": "20ef59241da8bf9d3032d7d3fd59bbebec3f2b9ee94fe3d0ae2239a4ecb5ff95",
+          "sha256": "580aec49e20e5211be012d768e946fcde5e2aea75dc715815bc8545baa03f8ac",
           "hash_field": "identity.loaded.bridge.sha256"
         },
         {
@@ -97,7 +97,8 @@
         }
       ],
       "ready_port_field": "port",
-      "delivered_field": "delivered"
+      "delivered_field": "delivered",
+      "connector_version": "3.3.2"
     },
     "bun": {
       "argv": [
@@ -108,8 +109,8 @@
         "32"
       ],
       "env": {},
-      "archive": "coakka-runtime-bun-3.3.1.tgz",
-      "archive_sha256": "a71db533e496c3e578338345692494a28c2561c367016cfcba0ff635d942db0e",
+      "archive": "coakka-runtime-bun-3.3.2.tgz",
+      "archive_sha256": "3179c27cd1eca615dd12a4d65e3331ea3cbab52ae2c3e3221af447517edf3b0c",
       "images": [
         {
           "path_field": "identity.executable",
@@ -138,7 +139,8 @@
         }
       ],
       "ready_port_field": "port",
-      "delivered_field": "delivered"
+      "delivered_field": "delivered",
+      "connector_version": "3.3.2"
     },
     "python": {
       "argv": [
