@@ -62,14 +62,14 @@ record results with CoAkka Logger.
 Use Maven Central. Add the dependency with Gradle Kotlin DSL or Maven.
 
 ~~~kotlin
-implementation("io.github.phuong-tran.coakka:quarkus-extension:3.3.1")
+implementation("io.github.phuong-tran.coakka:quarkus-extension:3.3.2")
 ~~~
 
 ~~~xml
 <dependency>
   <groupId>io.github.phuong-tran.coakka</groupId>
   <artifactId>quarkus-extension</artifactId>
-  <version>3.3.1</version>
+  <version>3.3.2</version>
 </dependency>
 ~~~
 
@@ -87,21 +87,21 @@ On Windows, run the same task with the Gradle wrapper `gradlew.bat` in PowerShel
 
 ## Compatibility and versions
 
-Read connector versions as `MAJOR.MINOR.REVISION`. In `3.3.1`, `3.3` identifies
-the Core generation and `1` identifies the first connector or adapter revision
+Read connector versions as `MAJOR.MINOR.REVISION`. In `3.3.2`, `3.3` identifies
+the Core generation and `2` identifies the second connector or adapter revision
 on that Core. The published release uses Core build
 `16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1.
 
 The extension runs on Java 17 or later and uses the JVM Runtime dependency in the same
-Maven release. The application selects Quarkus. Version 3.3.1 was qualified on Quarkus
+Maven release. The application selects Quarkus. Version 3.3.2 was qualified on Quarkus
 3.20.4, 3.27.4 and 3.35.2 in JVM mode.
 
 The Runtime JAR bundles Core and JNI pairs for macOS ARM64, Linux ARM64 and
 x86-64, and Windows ARM64 and x86-64. Linux requires glibc 2.36 or newer,
 and macOS ARM64 requires macOS 13 or newer. The framework samples run on
 a JVM. For native Windows ARM64, use an ARM64 JDK.
-[Published packages and checksums](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-runtime/releases/2026-12-02-jvm-spring-quarkus-runtime-3.3.1-maven-central.md) ·
-[Maven Central](https://central.sonatype.com/artifact/io.github.phuong-tran.coakka/quarkus-extension/3.3.1)
+[Published packages and checksums](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md) ·
+[Maven Central](https://central.sonatype.com/artifact/io.github.phuong-tran.coakka/quarkus-extension/3.3.2)
 
 ## Upgrade or migrate
 
