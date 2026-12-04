@@ -101,7 +101,7 @@ The Runtime JAR bundles Core and JNI pairs for macOS ARM64, Linux ARM64 and
 x86-64, and Windows ARM64 and x86-64. Linux requires glibc 2.36 or newer,
 and macOS ARM64 requires macOS 13 or newer. The framework samples run on
 a JVM. For native Windows ARM64, use an ARM64 JDK.
-[Published packages and checksums](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md) ·
+[Published packages and checksums](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md) ·
 [Maven Central](https://central.sonatype.com/artifact/io.github.phuong-tran.coakka/runtime/3.3.2)
 
 ## Upgrade or migrate
@@ -145,12 +145,16 @@ framework-discovered handlers within the context that registered them.
 [Runtime monitoring](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/operations/runtime-monitoring.md) ·
 [Route snapshots](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/runtime-cluster-routing.md#route-generation-discipline)
 
-### File Lane and Stream Lane
+### File Lane
 
-Use the JVM Runtime APIs for bulk files and framed streams. Follow each lane's
-ownership, cancellation and completion rules.
-[File Lane](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/runtime-file-transfer.md) ·
-[Stream Lane](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/runtime-streaming.md)
+Use the JVM Runtime file-transfer APIs for bulk files. Follow the ownership,
+cancellation and completion rules in the
+[File Lane guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/runtime-file-transfer.md).
+
+### Stream Lane
+
+Use the JVM Runtime streaming APIs for framed streams and follow the
+[Stream Lane guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/runtime-streaming.md).
 
 ## Deployment
 
@@ -170,6 +174,7 @@ absolute cache path for native Windows x64 on Java 8.
 - [JVM first run](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md)
 - [CoAkka Samples](https://github.com/phuong-tran/coakka-samples)
 - [Runtime benchmark](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/README.md) · [Reproduce the benchmark](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/reproduction/README.md)
+- [AI-assisted integration](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-runtime/guides/ai-assisted-integration.md)
 - Ask for technical help at [support@coakka.io](mailto:support@coakka.io) or use [CoAkka support](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/contact-and-support.md).
 - For general inquiries, write to [contact@coakka.io](mailto:contact@coakka.io).
 
@@ -182,4 +187,6 @@ Send sponsorship or licensing inquiries to [contact@coakka.io](mailto:contact@co
 
 The JVM connector and adapters use Apache License 2.0 for their language-level
 code. Bundled native artifacts use the CoAkka Native Artifact License.
-[Sample and connector license](https://github.com/phuong-tran/coakka-samples/blob/main/LICENSE) · [Native artifact license](https://github.com/phuong-tran/coakka-samples/blob/main/NATIVE-LICENSE.md)
+Free for application use, including commercial and production use.
+[Sample and connector license](https://github.com/phuong-tran/coakka-samples/blob/main/LICENSE) · [Native artifact license](https://github.com/phuong-tran/coakka-samples/blob/main/NATIVE-LICENSE.md) ·
+[Package licensing map](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/package-licensing.md)

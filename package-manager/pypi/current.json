@@ -5,43 +5,43 @@
     {
       "surface": "runtime",
       "package": "coakka-runtime-python",
-      "version": "3.3.1",
-      "url": "https://pypi.org/project/coakka-runtime-python/3.3.1/",
-      "requires_dist": "coakka-v2-connector==3.3.1",
+      "version": "3.3.2",
+      "url": "https://pypi.org/project/coakka-runtime-python/3.3.2/",
+      "requires_dist": "coakka-v2-connector==3.3.2",
       "artifacts": [
         {
-          "filename": "coakka_runtime_python-3.3.1-py3-none-any.whl",
-          "sha256": "a45fe6fa9b42a362e61cde36578631a9e3f60a839b6cd352ccada92569ddb107"
+          "filename": "coakka_runtime_python-3.3.2-py3-none-any.whl",
+          "sha256": "c1bc909d8da32a0b0163de6a2c0b8caa6c632323467236494b7b797a17c03d95"
         }
       ],
-      "release_record": "../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md"
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md"
     },
     {
       "surface": "runtime",
       "package": "coakka-v2-connector",
-      "version": "3.3.1",
-      "url": "https://pypi.org/project/coakka-v2-connector/3.3.1/",
+      "version": "3.3.2",
+      "url": "https://pypi.org/project/coakka-v2-connector/3.3.2/",
       "native_generation": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
       "artifacts": [
         {
-          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-macosx_13_0_arm64.whl",
-          "sha256": "72cedb1da9d3b84111cfbf2097832b307fddfee30ce9e5ceba420725ea4bb4e1"
+          "filename": "coakka_v2_connector-3.3.2-cp311-abi3-macosx_13_0_arm64.whl",
+          "sha256": "66eb6fe1c54aa8940fe71cda4ad919f82ad175cc9b0dfdf714b2686973444363"
         },
         {
-          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
-          "sha256": "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c"
+          "filename": "coakka_v2_connector-3.3.2-cp311-abi3-manylinux_2_36_aarch64.whl",
+          "sha256": "62fa4fc3bb2be64874b70daa914ebc8d3acfbdd94034888b80a6cba71054d29a"
         },
         {
-          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_x86_64.whl",
-          "sha256": "1ff3468becad7cd5393858e1d002fa5ef921c803a2e8b002c2e8aea8cbb62a46"
+          "filename": "coakka_v2_connector-3.3.2-cp311-abi3-manylinux_2_36_x86_64.whl",
+          "sha256": "09b20a40a0a42b208a3ca333eb36f9a3ac37f4e1bc47f575b7f8227e30fa7863"
         },
         {
-          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-win_amd64.whl",
-          "sha256": "f96158e067ad1434d906ecccbd4f3483ad91cb31104046017a536cdcb3929b14"
+          "filename": "coakka_v2_connector-3.3.2-cp311-abi3-win_amd64.whl",
+          "sha256": "9c63fdfca0845f2c627c104c4f6b9cfd2100700025d916a403f128f0be5153bd"
         },
         {
-          "filename": "coakka_v2_connector-3.3.1-cp311-abi3-win_arm64.whl",
-          "sha256": "0d8491a867271876cb73c347d8f97795cc99d719ccc6a98303f10e8062c268cf"
+          "filename": "coakka_v2_connector-3.3.2-cp311-abi3-win_arm64.whl",
+          "sha256": "bb8b75a9a3b57673ad751102f9f387f0c17644a0fae2899f573f718e8b340d1e"
         }
       ],
       "platforms": [
@@ -51,7 +51,7 @@
         "windows-aarch64",
         "windows-x86_64"
       ],
-      "release_record": "../../docs/coakka-runtime/releases/2026-12-02-pypi-python-runtime-3.3.1.md"
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md"
     },
     {
       "surface": "logger",
