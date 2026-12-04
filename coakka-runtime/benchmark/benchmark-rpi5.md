@@ -9,8 +9,8 @@
 | Core and native SDK | 3.3, source `16bdd692faf918d1a959c073ad20318392659f4b` |
 | Native SDK archive SHA-256 | `5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504` |
 | Loaded Linux arm64 Core SHA-256 | `caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d` |
-| Connector releases | 3.3.1 |
-| C load generator SHA-256 | `872b908d1a9e7c8f6aa7bbbf7c649ec0449be90896a5d6045bc578f537d623c4` |
+| Connector releases | See each receiver in the [benchmark overview](README.md) and [individual runs](benchmark-runs-rpi5.md) |
+| Original campaign C load generator SHA-256 | `872b908d1a9e7c8f6aa7bbbf7c649ec0449be90896a5d6045bc578f537d623c4` |
 | Native build | clang 19.1.7, C11 client and C receiver, C++20 receiver, `-O3 -DNDEBUG` |
 
 The C and C++ services are separate host processes using the same
@@ -18,6 +18,8 @@ published C ABI. Each connector service uses its application-facing
 API. The controller verifies the loaded module or executable as applicable
 and checks the mapped Core library against its release digest before
 starting timed load.
+The [npm 3.3.2 replay](../../docs/pi5-benchmark-reproduction-2026-12-03.md#coakka-runtime-33-npm-332-replay)
+records its separately built C generator and verified package hashes.
 
 ## Machine record
 
@@ -65,8 +67,7 @@ Every run starts a fresh server. The controller waits at least six seconds
 and requires three consecutive idle readings at or below 42°C, with
 busiest-CPU activity under 5%. The client performs a five-second serial
 warm-up. It submits new requests for ten seconds and drains the outstanding
-requests before ending the timed window. The published 3.3 turns used a
-49.60°C cutoff and required `throttled=0x0`.
+requests before ending the timed window.
 
 ### Temperature admission for new runs
 
@@ -88,7 +89,7 @@ measured peak and the immediate post-run reading separately. Require
 | Latency | Client-observed round-trip p50 and p99 per run. The overview uses the median of the three p99 observations. |
 | CPU | User and system CPU time during the timed window, reported separately by endpoint. 100% represents one CPU. |
 | RSS | Samples taken every 100 ms during measurement. Report steady RSS as the median sample within each run and the maximum sampled RSS as the peak. The overview uses the median of the three steady values and the highest peak for each endpoint. |
-| Temperature | Report admission and maximum recorded temperature per run. The overview shows the highest maximum across the three runs. |
+| Temperature | Report the start, measured peak and immediate post-run readings for each new run. The overview shows the highest measured peak across the three runs. |
 | Terminal accounting | Each timed submission must produce one validated reply. A deadletter, connection failure or unreconciled count fails admission. |
 
 Desktop RSS sums the owned process tree and may count shared pages more

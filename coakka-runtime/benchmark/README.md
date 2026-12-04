@@ -26,6 +26,8 @@ and the conditions for admitting a run.
 All 84 timed runs in the original 3.3.1 campaign passed. The client validated 60,305,804 replies and the
 highest recorded temperature was 49.05°C with clear throttle flags.
 
+The December 4 npm 3.3.2 update admitted all 18 measured Node.js, Bun and Electron runs. It validated 7,237,551 replies with zero deadletters or connection failures. The measured temperature peaked at 48.50°C. [npm archive identities and setup](../../docs/pi5-benchmark-reproduction-2026-12-03.md#coakka-runtime-33-npm-332-replay).
+
 ## Start with C8 for small requests
 
 **Start with C8 for latency-sensitive, small request/reply workloads.**
@@ -99,19 +101,23 @@ sustained load, failures and security checks. [TLS and mTLS](../../docs/coakka-r
 
 ## Node.js
 
+Connector **3.3.2** from npm.
+
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 54,610.9 | 54,516.4–55,089.5 | 0.282 | 138.0 | 81.9 | 67.33 / 68.48 | 25.80 / 25.80 | 48.50 |
-| 64 | 52,825.1 | 52,255.8–52,970.0 | 2.196 | 133.3 | 82.0 | 66.66 / 68.44 | 29.11 / 29.28 | 47.95 |
+| 8 | 56,468.4 | 56,200.6–56,634.8 | 0.274 | 134.7 | 80.1 | 67.73 / 68.33 | 25.80 / 25.81 | 47.95 |
+| 64 | 54,171.3 | 53,674.9–54,275.6 | 2.208 | 132.2 | 82.3 | 68.86 / 69.23 | 29.08 / 29.36 | 47.95 |
 
 [Individual Node.js runs](benchmark-runs-rpi5.md#nodejs)
 
 ## Bun
 
+Connector **3.3.2** from npm.
+
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 55,994.1 | 55,579.0–56,294.8 | 0.393 | 139.4 | 83.9 | 70.16 / 70.69 | 25.81 / 25.81 | 48.50 |
-| 64 | 54,407.6 | 54,381.2–54,485.7 | 1.736 | 137.0 | 83.3 | 70.22 / 70.84 | 29.09 / 29.30 | 48.50 |
+| 8 | 58,905.4 | 58,527.1–59,531.8 | 0.375 | 135.2 | 84.9 | 70.47 / 71.02 | 25.80 / 25.80 | 47.95 |
+| 64 | 57,713.9 | 56,568.5–57,914.1 | 1.692 | 138.5 | 86.5 | 70.72 / 71.33 | 28.95 / 29.19 | 48.50 |
 
 [Individual Bun runs](benchmark-runs-rpi5.md#bun)
 
@@ -183,10 +189,12 @@ Each direction carries 32 B of application payload.
 
 ## Electron
 
+Connector **3.3.2** from npm.
+
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 7,201.2 | 7,158.6–7,216.6 | 3.694 | 127.3 | 26.4 | 602.59 / 604.83 | 25.88 / 25.89 | 46.30 |
-| 64 | 7,369.1 | 7,350.2–7,388.8 | 13.731 | 129.3 | 27.4 | 607.70 / 610.39 | 28.56 / 28.56 | 46.30 |
+| 8 | 7,251.8 | 7,206.7–7,457.6 | 3.645 | 128.6 | 28.2 | 607.82 / 609.48 | 25.88 / 25.88 | 46.85 |
+| 64 | 7,094.8 | 6,869.9–7,219.0 | 13.916 | 127.6 | 27.1 | 602.70 / 609.19 | 28.56 / 28.56 | 47.40 |
 
 [Individual Electron runs](benchmark-runs-rpi5.md#electron)
 

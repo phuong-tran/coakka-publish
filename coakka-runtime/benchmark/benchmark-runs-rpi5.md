@@ -47,6 +47,19 @@ terminal accounting with zero deadletters and zero connection failures.
 
 ## Node.js
 
+### Node.js 3.3.2
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 71,838 | 566,357 | 10.000 | 56,634.8 | 0.133 / 0.272 | 134.7 | 80.1 | 67.73 / 68.33 | 25.80 / 25.80 | 42.45 / 45.75 / 43.55 |
+| 1 | 64 | 71,786 | 542,834 | 10.001 | 54,275.6 | 1.142 / 2.223 | 132.2 | 82.4 | 68.86 / 68.91 | 29.16 / 29.34 | 43.55 / 46.30 / 44.65 |
+| 2 | 64 | 71,106 | 536,818 | 10.001 | 53,674.9 | 1.154 / 2.208 | 131.5 | 81.9 | 67.03 / 67.08 | 28.92 / 29.14 | 44.65 / 46.85 / 46.30 |
+| 2 | 8 | 70,909 | 562,015 | 10.000 | 56,200.6 | 0.134 / 0.280 | 134.5 | 81.3 | 68.19 / 68.20 | 25.81 / 25.81 | 44.10 / 47.40 / 46.30 |
+| 3 | 8 | 71,219 | 564,695 | 10.000 | 56,468.4 | 0.133 / 0.274 | 136.6 | 80.0 | 66.78 / 66.86 | 25.80 / 25.80 | 44.65 / 47.95 / 47.40 |
+| 3 | 64 | 71,320 | 541,790 | 10.001 | 54,171.3 | 1.143 / 2.198 | 132.4 | 82.3 | 69.22 / 69.23 | 29.08 / 29.36 | 45.20 / 47.95 / 47.40 |
+
+### Node.js 3.3.1
+
 | Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Admission / peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 8 | 69,864 | 546,121 | 10.000 | 54,610.9 | 0.141 / 0.282 | 138.0 | 81.6 | 67.33 / 67.34 | 25.78 / 25.78 | 41.35 / 48.50 |
@@ -57,6 +70,19 @@ terminal accounting with zero deadletters and zero connection failures.
 | 3 | 64 | 68,813 | 522,628 | 10.001 | 52,255.8 | 1.191 / 2.196 | 133.0 | 82.0 | 66.66 / 66.70 | 29.11 / 29.20 | 41.90 / 47.95 |
 
 ## Bun
+
+### Bun 3.3.2
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 72,121 | 589,065 | 10.000 | 58,905.4 | 0.128 / 0.375 | 135.2 | 83.8 | 70.38 / 70.91 | 25.80 / 25.80 | 44.65 / 47.95 / 46.30 |
+| 1 | 64 | 72,274 | 565,758 | 10.001 | 56,568.5 | 1.087 / 1.704 | 138.7 | 86.5 | 70.62 / 71.14 | 28.95 / 29.08 | 43.55 / 47.40 / 45.75 |
+| 2 | 64 | 71,074 | 577,210 | 10.001 | 57,713.9 | 1.065 / 1.682 | 138.5 | 86.2 | 70.72 / 71.17 | 29.06 / 29.19 | 44.65 / 47.95 / 47.40 |
+| 2 | 8 | 72,726 | 585,280 | 10.000 | 58,527.1 | 0.129 / 0.376 | 136.6 | 84.9 | 70.47 / 70.97 | 25.80 / 25.80 | 44.65 / 47.40 / 47.40 |
+| 3 | 8 | 70,937 | 595,327 | 10.000 | 59,531.8 | 0.127 / 0.355 | 133.0 | 85.1 | 70.59 / 71.02 | 25.78 / 25.78 | 45.20 / 47.95 / 47.40 |
+| 3 | 64 | 70,689 | 579,212 | 10.001 | 57,914.1 | 1.060 / 1.692 | 138.5 | 86.5 | 70.83 / 71.33 | 28.92 / 29.06 | 43.55 / 48.50 / 46.85 |
+
+### Bun 3.3.1
 
 | Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Admission / peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -161,6 +187,19 @@ All six turns passed with 5,043,341 validated measured replies, zero failed term
 
 ## Electron
 
+### Electron 3.3.2
+
+| Pair | C | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / end °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8 | 18,497 | 74,579 | 10.000 | 7,457.6 | 0.971 / 3.538 | 128.6 | 27.4 | 607.82 / 609.22 | 25.88 / 25.88 | 45.75 / 46.85 / 46.85 |
+| 1 | 64 | 17,739 | 68,760 | 10.009 | 6,869.9 | 8.580 / 14.271 | 126.7 | 25.3 | 607.99 / 609.19 | 28.56 / 28.56 | 44.10 / 47.40 / 46.30 |
+| 2 | 64 | 18,491 | 72,247 | 10.008 | 7,219.0 | 8.109 / 13.897 | 128.1 | 27.1 | 602.27 / 603.48 | 28.55 / 28.55 | 44.10 / 46.30 / 46.30 |
+| 2 | 8 | 18,071 | 72,074 | 10.001 | 7,206.7 | 1.007 / 3.727 | 128.7 | 28.3 | 602.27 / 603.50 | 25.88 / 25.88 | 43.55 / 46.85 / 46.30 |
+| 3 | 8 | 17,954 | 72,522 | 10.001 | 7,251.8 | 1.001 / 3.645 | 128.4 | 28.2 | 607.98 / 609.48 | 25.88 / 25.88 | 45.20 / 46.30 / 45.75 |
+| 3 | 64 | 17,915 | 71,008 | 10.008 | 7,094.8 | 8.288 / 13.916 | 127.6 | 29.0 | 602.70 / 604.06 | 28.56 / 28.56 | 44.10 / 46.30 / 45.20 |
+
+### Electron 3.3.1
+
 | Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Admission / peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 8 | 18,571 | 72,172 | 10.001 | 7,216.6 | 1.007 / 3.757 | 127.5 | 26.8 | 602.12 / 604.09 | 25.88 / 25.88 | 41.35 / 46.30 |
@@ -198,6 +237,8 @@ All six turns passed with 3,050,150 validated measured replies, zero failed term
 
 ## Admission
 
-All **84** timed runs were admitted. The highest recorded temperature was
+All **84** timed runs in the original campaign were admitted. The highest recorded temperature was
 **49.05°C**, and firmware reported `throttled=0x0` for every admitted run.
 Setup checks took place separately from the timed runs.
+
+The December 4 npm 3.3.2 replay admitted **18** measured turns, with 7,237,551 validated replies and no deadletters or connection failures. The measured peak was **48.50°C** and the highest immediate post-run reading was **47.40°C**. Every turn reported `throttled=0x0`.

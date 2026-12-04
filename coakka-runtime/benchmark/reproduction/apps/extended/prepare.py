@@ -129,7 +129,7 @@ def prepare_compiled(lane, root, manifest, archive, rust_bin):
     return service, env, identity, proof, seal_path
 
 
-def unpack_npm(archive_path, target, name):
+def unpack_npm(archive_path, target, name, version):
     target.mkdir(parents=True)
     seen = set()
     with tarfile.open(archive_path) as archive:
@@ -150,7 +150,7 @@ def unpack_npm(archive_path, target, name):
             with archive.extractfile(item) as source, output.open("xb") as file:
                 shutil.copyfileobj(source, file)
     metadata = read_json(target / "package.json")
-    check((metadata["name"], metadata["version"]) == (name, "3.3.1"), "wrong package identity")
+    check((metadata["name"], metadata["version"]) == (name, version), "wrong package identity")
     module = (target / metadata["main"]).resolve(strict=True)
     check(module.is_relative_to(target), f"module outside package: {module}")
     return module
@@ -160,9 +160,12 @@ def prepare_electron(root, manifest, archives, executable):
     matching_file(executable, ELECTRON_SHA)
     modules = root / "app/node_modules"
     electron_module, node_module = (
-        unpack_npm(bundle, modules / name, name) for bundle, name in
+        unpack_npm(bundle, modules / name, name, manifest["version"]) for bundle, name in
         zip(archives, ("coakka-runtime-electron", "coakka-runtime-node"), strict=True)
     )
+    electron_metadata = read_json(modules / "coakka-runtime-electron" / "package.json")
+    check(electron_metadata["dependencies"]["coakka-runtime-node"] == manifest["version"],
+          "Electron dependency differs from the pinned Node package")
     node_root = modules / "coakka-runtime-node"
     manifest_files = read_json(node_root / "native-manifest.json")["targets"]["linux-aarch64"]
     entry = root / "app/bench-main.mjs"

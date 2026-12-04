@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build or install the public Runtime 3.3.1 service fixtures."""
+"""Build or install the pinned public Runtime service fixtures."""
 
 import argparse
 from copy import deepcopy

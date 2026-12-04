@@ -8,12 +8,46 @@ The original Tauri 3.3.1 recheck completed all six turns at C8 and C64.
 [Published CoAkka Runtime results](../coakka-runtime/benchmark/README.md) ·
 [Published CoAkka HTTP Runtime results](../coakka-http-runtime/benchmark/README.md)
 
+- [Runtime npm 3.3.2 replay](#coakka-runtime-33-npm-332-replay)
 - [Runtime Tauri 3.3.2 replay](#coakka-runtime-33-tauri-332-replay)
 - [Runtime Rust 3.3.2 replay](#coakka-runtime-33-rust-332-replay)
 - [50°C rechecks](#isolated-temperature-rechecks)
 - [Runtime Tauri 3.3.1 rechecks](#coakka-runtime-33-tauri-rechecks)
 - [CoAkka HTTP Runtime 2.3.1](#coakka-http-runtime-231-rechecks)
 - [Board and workload setup](#coverage-and-thermal-admission)
+
+## CoAkka Runtime 3.3 npm 3.3.2 replay
+
+On December 4, 2026, the same public Native C generator drove the Node.js,
+Bun and Electron services over isolated TCP loopback. Each envelope carried
+32 B in each direction. The service used CPUs 0–1 and the generator CPUs
+2–3. Core's default multiplex mode and the disabled reply cache applied.
+Each lane ran C8/C64, C64/C8, C8/C64 with a five-second warm-up and ten
+seconds of new requests plus drain. The cooldown target was 42°C.
+
+The public C generator was rebuilt with Debian clang 19.1.7 (3+b1).
+All three receivers used the same generator executable, SHA-256
+`1705b914154f7aef86bed17ff4ee898522e2bf7a77e41b336514d96df2f7c3c9`.
+
+The Node.js host used 22.23.3, Bun used 1.3.14, and Electron used 42.0.0.
+Electron loaded the exact Node.js 3.3.2 dependency. Both endpoints loaded
+Core `16bdd692faf918d1a959c073ad20318392659f4b` with Linux arm64 image SHA-256
+`caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d`. Module and mapped-image hashes were checked before measurement.
+
+| npm tarball | SHA-256 |
+| --- | --- |
+| `coakka-runtime-node-3.3.2.tgz` | `cddcd8fc94b210f647b8684dd2a00e83738da7315586081e3f2fa4051ecb0cea` |
+| `coakka-runtime-bun-3.3.2.tgz` | `3179c27cd1eca615dd12a4d65e3331ea3cbab52ae2c3e3221af447517edf3b0c` |
+| `coakka-runtime-electron-3.3.2.tgz` | `1a0c246770ed53740738beea10d3fa126131485ae84743a1bcda7eb0b91128ca` |
+
+| Receiver | C8 median round-trips/s | C8 p99 (ms) | C64 median round-trips/s | C64 p99 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Node.js | 56,468.4 | 0.274 | 54,171.3 | 2.208 |
+| Bun | 58,905.4 | 0.375 | 57,713.9 | 1.692 |
+| Electron | 7,251.8 | 3.645 | 7,094.8 | 13.916 |
+
+All 18 measured turns were admitted with 7,237,551 verified replies. The measured peak was 48.50°C and the highest immediate post-run temperature was 47.40°C.
+The [individual runs](../coakka-runtime/benchmark/benchmark-runs-rpi5.md) record latency, CPU, sampled RSS and start, peak and post-run temperatures. [Replay commands](../coakka-runtime/benchmark/reproduction/README.md).
 
 ## CoAkka Runtime 3.3 Rust 3.3.2 replay
 
