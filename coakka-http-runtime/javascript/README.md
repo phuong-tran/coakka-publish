@@ -4,9 +4,7 @@
 
 **Your work. Your language. Connected.**
 
-CoAkka HTTP Runtime gives JavaScript and TypeScript applications an embeddable
-HTTP server and client. Use `coakka-http-runtime-node` on Node.js or
-`coakka-http-runtime-bun` on Bun.
+CoAkka HTTP Runtime is a native-backed HTTP server and client for JavaScript and TypeScript on Node.js and Bun in the polyglot CoAkka ecosystem. Its cross-platform Core uses bounded admission to limit how much work it accepts under load.
 
 [CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
 

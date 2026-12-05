@@ -4,8 +4,7 @@
 
 **Your work. Your language. Connected.**
 
-CoAkka HTTP Runtime gives Python applications an embeddable
-HTTP server and client. Serve a frontend or API and call upstream HTTP services.
+CoAkka HTTP Runtime is a native-backed HTTP server and client for Python in the polyglot CoAkka ecosystem. Its cross-platform Core uses bounded admission to limit how much work it accepts under load.
 
 [CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
 
