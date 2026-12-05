@@ -4,10 +4,13 @@
 
 **Your work. Your language. Connected.**
 
-Build HTTP services and call upstream HTTP endpoints from Swift with
-CoAkka HTTP Runtime.
+CoAkka HTTP Runtime gives Swift applications an embeddable
+HTTP server and client. Serve a frontend or API and call upstream HTTP services.
 
-[CoAkka Portal](https://coakka.io) · [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
+[CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
+
+[CoAkka Runtime](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-runtime) connects named application handlers across languages and processes for requests, replies and events.
+[CoAkka Logger](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-logger/README.md) provides bounded application logging with explicit acceptance and delivery outcomes.
 
 ## Contents
 

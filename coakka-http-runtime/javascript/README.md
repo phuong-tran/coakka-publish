@@ -4,11 +4,14 @@
 
 **Your work. Your language. Connected.**
 
-Build HTTP services and call upstream HTTP endpoints from JavaScript or
-TypeScript. Use `coakka-http-runtime-node` on Node.js or
+CoAkka HTTP Runtime gives JavaScript and TypeScript applications an embeddable
+HTTP server and client. Use `coakka-http-runtime-node` on Node.js or
 `coakka-http-runtime-bun` on Bun.
 
-[CoAkka Portal](https://coakka.io) · [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
+[CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
+
+[CoAkka Runtime](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-runtime) connects named application handlers across languages and processes for requests, replies and events.
+[CoAkka Logger](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-logger/README.md) provides bounded application logging with explicit acceptance and delivery outcomes.
 
 ## Contents
 
