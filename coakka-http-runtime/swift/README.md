@@ -1,29 +1,45 @@
-# CoAkka HTTP Runtime for Swift
+# coakka-http-runtime-swift
 
 ![CoAkka](https://raw.githubusercontent.com/phuong-tran/coakka-samples/a539dfcd7dc8d93c5b1c61b1324899af13d47ca6/docs/common/assets/brand/coakka-logo.png)
 
-CoAkka HTTP Runtime is an embeddable HTTP server and client for Swift applications.
-Use Swift handlers to serve APIs, accept uploads, stream responses, push
-updates with Server-Sent Events (SSE) or WebSockets, deliver files and call
-upstream HTTP services.
-CoAkka HTTP Runtime handles HTTP connections, request limits and shutdown.
-Your application defines the routes and the responses.
+**Your work. Your language. Connected.**
 
-The CoAkka ecosystem provides polyglot tools for distributed applications,
-HTTP services and logging. You can adopt CoAkka HTTP Runtime independently
-and run the same HTTP protocols across different application languages.
+Build HTTP services and call upstream HTTP endpoints from Swift with
+CoAkka HTTP Runtime.
 
-[CoAkka ecosystem](https://github.com/phuong-tran/coakka-publish#choose-your-product) · [HTTP documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime) · [Raspberry Pi 5 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [GitHub Sponsors](https://github.com/sponsors/phuong-tran) · [Ko-fi](https://ko-fi.com/phuongnamtran)
+[CoAkka Portal](https://coakka.io) · [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
 
-## Read the version
+## Contents
 
-In `2.3.1`, `2.3` is the Core generation and the final `1` is this
-connector's revision on that generation. The revision starts at `1` for
-each connector. A connector-only update can advance to `2.3.2` while using
-the same native SDK and checksums. This release uses Core SDK `2.3.0`
-with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+- [Overview](#overview)
+- [Install and quickstart](#install-and-quickstart)
+- [Compatibility and versions](#compatibility-and-versions)
+- [Upgrade or migrate](#upgrade-or-migrate)
+- [Features and guides](#features-and-guides)
+  - [Listener and protocol selection](#listener-and-protocol-selection)
+  - [Handler swap and route updates](#handler-swap-and-route-updates)
+- [Deployment](#deployment)
+- [Samples, benchmarks and support](#samples-benchmarks-and-support)
+- [Sponsorship](#sponsorship)
+- [License](#license)
 
-## Install 2.3.1
+## Overview
+
+CoAkka HTTP Runtime is an embeddable HTTP server and client. Serve a frontend
+and an HTTP API, deliver files, stream requests or responses, push updates
+using Server-Sent Events or WebSocket, and call upstream HTTP services. Your
+application defines the handlers. The shared native Core owns HTTP I/O,
+route matching, bounded admission and connection lifecycle.
+
+CoAkka is a polyglot ecosystem. For example, HTTP Runtime can deliver an
+order page and expose `POST /orders`. The handler can ask a pricing worker
+through CoAkka Runtime and record the outcome with CoAkka Logger. Each
+product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/coakka-publish/blob/main/docs/common/ecosystem-overview.md) ·
+[Serve a frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md)
+
+## Install and quickstart
+
+### Install 2.3.1
 
 Use [Swift 6.0 or a compatible newer toolchain](https://www.swift.org/install/).
 The package can be consumed with Swift Package Manager (SwiftPM) on the
@@ -76,7 +92,7 @@ let package = Package(
 The SwiftPM package is `coakka-http-runtime-swift`. Import `CoAkkaHttp` in
 the target that uses it.
 
-## First request
+### First request
 
 Save this as `Sources/HelloServer/main.swift`. It serves one `GET /hello`
 request, then drains and stops. It exits if no request arrives within 30
@@ -150,7 +166,7 @@ Use one `take(timeoutMilliseconds:)` reader per service. Respond with the
 exchange from its request event. On the successful path `close()` reports
 cleanup failures. The `defer` block covers early exits.
 
-### Build and run on Linux and Windows
+#### Build and run on Linux and Windows
 
 On Debian or Ubuntu, install the linker with `sudo apt-get install lld`.
 From the directory containing `Package.swift`, build with
@@ -175,7 +191,52 @@ On Windows keep the built `CoAkkaHttp.dll` beside `HelloServer.exe` with
 the Swift runtime on `PATH`, then run `.\HelloServer.exe`. Use the Linux
 instructions when building inside WSL2.
 
-## Choose an HTTP version
+## Compatibility and versions
+
+### Read the version
+
+In `2.3.1`, `2.3` is the Core generation and the final `1` is this
+connector's revision on that generation. The revision starts at `1` for
+each connector. A connector-only update can advance to `2.3.2` while using
+the same native SDK and checksums. This release uses Core SDK `2.3.0`
+with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+
+Use Swift 6.0 or a compatible later toolchain. See the [install table](#install-231) for the five supported native targets.
+
+## Upgrade or migrate
+
+Update the exact SwiftPM version and resolve dependencies. Keep the `CoAkkaHttp` product in the target dependency list. Rebuild the application and run the protocol smoke with the
+updated pin. [Release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md)
+
+## Features and guides
+
+| Goal | Start here |
+| --- | --- |
+| Serve APIs, static assets, SPA fallback and confined downloads | [Frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md) · [File delivery](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/file-delivery.md) |
+| Send upstream HTTP requests with deadlines and cancellation | [Feature samples and coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#what-you-can-use-in-231) |
+| Use bounded admission, streaming and trailers, SSE or WebSocket | [Feature samples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#feature-matrix) · [Operations](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/operations.md) |
+| Configure TLS/mTLS and handle credential changes | [TLS and mTLS](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/tls-and-mtls.md) |
+| Observe health, accepted settings and bounded monitor data | [Monitoring](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/observability-and-monitoring.md) |
+
+### Listener and protocol selection
+
+Use Standalone for one HTTP version. Use MultiProtocol for buffered
+HTTP/1.1, HTTP/2 and HTTP/3 request/reply on one TLS port. MultiProtocol uses
+TCP and UDP. Select a compatible standalone profile for streaming, SSE,
+WebSocket, mTLS or live credential reload.
+[Protocol selection and wire checks](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md)
+
+### Handler swap and route updates
+
+Use `BufferedHandler.swapHandler` for application dispatch and `rebindHandler` for a supported standalone route. A request finishes with the handler
+selected for its dispatch. Later dispatch follows the accepted replacement.
+The listener, app host and selected profile determine the available controls.
+[Handler swap and hot reload](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/guides/handler-swap-and-hot-reload.md)
+
+Optional monitoring is off by default. Reserve its bounds at startup and
+read the effective configuration through the connector's inspection API.
+
+### Choose an HTTP version
 
 | Version | When to use it | Transport |
 | --- | --- | --- |
@@ -187,7 +248,7 @@ For one HTTPS protocol, use `HttpListener.standalone` with `.http2`
 or `.http3` and pass a `TlsOptions` value. The complete sample project
 runs `http1`, `http2`, `http3` and `multi` modes. [Swift protocol samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/protocol-listeners/swift)
 
-### Serve all 3 protocols on one port
+#### Serve all 3 protocols on one port
 
 [Generate the local TLS files](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md#prepare-local-tls-files) next to your project. The certificate and
 private key configure the listener. The client uses `ca.pem` to verify it.
@@ -270,7 +331,7 @@ Run one listener mode at a time. For remote clients, allow both TCP and
 UDP on port 8443. Use a supported standalone listener for streaming, SSE,
 WebSockets, mTLS or TLS rotation.
 
-## Build on the example
+### Build on the example
 
 | Task | Swift API |
 | --- | --- |
@@ -290,7 +351,7 @@ SSE, WebSockets and file responses. Uploads carry data from the client
 into the application. File responses send server-side files back to a
 client. [Feature and profile guide](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime/reference/FEATURES.md#what-you-can-use-in-231)
 
-## Call an upstream HTTP service
+### Call an upstream HTTP service
 
 Outbound requests use the same Core-owned HTTP client as the other language
 connectors. The outbound client in 2.3.1 calls **HTTP/1.1** upstreams,
@@ -358,7 +419,7 @@ application should do after a failure. A timeout can leave delivery uncertain;
 retry only when the operation is safe. Keep operator diagnostics out of
 HTTP responses sent to clients.
 
-## Diagnose a failed request
+### Diagnose a failed request
 
 - On startup, inspect `ServiceError.status` and `startupIssue`. If a library
   fails to load, check that the executable and the package libraries use
@@ -372,10 +433,46 @@ HTTP responses sent to clients.
   `waitDrained` before calling `stop`. An `.expired` drain reports that the
   deadline elapsed with work outstanding.
 
-## Support and funding
+## Deployment
 
-[GitHub Sponsors](https://github.com/sponsors/phuong-tran) and
-[Ko-fi](https://ko-fi.com/phuongnamtran) support work across the CoAkka
-ecosystem. Use [CoAkka Samples](https://github.com/phuong-tran/coakka-samples)
-for runnable examples and [CoAkka Publish](https://github.com/phuong-tran/coakka-publish)
-for distribution information, checksums and benchmarks.
+Run the app host with its matching SDK image on a supported OS and
+architecture. Use a process supervisor for LAN, bare metal, VMs and
+supported edge hosts. In containers or Kubernetes, configure ingress,
+readiness and graceful drain for each instance.
+
+For multiple replicas, the ingress or application owns discovery and
+inbound balancing. Use configured outbound targets for explicit HTTP
+upstream calls. Apply route and credential changes at each instance through
+the supported control path.
+[Multi-instance deployment and drain](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/deployment-without-kubernetes.md)
+
+## Samples, benchmarks and support
+
+- [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) and the [HTTP listener examples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md).
+- [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for native SDKs, package manifests and checksums.
+- [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.3.1 Native → app-host benchmark uses a 32 B response body and 64 persistent HTTP/1.1 connections.
+- [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime).
+
+Email [support@coakka.io](mailto:support@coakka.io) for technical help and
+[contact@coakka.io](mailto:contact@coakka.io) for general inquiries.
+[Contact and support](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/contact-and-support.md)
+
+## Sponsorship
+
+Sponsorship supports connector testing, documentation and releases.
+[Sponsor CoAkka on GitHub](https://github.com/sponsors/phuong-tran) ·
+[CoAkka on Ko-fi](https://ko-fi.com/phuongnamtran).
+For sponsorship or licensing, email [contact@coakka.io](mailto:contact@coakka.io).
+
+### Support and funding
+
+[Sponsorship options](#sponsorship)
+
+## License
+
+Connector code, bindings, samples and documentation use the
+[Apache License 2.0](https://github.com/phuong-tran/coakka-samples/blob/main/LICENSE).
+Native SDK artifacts use the
+[CoAkka Native Artifact License 1.2](https://github.com/phuong-tran/coakka-samples/blob/main/NATIVE-LICENSE.md).
+See the package's file-scope license and notice files.
+[Package licensing](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/package-licensing.md)

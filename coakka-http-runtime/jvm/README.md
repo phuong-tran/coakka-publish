@@ -1,44 +1,47 @@
-# CoAkka HTTP Runtime for Java and Kotlin
+# coakka-http-runtime-jvm
 
 ![CoAkka](https://raw.githubusercontent.com/phuong-tran/coakka-samples/a539dfcd7dc8d93c5b1c61b1324899af13d47ca6/docs/common/assets/brand/coakka-logo.png)
 
-CoAkka HTTP Runtime is an embeddable HTTP server and client for Java and
-Kotlin. Serve HTTP APIs, stream responses, handle WebSockets and call
-upstream services with JVM handlers. Both languages use the same managed
-JAR and the native HTTP core for the JVM's platform.
+**Your work. Your language. Connected.**
 
-The CoAkka ecosystem provides polyglot tools for distributed applications,
-HTTP services and logging. CoAkka HTTP Runtime is the HTTP product and can
-be adopted independently.
+Build HTTP services and call upstream HTTP endpoints from Java and Kotlin with
+CoAkka HTTP Runtime.
 
-[CoAkka ecosystem](https://github.com/phuong-tran/coakka-publish#choose-your-product) · [Raspberry Pi 5 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [GitHub Sponsors](https://github.com/sponsors/phuong-tran) · [Ko-fi](https://ko-fi.com/phuongnamtran)
+[CoAkka Portal](https://coakka.io) · [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
 
-## Requirements
+## Contents
 
-The library supports Java 8 or newer and targets Java 8 bytecode. Use JDK 17
-for the examples below. Install the package with Maven or Gradle. Pick the native ZIP for the operating system and architecture of
-the JVM that will run your app. Check the architecture with
-`java -XshowSettings:properties -version` and look for `os.arch`.
+- [Overview](#overview)
+- [Install and quickstart](#install-and-quickstart)
+- [Compatibility and versions](#compatibility-and-versions)
+- [Upgrade or migrate](#upgrade-or-migrate)
+- [Features and guides](#features-and-guides)
+  - [Listener and protocol selection](#listener-and-protocol-selection)
+  - [Handler swap and route updates](#handler-swap-and-route-updates)
+- [Deployment](#deployment)
+- [Samples, benchmarks and support](#samples-benchmarks-and-support)
+- [Sponsorship](#sponsorship)
+- [License](#license)
 
-| Platform | JVM architecture | Native ZIP classifier |
-| --- | --- | --- |
-| macOS 11 or newer | ARM64 | `macos-aarch64` |
-| Linux, glibc 2.28 or newer | ARM64 | `linux-aarch64` |
-| Linux, glibc 2.28 or newer | x86-64 | `linux-x86_64` |
-| Windows | ARM64 | `windows-aarch64` |
-| Windows | x64 | `windows-x86_64` |
+## Overview
 
-On WSL2, use the Linux classifier for the JVM running inside WSL2.
+CoAkka HTTP Runtime is an embeddable HTTP server and client. Serve a frontend
+and an HTTP API, deliver files, stream requests or responses, push updates
+using Server-Sent Events or WebSocket, and call upstream HTTP services. Your
+application defines the handlers. The shared native Core owns HTTP I/O,
+route matching, bounded admission and connection lifecycle.
 
-## Read the version
+CoAkka is a polyglot ecosystem. For example, HTTP Runtime can deliver an
+order page and expose `POST /orders`. The handler can ask a pricing worker
+through CoAkka Runtime and record the outcome with CoAkka Logger. Each
+product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/coakka-publish/blob/main/docs/common/ecosystem-overview.md) ·
+[Serve a frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md)
 
-In `2.3.1`, `2.3` is the Core generation and the final `1` is this
-connector's revision on that generation. The revision starts at `1` for
-each connector. A connector-only update can advance to `2.3.2` while using
-the same native SDK and checksums. This release uses Core SDK `2.3.0`
-with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+## Install and quickstart
 
-## Install 2.3.1
+Check the supported tools and native target in [Compatibility and versions](#compatibility-and-versions).
+
+### Install 2.3.1
 
 For a new Maven app, save this as `pom.xml`. In an existing Maven app, add
 the dependency to your `dependencies` block.
@@ -127,7 +130,7 @@ and add it to the process PATH on Windows. In PowerShell, use
 `.\gradlew.bat`. The standalone commands below use the Maven example's
 directory layout.
 
-## First request in Java
+### First request in Java
 
 From the example Maven project, copy the runtime JARs into `vendor/lib`.
 
@@ -184,7 +187,7 @@ curl -i --data "hello" http://127.0.0.1:49321/echo
 Use `curl.exe` in Windows PowerShell. Expect HTTP 201 with the body `hello`.
 Press Enter in the server terminal to close the service.
 
-## First request in Kotlin
+### First request in Kotlin
 
 Use the same Maven project, downloaded JARs, and extracted ZIP. Put the
 [Kotlin 2.3.10 command-line compiler](https://github.com/JetBrains/kotlin/releases/tag/v2.3.10)
@@ -221,7 +224,67 @@ in the `java` command. Send the same `/echo` request using the port printed
 by the Kotlin server. It returns HTTP 201 with the body `hello`. Press Enter
 to close the service.
 
-## Choose an HTTP version
+## Compatibility and versions
+
+### Read the version
+
+In `2.3.1`, `2.3` is the Core generation and the final `1` is this
+connector's revision on that generation. The revision starts at `1` for
+each connector. A connector-only update can advance to `2.3.2` while using
+the same native SDK and checksums. This release uses Core SDK `2.3.0`
+with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+
+### Requirements
+
+The library supports Java 8 or newer and targets Java 8 bytecode. Use JDK 17
+for the examples below. Install the package with Maven or Gradle. Pick the native ZIP for the operating system and architecture of
+the JVM that will run your app. Check the architecture with
+`java -XshowSettings:properties -version` and look for `os.arch`.
+
+| Platform | JVM architecture | Native ZIP classifier |
+| --- | --- | --- |
+| macOS 11 or newer | ARM64 | `macos-aarch64` |
+| Linux, glibc 2.28 or newer | ARM64 | `linux-aarch64` |
+| Linux, glibc 2.28 or newer | x86-64 | `linux-x86_64` |
+| Windows | ARM64 | `windows-aarch64` |
+| Windows | x64 | `windows-x86_64` |
+
+On WSL2, use the Linux classifier for the JVM running inside WSL2.
+
+## Upgrade or migrate
+
+Update the Maven or Gradle dependency and its matching native ZIP classifier together. Rebuild the application and run the protocol smoke with the
+updated pin. [Release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md)
+
+## Features and guides
+
+| Goal | Start here |
+| --- | --- |
+| Serve APIs, static assets, SPA fallback and confined downloads | [Frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md) · [File delivery](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/file-delivery.md) |
+| Send upstream HTTP requests with deadlines and cancellation | [Feature samples and coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#what-you-can-use-in-231) |
+| Use bounded admission, streaming and trailers, SSE or WebSocket | [Feature samples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#feature-matrix) · [Operations](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/operations.md) |
+| Configure TLS/mTLS and handle credential changes | [TLS and mTLS](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/tls-and-mtls.md) |
+| Observe health, accepted settings and bounded monitor data | [Monitoring](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/observability-and-monitoring.md) |
+
+### Listener and protocol selection
+
+Use Standalone for one HTTP version. Use MultiProtocol for buffered
+HTTP/1.1, HTTP/2 and HTTP/3 request/reply on one TLS port. MultiProtocol uses
+TCP and UDP. Select a compatible standalone profile for streaming, SSE,
+WebSocket, mTLS or live credential reload.
+[Protocol selection and wire checks](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md)
+
+### Handler swap and route updates
+
+Prepare a handler binding, then use generation-checked rebind for a standalone route. Use route publication for a structural update. A request finishes with the handler
+selected for its dispatch. Later dispatch follows the accepted replacement.
+The listener, app host and selected profile determine the available controls.
+[Handler swap and hot reload](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/guides/handler-swap-and-hot-reload.md)
+
+Optional monitoring is off by default. Reserve its bounds at startup and
+read the effective configuration through the connector's inspection API.
+
+### Choose an HTTP version
 
 `listen(host, port)` in the Java and Kotlin examples starts plain HTTP/1.1.
 For HTTP/2 or HTTP/3, generate the
@@ -255,7 +318,7 @@ both standalone choices.
 
 [HTTP/1.1](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/http1.md) · [HTTP/2](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/http2.md) · [HTTP/3](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/http3.md) · [All 3 on one port](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/multi.md)
 
-## Serve all 3 HTTP versions on one port
+### Serve all 3 HTTP versions on one port
 
 [Generate the local TLS files](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md#prepare-local-tls-files) in your application directory. Use the same
 JVM JAR, Kotlin standard library and native classifier setup as above.
@@ -270,7 +333,7 @@ kotlin_stdlib="$PWD/vendor/lib/kotlin-stdlib-2.3.10.jar"
 For Gradle, use its resolved runtime classpath and the native directory created
 by `unpackCoakkaNative`.
 
-### Java
+#### Java
 
 Save as `MultiServer.java` in the application directory.
 
@@ -302,7 +365,7 @@ java -Djava.library.path="$native_dir" \
   -cp "$connector_jar:$kotlin_stdlib" MultiServer.java
 ```
 
-### Kotlin
+#### Kotlin
 
 Save as `MultiServer.kt`. The named parameters identify the TLS files,
 credential revision and shared address.
@@ -345,7 +408,7 @@ terminal. Each request returns `hello` with status 200 and its negotiated
 version. Press Enter in the server terminal to close. Use a standalone
 profile for features such as streaming, SSE and WebSocket.
 
-## API reference
+### API reference
 
 - [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime)
 - [Feature recipes and coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md)
@@ -358,7 +421,7 @@ work within the configured deadline. If an admitted handler has yet to stop
 and cleanup reports retained ownership, allow that handler to finish and
 retry close.
 
-## I/O backend
+### I/O backend
 
 The runtime uses the default backend for your platform. On Linux you can
 request io_uring explicitly.
@@ -380,7 +443,7 @@ The runtime checks whether it can apply the request and uses the platform
 default otherwise. Read `ioUringEffective` and `fallbackReason` to see the
 backend in use and the outcome of your request.
 
-## Supported service features
+### Supported service features
 
 The service builder accepts nullable `Compression` intent for eligible buffered
 responses; `Limits.transportTimeouts` groups header/body/keep-alive/protocol-idle
@@ -410,7 +473,7 @@ The same `Service` surface supports:
 Unsupported features fail explicitly. The connector does not emulate native
 transport behavior.
 
-## Lower-level Kotlin API
+### Lower-level Kotlin API
 
 Use `httpRuntime {}` when the application needs direct event-lane control:
 
@@ -437,7 +500,7 @@ Java callers use `RuntimeConfiguration` and `createRuntime()` directly. Every
 native lease is copied before the adapter call returns. No borrowed pointer crosses
 the JVM boundary. Each blocking event lane permits one reader.
 
-## Resource and failure behavior
+### Resource and failure behavior
 
 Construction-time limits are finite. A zero field in `RuntimeLimits` selects a
 bounded native default; it does not mean unbounded. The connector additionally
@@ -451,3 +514,43 @@ error queue and remain available through `pollError()`.
 Monitoring is disabled by default. Enabling it reserves fixed storage before
 startup. Live policy changes are generation-checked and a rejected change
 leaves the effective policy unchanged.
+
+## Deployment
+
+Run the app host with its matching SDK image on a supported OS and
+architecture. Use a process supervisor for LAN, bare metal, VMs and
+supported edge hosts. In containers or Kubernetes, configure ingress,
+readiness and graceful drain for each instance.
+
+For multiple replicas, the ingress or application owns discovery and
+inbound balancing. Use configured outbound targets for explicit HTTP
+upstream calls. Apply route and credential changes at each instance through
+the supported control path.
+[Multi-instance deployment and drain](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/deployment-without-kubernetes.md)
+
+## Samples, benchmarks and support
+
+- [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) and the [HTTP listener examples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md).
+- [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for native SDKs, package manifests and checksums.
+- [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.3.1 Native → app-host benchmark uses a 32 B response body and 64 persistent HTTP/1.1 connections.
+- [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime).
+
+Email [support@coakka.io](mailto:support@coakka.io) for technical help and
+[contact@coakka.io](mailto:contact@coakka.io) for general inquiries.
+[Contact and support](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/contact-and-support.md)
+
+## Sponsorship
+
+Sponsorship supports connector testing, documentation and releases.
+[Sponsor CoAkka on GitHub](https://github.com/sponsors/phuong-tran) ·
+[CoAkka on Ko-fi](https://ko-fi.com/phuongnamtran).
+For sponsorship or licensing, email [contact@coakka.io](mailto:contact@coakka.io).
+
+## License
+
+Connector code, bindings, samples and documentation use the
+[Apache License 2.0](https://github.com/phuong-tran/coakka-samples/blob/main/LICENSE).
+Native SDK artifacts use the
+[CoAkka Native Artifact License 1.2](https://github.com/phuong-tran/coakka-samples/blob/main/NATIVE-LICENSE.md).
+See the package's file-scope license and notice files.
+[Package licensing](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/package-licensing.md)
