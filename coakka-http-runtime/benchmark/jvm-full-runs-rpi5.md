@@ -3,6 +3,11 @@
 Ranking requires three 30-second warm-ups and a separate 40-second check
 within 5% of the throughput median.
 
+This page records the original JVM campaign and its 49.60°C stop
+threshold. See the later replay for turns evaluated with a start below
+50°C and a measured peak and post-run temperature of at most 50°C.
+[Pi 5 temperature rechecks](../../docs/pi5-benchmark-reproduction-2026-12-03.md#kotlin-frameworks)
+
 ## Qualified results
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
