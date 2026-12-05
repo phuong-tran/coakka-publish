@@ -187,7 +187,10 @@ receivers. [Tauri Linux prerequisites](https://tauri.app/distribute/debian/)
 Electron uses `coakka-runtime-electron@3.3.2` and its exact
 `coakka-runtime-node@3.3.2` dependency. Preparation verifies both npm
 tarballs. Use the [historical npm 3.3.1 replay snapshot](https://github.com/phuong-tran/coakka-publish/tree/5b360b21cc02f82415726908b85018e36fabe8f8/coakka-runtime/benchmark/reproduction)
-to reproduce the original Node.js, Bun and Electron rows.
+to reproduce the original Node.js, Bun and Electron rows. To reproduce the
+Rust and Tauri 3.3.1 rows, use the
+[historical Rust and Tauri 3.3.1 replay snapshot](https://github.com/phuong-tran/coakka-publish/tree/35158e228e3822c7940843308c045d53a101d45a/coakka-runtime/benchmark/reproduction).
+Use each snapshot's fixture manifests and commands together.
 
 Rust, Zig and Mojo use the released connector's request and reply API.
 Electron and Tauri exercise their application-side intent handlers.

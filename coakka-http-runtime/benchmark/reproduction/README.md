@@ -96,15 +96,17 @@ BENCHMARK_PYTHON="$(command -v python3.13)" bash prepare-release-hosts.sh --pyth
 bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
   --lane python-coakka --check --out "$PWD/python-smoke"
 bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
-  --lane python-coakka --out "$PWD/python-results"
+  --lane python-coakka --same-connections --out "$PWD/python-results"
 python3 -B summarize.py --lane python-coakka --complete python-results \
   > python-results/summary.json
 cat python-results/summary.json
 ```
 
 The Python service uses the same `GET /fixed` request, 32-byte response and
-64 persistent HTTP/1.1 connections as the native fixture. The report is
-complete after three admitted Python runs.
+64 persistent HTTP/1.1 connections as the native fixture. The overview's
+Python row uses the framework profile above. For the separate
+release-confirmation campaign, omit `--same-connections` and choose fresh
+output directories. Both profiles require three admitted runs for a median.
 
 ## Build and run the included connector services
 
@@ -209,6 +211,17 @@ API and workload compatibility. The thermal rules still apply during
 every measured run. [Evidence and exclusions](../evidence-rpi5.md)
 
 ### How the fixtures relate to the published numbers
+
+| Published table | Runner profile |
+| --- | --- |
+| Native C and C++ rows in the overview | `run-isolated.sh` with its default separate warm-up client |
+| Go, Node.js, Bun, Python, C# and Swift sections in the overview | `run-comparison.sh` with the corresponding receiver group, or the same-connection Python-only command above |
+| JVM section in the overview | `run-comparison.sh jvm`, using the recorded 30-second warm-up |
+| Bun.serve() paired comparison | `run-comparison.sh bun-pair` |
+| Node.js and Bun CPU-efficiency results | `run-comparison.sh js-cpu` |
+
+Use the [evidence index](../evidence-rpi5.md) to identify the campaign before
+comparing medians. The 40-second JVM check is a separate diagnostic.
 
 All hosts serve the same bytes at the same loopback route. Each framework
 keeps its own routing, connection and response behavior. Read the short

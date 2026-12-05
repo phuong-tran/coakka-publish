@@ -147,7 +147,10 @@ Pi to themselves.
   `python-results/summary.md` under the reproduction directory.
   [Runtime Python fixture](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts)
 - HTTP Runtime uses h2load against Python over 64 HTTP/1.1 connections.
-  Open `python-results/summary.json` under the reproduction directory.
+  To match the Python row in the published overview, warm up and measure
+  on the same connections with `--same-connections`. The release-confirmation
+  campaign used a separate warm-up client. Open `python-results/summary.json`
+  under the reproduction directory.
   [HTTP Runtime Python fixture](../coakka-http-runtime/benchmark/reproduction/README.md#run-python-by-itself)
 
 ### Other receivers and HTTP frameworks
