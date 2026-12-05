@@ -39,10 +39,11 @@ Release confirmation warms up with a separate client. Frameworks, Bun.serve and 
 JVM comparison warm up on the measured connections. The JVM uses three 30-second
 warm-ups plus a distinct 40-second check. The Node/Bun CPU campaign uses seconds
 5 through 15 of a 17-second load, anchored to the first request log entry. Every
-measured window is 10 seconds. The published 2.3.1 turns used a 49.60°C
-cutoff and required clear firmware throttle flags. A colder pre-launch
-ceiling can be set for retries. Each receipt records its warm-up profile
-and pre-launch ceiling.
+measured window is 10 seconds. The original 2.3.1 campaign used a
+49.60°C stop threshold. The later rechecks and new measurements use
+the temperature admission rule below. A colder pre-launch ceiling can
+be set for retries. Each receipt records its warm-up profile and
+pre-launch ceiling.
 
 ### Temperature admission for new runs
 

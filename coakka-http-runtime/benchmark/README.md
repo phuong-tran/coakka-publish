@@ -1,6 +1,6 @@
 # CoAkka HTTP Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md)
+[CoAkka Portal](https://coakka.io) · [Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md) · [50°C rechecks](../../docs/pi5-benchmark-reproduction-2026-12-03.md#isolated-temperature-rechecks)
 
 Core and native SDK **2.3.0**. Connector releases **2.3.1**.
 
@@ -68,6 +68,13 @@ provide native references for this workload.
 | CoAkka JVM | 81,490.6 | 81,406.1–81,680.8 | 0.827 | 116.3 | 80.0 | 90.95 / 241.47 / 243.30 / 241.88 | 27.59 / 43.09 | 47.95 |
 | Tomcat direct servlet | 70,874.3 | 65,213.1–71,684.3 | 1.716 | 181.6 | 83.4 | 94.33 / 262.73 / 269.23 / 263.23 | 25.55 / 39.05 | 49.05 |
 | Spring MVC 6.2.19 + Tomcat 10.1.50 | 17,581.8 | 15,050.3–17,932.5 | 104.137 | 198.4 | 23.2 | 107.55 / 237.20 / 238.70 / 244.25 | 15.05 / 18.55 | 48.50 |
+
+The notes below describe qualification in the original campaign. Its
+runner stopped a timed turn when it reached 49.60°C. For rechecks and
+new runs, the CPU starts below 50°C and both the measured peak and the
+immediate post-run reading can reach 50°C. The recheck report gives the
+outcome and all three temperatures for each turn.
+[JVM rechecks](../../docs/pi5-benchmark-reproduction-2026-12-03.md#kotlin-frameworks).
 
 ### Excluded from the comparison
 
