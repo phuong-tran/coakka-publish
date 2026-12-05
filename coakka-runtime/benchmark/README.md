@@ -19,7 +19,7 @@ and the conditions for admitting a run.
 
 [C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift) · [Rust](#rust) · [Zig](#zig) · [Mojo](#mojo) · [Electron](#electron) · [Tauri](#tauri)
 
-[Choosing concurrency](#start-with-c8-for-small-requests) · [Reading the HTTP Runtime comparison](#reading-the-http-runtime-comparison) · [Where Runtime fits](#where-runtime-fits) · [Coverage](#coverage)
+[Connector 3.3.2 comparison](#connector-332-comparison) · [Choosing concurrency](#start-with-c8-for-small-requests) · [Reading the HTTP Runtime comparison](#reading-the-http-runtime-comparison) · [Where Runtime fits](#where-runtime-fits) · [Coverage](#coverage)
 
 ## Results at a glance
 
@@ -27,6 +27,31 @@ All 84 timed runs in the original 3.3.1 campaign passed. The client validated 60
 highest recorded temperature was 49.05°C with clear throttle flags.
 
 The December 4 npm 3.3.2 update admitted all 18 measured Node.js, Bun and Electron runs. It validated 7,237,551 replies with zero deadletters or connection failures. The measured temperature peaked at 48.50°C. [npm archive identities and setup](../../docs/pi5-benchmark-reproduction-2026-12-03.md#coakka-runtime-33-npm-332-replay).
+
+## Connector 3.3.2 comparison
+
+In `3.3.2`, **3.3** is the Core generation and the final **2** is the
+connector revision. Node.js, Bun, Electron, Rust and Tauri all use the
+same Core 3.3 build (`16bdd692f`) as their 3.3.1 releases. The 3.3.2
+changes are in the connector packages.
+
+The table compares median results for 3.3.2 against 3.3.1 on the 32 B
+Native C → app-host Pi 5 workload. A lower p99 means shorter tail latency.
+
+| App-host | C8 throughput | C8 p99 | C64 throughput | C64 p99 |
+| --- | ---: | ---: | ---: | ---: |
+| [Node.js](benchmark-runs-rpi5.md#nodejs) | +3.40% | −2.84% | +2.55% | +0.55% |
+| [Bun](benchmark-runs-rpi5.md#bun) | +5.20% | −4.58% | +6.08% | −2.53% |
+| [Electron](benchmark-runs-rpi5.md#electron) | +0.70% | −1.33% | −3.72% | +1.35% |
+| [Rust](benchmark-runs-rpi5.md#rust) | +21.85% | −31.25% | +28.54% | −20.85% |
+| [Tauri](benchmark-runs-rpi5.md#tauri) | −0.36% | +2.31% | −2.32% | −2.27% |
+
+Node.js, Bun and Rust gained throughput at C8 and C64. Bun and Rust also
+lowered p99 at both levels. Electron and Tauri were close to 3.3.1 at
+C8 and recorded lower throughput at C64. Tauri 3.3.2 bundles Rust 3.3.2.
+Its results cover the Tauri intent dispatcher.
+
+[Node.js, Bun and Electron release notes](../../docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md) · [Rust release notes](../../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) · [Tauri release notes](../../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) · [Replay setup and checksums](../../docs/pi5-benchmark-reproduction-2026-12-03.md)
 
 ## Start with C8 for small requests
 
