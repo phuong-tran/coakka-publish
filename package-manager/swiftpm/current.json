@@ -21,15 +21,15 @@
     {
       "surface": "http runtime",
       "repository": "https://github.com/phuong-tran/coakka-http-runtime-swift.git",
-      "tag": "v2.3.1",
-      "exact_version": "2.3.1",
-      "commit": "b3e1e55abbd33fdfe9f765df0db7b1237c050c06",
+      "tag": "v2.3.2",
+      "exact_version": "2.3.2",
+      "commit": "f74735fb35681f0cb77baec230837ac30b1f5944",
       "core_generation": "2.3",
       "sdk": "2.3.0",
       "abi": 10,
       "minimum_swift_tools": "6.0",
-      "package_manifest_sha256": "58ff4337ce25ba270bcbec911c6ecbc26eb3285c9ce64d5f69b2fbc8da0fd7b5",
-      "archive_sha256": "396484e18bfbc5321ffb6ce9cf427f7e86122a205e343d91b41d59d46052b69e",
+      "package_manifest_sha256": "8d0e1e0bb00581fd63ee2a7c006c651b0efa373af6ecc9efd0d2738da85459ac",
+      "archive_sha256": "1d2423dd90ff4ae5598cec2cf8fc4326fb77a7c20ae6439b2d6bd371887db68a",
       "platforms": [
         "macos-aarch64",
         "linux-aarch64",
@@ -37,7 +37,7 @@
         "windows-aarch64",
         "windows-x86_64"
       ],
-      "release_record": "../../docs/coakka-http-runtime/releases/2026-11-18-swift-2.3.1-github.md"
+      "release_record": "../../docs/coakka-http-runtime/releases/2026-12-05-connectors-2.3.2.md"
     },
     {
       "surface": "logger",

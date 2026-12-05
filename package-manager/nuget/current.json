@@ -27,8 +27,8 @@
     {
       "surface": "http runtime",
       "package": "CoAkka.Http.Runtime",
-      "version": "2.3.1",
-      "url": "https://www.nuget.org/packages/CoAkka.Http.Runtime/2.3.1",
+      "version": "2.3.2",
+      "url": "https://www.nuget.org/packages/CoAkka.Http.Runtime/2.3.2",
       "core_generation": "2.3",
       "sdk": "2.3.0",
       "abi": 10,
@@ -37,8 +37,8 @@
         "net8.0",
         "net10.0"
       ],
-      "candidate_sha256": "7c52433321da221e655dfe58b4c75c430d0a58f45cae2210405780338eaabe1b",
-      "registry_sha256": "e23e13c30b9ea9a92c900ab48831849b1474f5a3879dc04270955f3a3fc0bef4",
+      "candidate_sha256": "ce3b92fdce7043e405380e9979a773278b1642c65483c8f173f7854e33a0a0e2",
+      "registry_sha256": "2c8ccfa4ca03b7d31b0b7933a15becc813431e278bf7791a21c3057795db8fa4",
       "platforms": [
         "osx-arm64",
         "linux-arm64",
@@ -46,7 +46,7 @@
         "win-x64",
         "win-arm64"
       ],
-      "release_record": "../../docs/coakka-http-runtime/releases/2026-11-18-csharp-2.3.1-nuget.md"
+      "release_record": "../../docs/coakka-http-runtime/releases/2026-12-05-connectors-2.3.2.md"
     },
     {
       "surface": "logger",

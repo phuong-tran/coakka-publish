@@ -1,5 +1,15 @@
 # CoAkka HTTP Runtime for Java and Kotlin changelog
 
+## 2.3.2
+
+Second JVM connector revision on Core generation **2.3**, using native SDK
+**2.3.0** and C ABI **10**. Java **8** remains the minimum.
+
+- Standardize the README and Maven documentation attachments with installation,
+  deployment, benchmarking, support and sponsorship guidance.
+- Update the Maven version of the Java/Kotlin JAR and all five native ZIP
+  classifiers. The managed, JNI and Core binaries match 2.3.1.
+
 ## 2.3.1
 
 Core generation **2.3**, native SDK **2.3.0**, C ABI **10**. The final `1`

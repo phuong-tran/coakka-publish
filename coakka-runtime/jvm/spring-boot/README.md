@@ -4,12 +4,16 @@
 
 **Your work. Your language. Connected.**
 
-Register CoAkka Runtime handlers as Spring beans and call them through a context-owned
-runtime. Spring Boot owns HTTP and the application lifecycle.
+CoAkka Runtime connects named application handlers across languages and
+processes for requests, replies and events. Register handlers as Spring beans and use the runtime managed by the application context.
 
-[CoAkka Portal](https://coakka.io) ·
+[CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md) ·
+
 [Technical support](mailto:support@coakka.io) ·
 [General inquiries](mailto:contact@coakka.io)
+
+[CoAkka HTTP Runtime](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime) serves frontends and HTTP APIs and makes outbound HTTP calls.
+[CoAkka Logger](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-logger/README.md) provides bounded application logging with explicit acceptance and delivery outcomes.
 
 ## Contents
 
@@ -52,7 +56,7 @@ and live configuration on supported profiles.
 **CoAkka Logger** provides bounded application logging with explicit admission
 and delivery outcomes. For example, a browser-facing checkout service can use
 HTTP Runtime for its API, call a Java pricing handler through CoAkka Runtime, and
-record results with CoAkka Logger.
+record results with CoAkka Logger. Each product also works independently.
 [Logger guide](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-logger/README.md) ·
 [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) ·
 [CoAkka Publish](https://github.com/phuong-tran/coakka-publish)

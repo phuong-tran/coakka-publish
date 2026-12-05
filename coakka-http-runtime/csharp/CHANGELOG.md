@@ -1,5 +1,16 @@
 # CoAkka HTTP Runtime for C# changelog
 
+## 2.3.2
+
+Connector revision 2 on Core generation **2.3** with native SDK **2.3.0**
+and C ABI **10**. The NuGet ID, `net8.0` target, `CoAkka.Http.dll` assembly,
+`CoAkka.Http` namespace, and all native libraries carry forward from 2.3.1.
+
+- Lead the README with the native-backed HTTP server and client, platform
+  support and bounded admission.
+- Link to the CoAkka Portal, benchmark and replay guide. Keep the embedded
+  package icon and include deployment, support and sponsorship information.
+
 ## 2.3.1
 
 First public C# connector revision on Core generation **2.3**, native SDK

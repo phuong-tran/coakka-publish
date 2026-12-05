@@ -11,11 +11,13 @@ HTTP delivery, limits and shutdown.
 tests against the SDK you install. See how the tests check that requests
 stay with the right service, resources are released, and failures are handled.
 
-[Run your first HTTP request with 2.3.1](../docs/coakka-http-runtime/getting-started.md) ·
+[Run your first HTTP request with 2.3.2](../docs/coakka-http-runtime/getting-started.md) ·
 [Native SDK 2.3.0 downloads and checksums](native/releases/2.3.0/) ·
 [Package licensing guide](../docs/common/package-licensing.md)
 
-## New: C# and Swift 2.3.1
+<a id="new-c-and-swift-231"></a>
+
+## C# and Swift protocol exercises
 
 | Language | Package and first request | Protocol exercises |
 | --- | --- | --- |
@@ -25,64 +27,58 @@ stay with the right service, resources are released, and failures are handled.
 Both packages include the native libraries for the supported platforms.
 Run HTTP/1.1, HTTP/2 or HTTP/3 separately, or serve all 3 on one TLS port.
 
-## Node.js and Bun 2.3.1 on npm
+## Node.js and Bun 2.3.2 on npm
 
-Node.js and Bun 2.3.1 are available with Core SDK 2.3.0 and ABI 10.
+Node.js and Bun 2.3.2 are available with Core SDK 2.3.0 and ABI 10.
 
 ```sh
-npm install coakka-http-runtime-node@2.3.1
-bun add coakka-http-runtime-bun@2.3.1
+npm install coakka-http-runtime-node@2.3.2
+bun add coakka-http-runtime-bun@2.3.2
 ```
 
-[Publication and package hashes](../docs/coakka-http-runtime/releases/2026-11-17-node-bun-2.3.1-npm.md) ·
 [Node.js and Bun guide](javascript/README.md)
 
-## Python 2.3.1 on PyPI
+## Python 2.3.2 on PyPI
 
-Python 2.3.1 is available with Core SDK 2.3.0 and ABI 10.
-Install `coakka-http-runtime-python==2.3.1`.
-[Publication and wheel hashes](../docs/coakka-http-runtime/releases/2026-11-17-python-2.3.1-pypi.md) ·
+Python 2.3.2 is available with Core SDK 2.3.0 and ABI 10.
+Install `coakka-http-runtime-python==2.3.2`.
 [Python guide](python/README.md)
 
-## Go 2.3.1 on GitHub
+## Go 2.3.2 on GitHub
 
 The Go module and five native SDK 2.3.0 archives are available in
-[GitHub Release v2.3.1](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.1).
+[GitHub Release v2.3.2](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.2).
 
 ```sh
-go get github.com/phuong-tran/coakka-http-runtime-go/v2@v2.3.1
+go get github.com/phuong-tran/coakka-http-runtime-go/v2@v2.3.2
 ```
 
 [Installation and MultiProtocol example](go/README.md) ·
-[Changelog](go/CHANGELOG.md) ·
-[Publication and SDK hashes](../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md)
+[Changelog](go/CHANGELOG.md)
 
-## Java and Kotlin 2.3.1 on Maven Central
+## Java and Kotlin 2.3.2 on Maven Central
 
-Use `io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.1`
+Use `io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.2`
 and the matching platform's native ZIP classifier.
-[JVM guide](jvm/README.md) ·
-[Publication and package hashes](../docs/coakka-http-runtime/releases/2026-11-18-jvm-2.3.1-central.md)
+[JVM guide](jvm/README.md) · [Changelog](jvm/CHANGELOG.md)
 
-## C# 2.3.1 on NuGet
+## C# 2.3.2 on NuGet
 
 ```sh
-dotnet add package CoAkka.Http.Runtime --version 2.3.1
+dotnet add package CoAkka.Http.Runtime --version 2.3.2
 ```
 
 The package targets .NET 8 and includes all 5 native targets.
-[C# guide and MultiProtocol example](csharp/README.md) ·
-[Publication and package hashes](../docs/coakka-http-runtime/releases/2026-11-18-csharp-2.3.1-nuget.md)
+[C# guide and MultiProtocol example](csharp/README.md) · [Changelog](csharp/CHANGELOG.md)
 
-## Swift 2.3.1 on GitHub
+## Swift 2.3.2 on GitHub
 
 ```swift
-.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.1")
+.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.2")
 ```
 
-[GitHub Release and checksums](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.3.1) ·
-[Swift guide and complete examples](swift/README.md) ·
-[Verified publication](../docs/coakka-http-runtime/releases/2026-11-18-swift-2.3.1-github.md)
+[GitHub Release and checksums](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.3.2) ·
+[Swift guide and complete examples](swift/README.md)
 
 ## Previous coordinated release: connector 2.2.1 and Core SDK 2.2.0
 
@@ -113,11 +109,15 @@ The package targets .NET 8 and includes all 5 native targets.
 
 Read `2.0.1` as Core generation `2.0` and connector revision `1`. A connector fix advances its own last number and keeps the same native SDK. A Core update changes the first two numbers, and each connector starts again at revision `1` when it adopts that Core. [Versions and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md).
 
-## Connector 2.3.1
+<a id="connector-231"></a>
 
-Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.3.1 are published
-on their respective channels. They use Core SDK 2.3.0 and ABI 10. The final `1` is each connector's first revision on Core 2.3.
-See the [release notes](docs/release-2.3.1.md),
+## Connector 2.3.2
+
+Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.3.2 are published
+on their respective channels. The final `2` is each connector's second revision
+on Core 2.3. They use SDK 2.3.0 and C ABI 10. The [published Pi 5 benchmark](benchmark/README.md)
+reports measurements from connector 2.3.1.
+See the [release notes](docs/release-2.3.2.md),
 [the protocol examples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/multi.md) and
 [how to read the version](docs/versions.md).
 
@@ -126,7 +126,7 @@ See the [release notes](docs/release-2.3.1.md),
 Inspect can browse a service’s published routes, try requests and export
 OpenAPI. Its packages target macOS ARM64 and Linux ARM64. The service must
 enable inspection before the companion can connect.
-[Inspect 2.3.0 downloads and checksums](inspect/README.md) · [Try the Node.js 2.3.1 service](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
+[Inspect 2.3.0 downloads and checksums](inspect/README.md) · [Try the Node.js 2.3.2 service](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md) · [Integration status](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/inspect/metadata-and-openapi.md#current-package-integration)
 
 ## Archived 1.0.0 feature packages
 
@@ -159,5 +159,3 @@ for why the shared HTTP contract exists and the language cost tradeoffs.
 [Choose another product](../README.md).
 
 [Release 2.2.1 and its changelog](docs/release-2.2.1.md) describe Core SDK 2.2.0 and the matching connectors.
-
-[Java and Kotlin 2.3.1 are available on Maven Central](../docs/coakka-http-runtime/releases/2026-11-18-jvm-2.3.1-central.md), with SDK 2.3.0 and ABI 10.
