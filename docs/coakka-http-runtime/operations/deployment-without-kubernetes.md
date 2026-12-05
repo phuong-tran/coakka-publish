@@ -11,6 +11,7 @@ feature. This guide describes responsibilities, not a tested turnkey cluster.
 
 - [Ownership](#ownership)
 - [A small deployment](#a-small-deployment)
+- [Outbound HTTP between known instances](#outbound-http-between-known-instances)
 - [Deploy and drain](#deploy-and-drain)
 - [Monitor every instance](#monitor-every-instance)
 - [What autonomous clustering would require](#what-autonomous-clustering-would-require)
@@ -58,6 +59,20 @@ asset versions to each instance deliberately. Keep application state external
 or define explicit affinity, persistence and failover semantics. Long-lived
 WebSocket/SSE connections stay attached to their selected instance; they do
 not migrate automatically when it stops.
+
+## Outbound HTTP between known instances
+
+An HTTP Runtime application can call another HTTP service on the same host or
+on the LAN. Configure a logical outbound target with its endpoint addresses,
+HTTP authority and transport security when constructing the local runtime.
+The application submits the request to that named target and handles the
+Core-issued result. [Node.js and Bun outbound example](../../../coakka-http-runtime/javascript/README.md#outbound-requests).
+
+This is useful for explicitly configured upstreams between supervised
+processes. Inbound balancing, endpoint discovery, session or job state and
+rollout policy belong to the application or deployment tooling. For
+cross-language work addressed to a named application target, compose the
+HTTP handler with the separate [CoAkka Runtime](../../coakka-runtime/guides/runtime-integration-guide.md).
 
 ## Deploy and drain
 

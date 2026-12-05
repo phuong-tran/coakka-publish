@@ -22,8 +22,8 @@ on `coakka-runtime-node@3.3.2`. The three linked Runtime samples pin 3.3.2.
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Node.js | [`npm install coakka-http-runtime-node@2.3.1`](https://www.npmjs.com/package/coakka-http-runtime-node/v/2.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#nodejs-or-bun) |
-| Bun | [`bun add coakka-http-runtime-bun@2.3.1`](https://www.npmjs.com/package/coakka-http-runtime-bun/v/2.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#nodejs-or-bun) |
+| Node.js | [`npm install coakka-http-runtime-node@2.3.2`](https://www.npmjs.com/package/coakka-http-runtime-node/v/2.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#nodejs-or-bun) |
+| Bun | [`bun add coakka-http-runtime-bun@2.3.2`](https://www.npmjs.com/package/coakka-http-runtime-bun/v/2.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#nodejs-or-bun) |
 
 ### CoAkka Logger
 

@@ -14,7 +14,7 @@ Use the package URL and exact version in your dependencies. For Runtime, use Swi
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.1")`](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.3.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#swift) |
+| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.2")`](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#swift) |
 
 ### CoAkka Logger
 

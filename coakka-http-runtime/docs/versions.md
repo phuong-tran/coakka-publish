@@ -26,7 +26,8 @@ could remain on `2.3.1`.
 | Go fix | `2.0` | `2.0.2` | `2.0.1` |
 | First release on Core `2.1` | `2.1` | `2.1.1` | `2.1.1` |
 | Coordinated release on Core `2.2` | `2.2` | `2.2.1` | `2.2.1` |
-| Coordinated release on Core `2.3` | `2.3` | `2.3.1` | `2.3.1` |
+| First coordinated release on Core `2.3` | `2.3` | `2.3.1` | `2.3.1` |
+| Second coordinated release on Core `2.3` | `2.3` | `2.3.2` | `2.3.2` |
 
 Published package versions and checksums stay fixed. Documentation on
 `coakka-publish` and `coakka-samples` can be corrected independently.
@@ -50,3 +51,6 @@ The coordinated [2.0.1 release](release-2.0.1.md) uses the SDK packaged as
 
 The coordinated [2.2.1 release](release-2.2.1.md) pins SDK `2.2.0` for
 Core generation `2.2`. The C ABI is 10.
+
+The coordinated [2.3.2 release](release-2.3.2.md) pins SDK `2.3.0` and C ABI 10.
+The [Pi 5 benchmark](../benchmark/README.md) records connector `2.3.1` results.

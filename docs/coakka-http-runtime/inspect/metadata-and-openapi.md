@@ -88,7 +88,7 @@ The app remains responsible for validation, serialization and authorization.
 
 Attach route metadata to the route declaration when building the service.
 The route metadata describes the handler's inputs and outputs. A
-[runnable Node.js 2.3.1 example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
+[runnable Node.js 2.3.2 example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
 shows route metadata and authenticated inspection with Inspect 2.3.0.
 
 | Connector | Route declaration |
