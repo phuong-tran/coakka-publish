@@ -283,6 +283,28 @@ The current Windows import definition is bounded to the harness's public C
 call closure; no private export or Core ABI expansion is implied. Both lane
 executables receive the exact selected DLL app-local during their actual build.
 
+## Core 3.4 installed regression tests
+
+Use the qualified native SDK for Core 3.4, ABI 1, source
+`2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` and archive SHA-256
+`79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a`.
+The C++20 tests drive the installed public ABI over loopback. They check
+closed-reader failover, the original deadline on both sides of expiry,
+ambiguous reply loss, multiplexed sibling completion with credit
+retirement, and queue depth immediately after stop.
+
+```sh
+cmake -S . -B build-core34 -DCoAkkaRuntimeNativeV2_DIR=/path/to/core-3.4/cmake \
+  -DCOAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS=ON
+cmake --build build-core34 --config Release
+ctest --test-dir build-core34 -C Release -R '^core34-' --output-on-failure
+```
+
+The portable cases reuse Core's installed
+`v2/consumers/native-framed-lifecycle-cpp-smoke` fixture from
+`2be6b8ba312d2cd364b6d5838160146627efdd3d`. The prebuilt download section refers to the published Core
+3.3 runner. The source build above exercises the 3.4 candidate.
+
 ## Native startup checks
 
 For an installed source candidate with the `CoAkkaV2` startup contract, set
