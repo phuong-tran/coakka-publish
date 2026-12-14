@@ -372,11 +372,11 @@ a8c101c37de53b1d733806619dd1c33b90857760520dbc49fdfee934af4bea99  docs/coakka-ru
 fa529cb96c4373b2e27be67f77d158caea091f9f208ce988677f1fc59939daca  docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md
 056d8fb5f32c6940c06001c49c7bda402e0be6e01adb7086df87b02be6dcde24  docs/coakka-runtime/releases/2026-12-03-android-runtime-3.3.1-preview.md
 00d4e6fc464b6cb09a2d1ea32a7d3264dbce30c3184f8eaa33770596f0ba5da4  docs/coakka-runtime/releases/2026-12-03-runtime-tools-3.3.1.md
-bd1dbb025e594ae896d79d6da5cdbbad3541a30252fc6ca391e77fa173d042d7  docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md
+5f8bb12ba802027fc180e92c9ad6e85f18760c98182cacc8f4acb101a93c6d9e  docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md
 aced7a8284d3bb7aeb068ca4f3f38d218b4e3496ef2be026494123f667bf9e06  docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md
-9d0351d4a27994c4a1c7711b52cedd42c516e221d4bde9ba0dad813a68e0ce83  docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md
+109b068ab40895dbc9d87dd744aa42455fbbfcb7cc2ae004b9b40fc8300e7c9c  docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md
 46dad42e9b1755b52d57f7e2ece773335aa2eee6e26284ca01028dc67f87f8f5  docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md
-3181867b85f64f860e338deb367b1a243e87ef927e78be64f8b2212596ee1f8b  docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md
+b06dd038b70437378e5d44d5ea8ea2b061d7b4539c2c738d30972339f65943cc  docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md
 1f276612ac08b9b299c12b7abe61a9d4ccd12329ca7c862cd04c046f4b3745db  docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md
 8a0439794645120232bde562ef8d8986f33c2a1c3e6af330263d1179fe879679  docs/coakka-runtime/releases/2026-12-14-jvm-spring-quarkus-runtime-3.4.1-maven-central.md
 6bd9d76c053df6890f04579208e246565b14a4f340b352d9c3cc39e33e386b9c  docs/coakka-runtime/releases/2026-12-14-npm-node-bun-electron-runtime-3.4.1.md
@@ -417,8 +417,8 @@ eb2791e3bdd7b5798dfc1c6ce8da0bd251abc236a97dedf4922c73fda9551bcb  docs/common/re
 b30fc5b178f990865769e7d0640432414ef52421c9f60f38a43bcce396ec025c  docs/common/repository-boundaries.md
 0c3ffa18fb3425b87633014b4fe87f365188f7943794d65e0d60cc5c1d8d63eb  docs/package-licensing.md
 cca144ac37edab3dbf72c40db1f992cb59cd39216709b6ee0a0c635869b4b2b0  docs/pi5-benchmark-quickstart.md
-1d8dd18bcbfa69e0bb3f139c72cbc0427464137f12f9eb821f4b58dfc84cd78d  docs/pi5-benchmark-reproduction-2026-12-03.md
-ce2439c560fef07ef2bf4740b889e1567d55001519014f53f62ec90113f3c49c  docs/pi5-benchmark-reproduction-history-2026-12-03.md
+1c47cf59e8409d550bbc6e41982e71f92f107941a98cb85cc0392c56edc25f3b  docs/pi5-benchmark-reproduction-2026-12-03.md
+97d6d0d5d59dc0a5c8d79eeecbdf27529f163ad04cd00dfdc739da2410a66a4d  docs/pi5-benchmark-reproduction-history-2026-12-03.md
 56e771ec7b56884b17551320f83fe6b8174a46c8ee7c4fe4712b943e6717c3c9  include/README.md
 315fd561afd7f1bf45a7f82b6dbf7ffbebd88dffaaf4599ca959523fee355450  logger/README.md
 8714a0fab8867e7fbe58a283e6dde5b82f42382891f09e0deb46861f61ba39cc  native/README.md

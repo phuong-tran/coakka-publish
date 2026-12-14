@@ -4,8 +4,8 @@ The December 3, 2026 recheck admitted **3/3 HTTP Native C turns**, **3/3
 HTTP Native C++ turns**, and **3/3 Kestrel turns** under the 50°C rule.
 The original Tauri 3.3.1 recheck completed all six turns at C8 and C64.
 
-[Reproduction guide](pi5-benchmark-quickstart.md) ·
-[Published CoAkka Runtime results](../coakka-runtime/benchmark/README.md) ·
+[Reproduction guide](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/docs/pi5-benchmark-quickstart.md) ·
+[Published CoAkka Runtime results](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/README.md) ·
 [Published CoAkka HTTP Runtime results](../coakka-http-runtime/benchmark/README.md)
 
 - [Runtime npm 3.3.2 replay](#coakka-runtime-33-npm-332-replay)
@@ -47,7 +47,7 @@ Core `16bdd692faf918d1a959c073ad20318392659f4b` with Linux arm64 image SHA-256
 | Electron | 7,251.8 | 3.645 | 7,094.8 | 13.916 |
 
 All 18 measured turns were admitted with 7,237,551 verified replies. The measured peak was 48.50°C and the highest immediate post-run temperature was 47.40°C.
-The [individual runs](../coakka-runtime/benchmark/benchmark-runs-rpi5.md) record latency, CPU, sampled RSS and start, peak and post-run temperatures. [Replay commands](../coakka-runtime/benchmark/reproduction/README.md).
+The [individual runs](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/benchmark-runs-rpi5.md) record latency, CPU, sampled RSS and start, peak and post-run temperatures. [Replay commands](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/reproduction/README.md).
 
 ## CoAkka Runtime 3.3 Rust 3.3.2 replay
 
@@ -61,7 +61,7 @@ The C client and Rust service ran over isolated TCP loopback using CPUs 2–3
 and 0–1 respectively. Both carried 32 B per envelope payload in each
 direction. The default multiplex connection, disabled reply cache, five
 seconds of warm-up and ten measured seconds plus drain matched the published
-method. Follow the [Rust prepare and run commands](../coakka-runtime/benchmark/reproduction/README.md).
+method. Follow the [Rust prepare and run commands](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/reproduction/README.md).
 
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -91,7 +91,7 @@ serialized JSON per envelope direction, two CPUs per endpoint and the
 default multiplex connection with the reply cache off. Each measured
 turn used five seconds of warm-up and ten measured seconds plus drain. The
 cooldown target was 42°C. Server CPU and RSS cover the owned process tree.
-[Public fixture and commands](../coakka-runtime/benchmark/reproduction/README.md)
+[Public fixture and commands](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/reproduction/README.md)
 
 | Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -115,12 +115,12 @@ All six turns passed with 3,050,150 validated measured replies, zero failed term
 
 The public checkout for these turns was `c81ec073d3eb9e92fac09a5c79f60c356ae5e985`. The same Pi and CPU split were used. HTTP used a cooldown target of 40°C or lower. Tauri used the 42°C Runtime default after a timeout at the colder 40°C target. Immediately before measurement the Pi must be below 50°C. A measured sample or the immediate post-run reading above 50°C excludes the turn. Exactly 50°C is eligible during or immediately after the measurement. Throttling must remain `throttled=0x0`. The outcome applies to the whole benchmark turn. Dashes indicate missing or excluded measurements.
 
-Pass `--start-at-most-millicelsius 40000` to the HTTP reproduction runner. Run Tauri through Runtime's `run-other-isolated.sh` at its default cooldown. Use `--same-connections` for the HTTP framework comparisons and add `--warmup-seconds 40 --rounds 1` for the separate Jetty and WebFlux check. The native, C# and Swift release-confirmation profiles use the default separate warm-up. See the [Pi reproduction guide](pi5-benchmark-quickstart.md) for SDK verification and fixture setup.
+Pass `--start-at-most-millicelsius 40000` to the HTTP reproduction runner. Run Tauri through Runtime's `run-other-isolated.sh` at its default cooldown. Use `--same-connections` for the HTTP framework comparisons and add `--warmup-seconds 40 --rounds 1` for the separate Jetty and WebFlux check. The native, C# and Swift release-confirmation profiles use the default separate warm-up. See the [Pi reproduction guide](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/docs/pi5-benchmark-quickstart.md) for SDK verification and fixture setup.
 
 ### CoAkka Runtime 3.3 Tauri rechecks
 
 This recheck covers the Rust/Tauri receiver at C8 and C64. The published Runtime campaign admitted all 84 measured turns, including Native C and C++.
-[Published Runtime receiver results](../coakka-runtime/benchmark/README.md)
+[Published Runtime receiver results](https://github.com/phuong-tran/coakka-publish/blob/199bf71c6601f766bf79d8464dbbd3e600701a7a/coakka-runtime/benchmark/README.md)
 
 The public Tauri connector receives envelopes containing a 32 B request payload and returns a 32 B reply payload. The native generator uses five seconds of warm-up, ten measured seconds plus drain, and alternates C8 and C64. The Core uses default multiplex with the cache off.
 
