@@ -3,6 +3,16 @@
 This changelog summarizes the public artifact surface. Detailed per-drop notes
 remain under [docs/coakka-runtime/releases/](docs/coakka-runtime/releases/README.md).
 
+## Runtime Core 3.4 — 2026-12-14
+
+- Published the five-target Native SDK with C ABI 1, its SHA-256 checksums
+  and the standalone C/C++ build guide. The [Core 3.4 changelog](docs/coakka-runtime/CHANGELOG.md#core-34)
+  covers failover, multiplexed replies, Windows mTLS and joined stop.
+  [Download the SDK](coakka-runtime/native/README.md).
+- Added the Core 3.4 installed regression source and the C8/C16 Pi 5 benchmark
+  replay. [Runtime Test](coakka-runtime/coakka-runtime-test/README.md#core-34-installed-regression-tests) ·
+  [Benchmark replay](coakka-runtime/benchmark/reproduction/README.md).
+
 ## Runtime Go and Swift 3.3.2 — 2026-12-04
 
 - Published Runtime Go `v3.3.2` and Swift `v3.3.2` on GitHub. The Go
