@@ -575,3 +575,14 @@ if(COAKKA_NATIVE_EVIDENCE_RUNTIME_PACKAGE STREQUAL "CoAkkaV2" AND
     endif()
   endforeach()
 endif()
+
+option(COAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS
+  "Build the Core 3.4 regression fixtures for the installed SDK" OFF)
+if(COAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS)
+  if(COAKKA_NATIVE_EVIDENCE_RUNTIME_SOURCE_DIR OR
+     NOT COAKKA_NATIVE_EVIDENCE_RUNTIME_PACKAGE STREQUAL "CoAkkaRuntimeNativeV2")
+    message(FATAL_ERROR "Core 3.4 regressions require the installed public SDK")
+  endif()
+  enable_testing()
+  add_subdirectory(core34)
+endif()

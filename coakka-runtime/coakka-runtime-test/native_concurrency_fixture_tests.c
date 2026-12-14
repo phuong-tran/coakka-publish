@@ -48,9 +48,9 @@ int main(void) {
   coakka_v2_runtime_info_t info = {0};
   info.struct_size = sizeof(info);
   assert(coakka_v2_runtime_get_info(&info) == COAKKA_V2_OK && info.abi_version == 1);
-  assert(info.runtime_version != NULL && strcmp(info.runtime_version, "3.3") == 0);
+  assert(info.runtime_version != NULL && strcmp(info.runtime_version, "3.4") == 0);
   assert(info.git_commit != NULL && strcmp(info.git_commit,
-      "16bdd692faf918d1a959c073ad20318392659f4b") == 0);
+      "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8") == 0);
   assert(info.edition == COAKKA_V2_RUNTIME_EDITION_COMMUNITY ||
       info.edition == COAKKA_V2_RUNTIME_EDITION_ENTERPRISE);
   const uint32_t owned = info.edition == COAKKA_V2_RUNTIME_EDITION_ENTERPRISE;
