@@ -283,6 +283,26 @@ The current Windows import definition is bounded to the harness's public C
 call closure; no private export or Core ABI expansion is implied. Both lane
 executables receive the exact selected DLL app-local during their actual build.
 
+## Core 3.4 installed regression tests
+
+When you have the qualified Core 3.4 SDK, enable these optional tests.
+They drive the installed C ABI 1 over loopback and cover reader refusal,
+the original deadline, ambiguous reply loss, multiplexed stream
+retirement and joined shutdown.
+
+```sh
+cmake -S . -B build-core34 -DCoAkkaRuntimeNativeV2_DIR=/path/to/core-3.4/cmake \
+  -DCOAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS=ON
+cmake --build build-core34 --config Release
+ctest --test-dir build-core34 -C Release -R '^core34-' --output-on-failure
+```
+
+For this suite use Core source `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`
+and SDK archive SHA-256
+`79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a`.
+The published prebuilt runners below still use the SDK named in their
+release manifests.
+
 ## Native startup checks
 
 For an installed source candidate with the `CoAkkaV2` startup contract, set

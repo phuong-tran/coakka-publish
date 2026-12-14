@@ -6,7 +6,7 @@ does not retain native pointers or expose secret paths/material.
 
 ## Startup
 
-In 3.3.1 the connector submits connection intent when Core constructs the
+In 3.4.1 the connector submits connection intent when Core constructs the
 instance and selects its startup configuration. Omitted
 connection/execution groups select Core AUTO/MULTIPLEXING. Construction failure
 preserves Core's status but has no active instance/apply-result record;
@@ -71,7 +71,7 @@ returns a structured rejection instead of silently discarding them.
 
 ## TLS Ownership And Reload
 
-Version 3.3.1 bundles Core 3.3 with TCP TLS and mutual TLS. Plaintext is
+Version 3.4.1 bundles Core 3.4 with TCP TLS and mutual TLS. Plaintext is
 the default. Call `RuntimeHost.ReadRuntimeCapabilities()` to check support
 in the loaded library. The example rotates credentials for a host already
 running in TLS mode.
@@ -95,8 +95,8 @@ BeagleBone, bare metal, industrial Android, and rotation semantics.
 
 ## Platforms And Troubleshooting
 
-The `3.3.1` package supplies five native payloads for Core 3.3 build
-`16bdd692faf918d1a959c073ad20318392659f4b`, ABI 1. The runtime identifiers
+The `3.4.1` package supplies five native payloads for Core 3.4 build
+`2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1. The runtime identifiers
 are `linux-arm64`, `linux-x64`, `osx-arm64`, `win-arm64` and `win-x64`. The exact package qualification record identifies
 which hosts have actually executed this package. Core private dependencies
 are absorbed; consumers do not install them separately.

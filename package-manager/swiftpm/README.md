@@ -8,7 +8,7 @@ Use the package URL and exact version in your dependencies. For Runtime, use Swi
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-runtime-swift.git", exact: "3.3.2")`](https://github.com/phuong-tran/coakka-runtime-swift/releases/tag/v3.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/swift/registry-basic) |
+| Swift | [`.package(url: "https://github.com/phuong-tran/coakka-runtime-swift.git", exact: "3.4.1")`](https://github.com/phuong-tran/coakka-runtime-swift/releases/tag/v3.4.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/swift/registry-basic) |
 
 ### CoAkka HTTP Runtime
 
@@ -25,7 +25,7 @@ Use the package URL and exact version in your dependencies. For Runtime, use Swi
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
- · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)
+ · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md)
  · [Machine-readable package record](current.json)
 
 For earlier versions and migration instructions, use the
