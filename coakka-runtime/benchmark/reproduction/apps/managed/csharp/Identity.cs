@@ -6,10 +6,10 @@ using CoAkka.Runtime;
 
 internal static class Identity
 {
-    internal const string PackageSha = "b3eb1a6e0be9ea231e27a8f2dac527d7828ad88d92a192dcfa4c996c287fdbeb";
-    internal const string ManagedSha = "f40a0bc00af8772026093a532e6ce8ce1caaa65402f3dd6d46e1bea072d1300b";
-    internal const string CoreSha = "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d";
-    internal const string CoreCommit = "16bdd692faf918d1a959c073ad20318392659f4b";
+    internal const string PackageSha = "22f845bfd9eaace4c0d4f7fe7e38bb03486b6ca34d181617336b0ff32ec1483c";
+    internal const string ManagedSha = "fc8f588330d167c69b894f61abe5061a1d1ece49d913c7a7676f58d688fa9d4b";
+    internal const string CoreSha = "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e";
+    internal const string CoreCommit = "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8";
 
     internal static string Hash(string path)
     {

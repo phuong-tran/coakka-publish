@@ -88,7 +88,7 @@ try {
   server.registerPayloadHandler('svc.echo', () => response);
   const startup = server.runtimeStartupConfigSnapshot();
   const info = server.runtimeInfoSnapshot();
-  assert.equal(info.gitCommit, '16bdd692faf918d1a959c073ad20318392659f4b');
+  assert.equal(info.gitCommit, '2af7d7bbff82400ef7a4193ea74e764c67c8e5e8');
   assert.equal(startup.requestedCpuPolicy, 0);
   assert.deepEqual(startup.selectedCpuIds, [0, 1]);
   assert.equal(startup.connection.mode, 3);

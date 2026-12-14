@@ -131,7 +131,7 @@ def expand(value, bindings):
 
 
 def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, smoke,
-            start_at_most_millicelsius):
+            start_at_most_millicelsius, cooldown_governors):
     directory = output / f"{lane_name}-c{concurrence}-{turn}"
     directory.mkdir()
     prepared = root / f"{lane_name}-prepared.json"
@@ -157,7 +157,11 @@ def run_one(root, lane_name, template, plan, output, concurrence, turn, seals, s
     pids = None
 
     try:
+        for policy, governor in cooldown_governors.items():
+            pi.set_governor(policy, governor)
         record["admission"] = pi.cool(smoke, start_at_most_millicelsius=start_at_most_millicelsius)
+        for policy in cooldown_governors:
+            pi.set_governor(policy, "performance")
         pi.throttle()
         network = pi.verify_network()
         record["network"] = network
@@ -295,9 +299,13 @@ def main():
         "--start-at-most-millicelsius", type=int, default=pi.TIMED_START_CEILING_MILLICELSIUS,
         help="lower the starting temperature for each timed turn",
     )
+    parser.add_argument(
+        "--cool-with-original-governor", action="store_true",
+        help="use the original governor while idle, then select performance before starting the receiver",
+    )
     args = parser.parse_args()
     if not 0 < args.start_at_most_millicelsius <= pi.TIMED_START_CEILING_MILLICELSIUS:
-        parser.error("the timed start ceiling must be positive and at most 42000 m°C")
+        parser.error(f"the timed start ceiling must be positive and at most {pi.TIMED_START_CEILING_MILLICELSIUS} m°C")
     assert __debug__ and "Raspberry Pi 5" in Path("/proc/device-tree/model").read_text()
     assert os.uname().machine == "aarch64"
     assert Path("/proc/sys/kernel/sched_schedstats").read_text().strip() == "0"
@@ -317,11 +325,13 @@ def main():
         service_cpus=[0, 1], generator_cpus=[2, 3], network=pi.verify_network(),
         connection_mode="Core default multiplex", cache=False,
         start_at_most_millicelsius=args.start_at_most_millicelsius,
+        cool_with_original_governor=args.cool_with_original_governor,
         controller_sha256=pi.digest(Path(__file__)), inputs=seals,
         plan_sha256=pi.digest(args.plan),
     ))
     policies = {p.resolve() for p in Path("/sys/devices/system/cpu").glob("cpu*/cpufreq/scaling_governor")}
     original = {p: p.read_text().strip() for p in policies}
+    cooldown_governors = original if args.cool_with_original_governor else {}
     rows = []
 
     def interrupted(_number, _frame):
@@ -335,11 +345,11 @@ def main():
         for name in args.lane or plan["lanes"]:
             print("Starting", name, "smoke" if args.smoke else "measured", flush=True)
             for turn in range(1 if args.smoke else 3):
-                order = (8, 64) if turn % 2 == 0 else (64, 8)
+                order = (8, 16) if turn % 2 == 0 else (16, 8)
                 for concurrency in order:
                     row = run_one(args.plan.resolve().parent, name, plan["lanes"][name],
                                   plan, output, concurrency, turn, seals, args.smoke,
-                                  args.start_at_most_millicelsius)
+                                  args.start_at_most_millicelsius, cooldown_governors)
                     rows.append(row)
                     pi.save(output / "rows.json", rows)
                     if row["status"] != "pass":

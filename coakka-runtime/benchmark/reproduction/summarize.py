@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize complete Runtime 3.3 replay cohorts."""
+"""Summarize complete Runtime 3.4 replay cohorts."""
 
 import argparse
 from collections import defaultdict

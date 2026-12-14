@@ -92,6 +92,8 @@ static int verify_native_defaults(coakka_v2_runtime_t *runtime) {
     return 1;
   }
   if (startup.connection.mode != COAKKA_V2_TCP_CONNECTION_MULTIPLEXED ||
+      !startup.io.compiled || startup.io.requested || startup.io.probed ||
+      startup.io.effective || startup.monitor.enabled ||
       !delivery.compiled ||
       delivery.request_mode != COAKKA_V2_STARTUP_DELIVERY_OWNED_QUEUE ||
       delivery.response_mode != COAKKA_V2_STARTUP_DELIVERY_OWNED_QUEUE ||

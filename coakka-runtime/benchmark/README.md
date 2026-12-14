@@ -1,86 +1,22 @@
 # CoAkka Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md)
+[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Replay on Pi 5](reproduction/README.md)
 
-Core and native SDK **3.3** (`16bdd692f`). Connector revisions are listed with their results.
+Core and native SDK **3.4** (`2af7d7bbf`). The C11 generator drives each receiver over TCP loopback with the default multiplex strategy. Each direction carries a **32 B payload** inside a Runtime envelope. C8 and C16 mean 8 and 16 concurrent logical requests. The client uses CPUs 2–3 and the server uses CPUs 0–1.
 
-The same C11 client drives each app-host over TCP loopback. Holding the
-request source and its CPU budget fixed makes it possible to observe how
-each app-host accepts requests and returns replies. The C and C++ receivers
-provide separate native references through the same public C ABI.
-
-Each row uses **32 B of payload per direction inside a Runtime envelope**.
-C8 and C64 mean 8 and 64 concurrent logical requests from one client
-runtime using default multiplex. The client uses CPUs 2–3 and the server
-uses CPUs 0–1. The [methodology](benchmark-rpi5.md) defines the workload
-and the conditions for admitting a run.
+Core supports opt-in `io_uring` on Linux. **Core `io_uring` was off for every run below.** The Pi 5 fan stayed at maximum, state 4/4.
 
 ## Contents
 
-[C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift) · [Rust](#rust) · [Zig](#zig) · [Mojo](#mojo) · [Electron](#electron) · [Tauri](#tauri)
-
-[Connector 3.3.2 comparison](#connector-332-comparison) · [Choosing concurrency](#start-with-c8-for-small-requests) · [Reading the HTTP Runtime comparison](#reading-the-http-runtime-comparison) · [Where Runtime fits](#where-runtime-fits) · [Coverage](#coverage)
+[Native C](#native-c) · [Native C++ host](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C# on .NET](#c-on-net) · [Swift](#swift) · [Rust](#rust) · [Zig](#zig) · [Mojo](#mojo) · [Electron](#electron) · [Tauri](#tauri)
 
 ## Results at a glance
 
-All 84 timed runs in the original 3.3.1 campaign passed. The client validated 60,305,804 replies and the
-highest recorded temperature was 49.05°C with clear throttle flags.
-
-The December 4 npm 3.3.2 update admitted all 18 measured Node.js, Bun and Electron runs. It validated 7,237,551 replies with zero deadletters or connection failures. The measured temperature peaked at 48.50°C. [npm archive identities and setup](../../docs/pi5-benchmark-reproduction-2026-12-03.md#coakka-runtime-33-npm-332-replay).
-
-## Connector 3.3.2 comparison
-
-In `3.3.2`, **3.3** is the Core generation and the final **2** is the
-connector revision. Node.js, Bun, Electron, Rust and Tauri all use the
-same Core 3.3 build (`16bdd692f`) as their 3.3.1 releases. The 3.3.2
-changes are in the connector packages.
-
-The table compares median results for 3.3.2 against 3.3.1 on the 32 B
-Native C → app-host Pi 5 workload. A lower p99 means shorter tail latency.
-
-| App-host | C8 throughput | C8 p99 | C64 throughput | C64 p99 |
-| --- | ---: | ---: | ---: | ---: |
-| [Node.js](benchmark-runs-rpi5.md#nodejs) | +3.40% | −2.84% | +2.55% | +0.55% |
-| [Bun](benchmark-runs-rpi5.md#bun) | +5.20% | −4.58% | +6.08% | −2.53% |
-| [Electron](benchmark-runs-rpi5.md#electron) | +0.70% | −1.33% | −3.72% | +1.35% |
-| [Rust](benchmark-runs-rpi5.md#rust) | +21.85% | −31.25% | +28.54% | −20.85% |
-| [Tauri](benchmark-runs-rpi5.md#tauri) | −0.36% | +2.31% | −2.32% | −2.27% |
-
-Node.js, Bun and Rust gained throughput at C8 and C64. Bun and Rust also
-lowered p99 at both levels. Electron and Tauri were close to 3.3.1 at
-C8 and recorded lower throughput at C64. Tauri 3.3.2 bundles Rust 3.3.2.
-Its results cover the Tauri intent dispatcher.
-
-[Node.js, Bun and Electron release notes](../../docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md) · [Rust release notes](../../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) · [Tauri release notes](../../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) · [Replay setup and checksums](../../docs/pi5-benchmark-reproduction-2026-12-03.md)
+84 timed runs across 14 receivers passed with 61,503,113 validated replies, zero deadletters and zero connection failures. The highest admitted temperature was 49.60°C. Every admitted run reported `throttled=0x0`.
 
 ## Start with C8 for small requests
 
-**Start with C8 for latency-sensitive, small request/reply workloads.**
-C8 produced a lower median p99 on every receiver in this campaign.
-For native C, increasing from C8 to C64 raised throughput by 1.9%,
-from 94,882.9 to 96,721.9 round-trips/s, while p99 rose from 0.118 to
-0.874 ms. Native C++ gained 3.5% throughput while p99 rose from 0.119 to
-0.861 ms. Use C64 to see how the handler and queues behave with more
-concurrent work. Measure sustained load with your own handlers and
-latency budget before choosing a deployment limit.
-
-## Reading the HTTP Runtime comparison
-
-Both campaigns ran on a Pi 5. The 32 B label describes different
-application data, and the two clients perform different timed work.
-
-| | CoAkka Runtime | CoAkka HTTP Runtime |
-| --- | --- | --- |
-| What 32 B means | Payload of the request and payload of the reply. Each is carried inside a Runtime envelope. | Body of the fixed HTTP 200 response to `GET /fixed`. HTTP request and response headers are additional bytes. |
-| What the client drives | 8 or 64 concurrent logical requests using one C11 client runtime with default multiplex. | `h2load` drives 64 persistent HTTP/1.1 connections. |
-| Application protocol | Runtime messages over TCP, with named targets and correlated replies. | HTTP/1.1 request and response over TCP for this benchmark. |
-
-The Runtime envelope carries the target and message identity needed to
-route application work and match a reply to its pending request. The
-client also validates correlation and the reply payload in the timed
-round trip. The figures cover those complete paths. Isolating envelope
-handling would require an experiment that holds the client, messages and
-connection model fixed. [HTTP Runtime results and methodology](../../coakka-http-runtime/benchmark/README.md)
+Use C8 as the starting point for latency-sensitive, small request/reply work. Measure C16 with your own handler and latency budget when increasing concurrency. The tables include tail latency and the CPU budget at each level.
 
 ## Where Runtime fits
 
@@ -99,152 +35,158 @@ sustained load, failures and security checks. [TLS and mTLS](../../docs/coakka-r
 
 ## Native C
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 94,882.9 | 94,849.9–94,936.6 | 0.118 | 118.2 | 126.2 | 9.47 / 9.47 | 25.80 / 25.80 | 47.40 |
-| 64 | 96,721.9 | 92,855.1–99,703.0 | 0.874 | 123.1 | 130.2 | 9.45 / 9.47 | 28.97 / 29.14 | 48.50 |
+Native C → Native C using Core 3.4 C ABI.
 
-[Individual C runs](benchmark-runs-rpi5.md#native-c)
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 93,821.4 | 93,425.3–94,052.1 | 93,766.3 | 0.120 | 115.6 | 125.8 | 9.45 / 9.47 | 25.80 / 25.81 | 47.40 |
+| C16 | 95,731.4 | 92,022.2–95,838.8 | 94,530.8 | 0.272 | 116.6 | 128.1 | 9.45 / 9.47 | 26.19 / 26.19 | 49.05 |
+
+[Individual Native C runs](benchmark-runs-rpi5.md#native-c)
 
 ## Native C++ host
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 93,604.8 | 93,248.9–94,020.8 | 0.119 | 116.7 | 124.7 | 11.14 / 11.14 | 25.81 / 25.81 | 47.95 |
-| 64 | 96,842.9 | 96,783.9–97,018.4 | 0.861 | 120.7 | 129.7 | 11.14 / 11.14 | 28.91 / 29.08 | 48.50 |
+Native C → Native C++ host using Core 3.4 C ABI.
 
-[Individual C++ runs](benchmark-runs-rpi5.md#native-c-host)
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 93,660.6 | 93,315.3–94,652.2 | 93,876.0 | 0.119 | 116.4 | 125.9 | 11.12 / 11.12 | 25.80 / 25.81 | 49.60 |
+| C16 | 95,209.1 | 94,104.7–97,080.9 | 95,464.9 | 0.281 | 119.0 | 129.3 | 11.12 / 11.12 | 26.20 / 26.20 | 49.60 |
+
+[Individual Native C++ host runs](benchmark-runs-rpi5.md#native-c-host)
 
 ## Go
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 85,842.2 | 85,624.3–86,559.3 | 0.148 | 124.5 | 115.1 | 21.71 / 24.19 | 25.80 / 25.81 | 48.50 |
-| 64 | 85,696.6 | 84,059.3–86,347.0 | 1.044 | 120.0 | 114.0 | 21.42 / 23.42 | 28.97 / 29.12 | 47.95 |
+Native C → Go using `proxy/github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.4.1.zip`.
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 86,502.7 | 82,456.6–86,772.0 | 85,243.8 | 0.148 | 127.3 | 116.5 | 23.45 / 24.72 | 25.81 / 25.81 | 49.60 |
+| C16 | 84,220.1 | 83,524.7–85,238.2 | 84,327.7 | 0.307 | 120.3 | 114.3 | 21.56 / 22.23 | 26.19 / 26.19 | 49.60 |
 
 [Individual Go runs](benchmark-runs-rpi5.md#go)
 
 ## Node.js
 
-Connector **3.3.2** from npm.
+Native C → Node.js using `coakka-runtime-node-3.4.1.tgz`.
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 56,468.4 | 56,200.6–56,634.8 | 0.274 | 134.7 | 80.1 | 67.73 / 68.33 | 25.80 / 25.81 | 47.95 |
-| 64 | 54,171.3 | 53,674.9–54,275.6 | 2.208 | 132.2 | 82.3 | 68.86 / 69.23 | 29.08 / 29.36 | 47.95 |
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 56,264.6 | 55,977.1–56,269.9 | 56,170.5 | 0.276 | 136.3 | 80.4 | 66.45 / 68.28 | 25.80 / 25.80 | 49.60 |
+| C16 | 55,543.7 | 55,171.6–56,069.4 | 55,594.9 | 0.532 | 134.0 | 80.5 | 66.34 / 69.47 | 26.20 / 26.20 | 49.60 |
 
 [Individual Node.js runs](benchmark-runs-rpi5.md#nodejs)
 
 ## Bun
 
-Connector **3.3.2** from npm.
+Native C → Bun using `coakka-runtime-bun-3.4.1.tgz`.
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 58,905.4 | 58,527.1–59,531.8 | 0.375 | 135.2 | 84.9 | 70.47 / 71.02 | 25.80 / 25.80 | 47.95 |
-| 64 | 57,713.9 | 56,568.5–57,914.1 | 1.692 | 138.5 | 86.5 | 70.72 / 71.33 | 28.95 / 29.19 | 48.50 |
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 58,049.5 | 57,933.7–58,585.4 | 58,189.5 | 0.383 | 136.2 | 83.1 | 70.41 / 71.09 | 25.80 / 25.81 | 49.60 |
+| C16 | 57,782.7 | 57,634.5–58,159.2 | 57,858.8 | 0.754 | 138.1 | 83.3 | 70.47 / 71.11 | 26.19 / 26.20 | 49.60 |
 
 [Individual Bun runs](benchmark-runs-rpi5.md#bun)
 
 ## Python
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 72,521.8 | 71,146.6–73,280.7 | 0.181 | 137.7 | 99.6 | 36.58 / 36.59 | 25.80 / 25.81 | 48.50 |
-| 64 | 65,815.3 | 65,290.9–68,626.6 | 1.244 | 122.6 | 92.1 | 36.59 / 36.61 | 29.08 / 29.22 | 47.95 |
+Native C → Python using `coakka_v2_connector-3.4.1-cp311-abi3-manylinux_2_36_aarch64.whl`.
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 70,147.5 | 69,128.7–70,521.6 | 69,932.6 | 0.208 | 135.2 | 98.9 | 36.06 / 36.06 | 25.80 / 25.80 | 49.05 |
+| C16 | 68,975.3 | 68,808.3–70,365.1 | 69,382.9 | 0.362 | 127.8 | 96.6 | 36.06 / 36.06 | 26.20 / 26.20 | 49.05 |
 
 [Individual Python runs](benchmark-runs-rpi5.md#python)
 
 ## JVM
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 80,592.2 | 80,463.5–80,690.6 | 0.204 | 119.7 | 108.5 | 113.53 / 129.20 | 25.81 / 25.81 | 48.50 |
-| 64 | 81,864.6 | 79,271.4–82,946.9 | 1.013 | 120.7 | 112.7 | 105.38 / 129.52 | 28.97 / 29.09 | 48.50 |
+Native C → JVM using `runtime-3.4.1.jar`.
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 81,191.2 | 81,016.2–81,505.2 | 81,237.5 | 0.205 | 122.1 | 110.6 | 113.52 / 130.64 | 25.80 / 25.81 | 49.60 |
+| C16 | 82,775.0 | 81,982.1–82,859.7 | 82,538.9 | 0.325 | 120.4 | 112.2 | 106.88 / 115.44 | 26.20 / 26.20 | 49.60 |
 
 [Individual JVM runs](benchmark-runs-rpi5.md#jvm)
 
 ## C# on .NET
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 82,844.9 | 81,644.1–85,055.4 | 0.213 | 127.1 | 113.0 | 55.36 / 55.42 | 25.81 / 25.81 | 48.50 |
-| 64 | 81,325.2 | 80,169.9–82,461.9 | 1.082 | 117.2 | 109.4 | 55.44 / 55.48 | 28.94 / 29.08 | 48.50 |
+Native C → C# on .NET using `coakka.runtime.3.4.1.nupkg`.
 
-[Individual C# runs](benchmark-runs-rpi5.md#c-on-net)
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 80,476.5 | 79,697.8–81,449.9 | 80,541.4 | 0.215 | 121.6 | 110.1 | 55.38 / 55.41 | 25.80 / 25.81 | 49.60 |
+| C16 | 83,114.4 | 82,769.6–83,491.3 | 83,125.1 | 0.344 | 120.6 | 111.1 | 55.56 / 57.28 | 26.19 / 26.20 | 49.60 |
+
+[Individual C# on .NET runs](benchmark-runs-rpi5.md#c-on-net)
 
 ## Swift
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 74,319.5 | 74,265.7–81,599.9 | 0.222 | 120.4 | 100.9 | 26.45 / 26.45 | 25.80 / 25.81 | 47.95 |
-| 64 | 79,558.0 | 73,521.0–82,153.2 | 1.000 | 119.4 | 108.8 | 26.44 / 26.44 | 29.00 / 29.12 | 47.95 |
+Native C → Swift using `coakka-runtime-swift v3.4.1 at 90a5d591a959d9d4fcdbff8e4f7887a181d52043, Package.resolved`.
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 82,736.9 | 82,098.5–82,979.4 | 82,605.0 | 0.197 | 123.3 | 111.2 | 26.53 / 26.53 | 25.81 / 25.81 | 49.60 |
+| C16 | 82,024.3 | 75,990.2–82,565.6 | 80,193.4 | 0.321 | 115.3 | 110.1 | 26.53 / 26.55 | 26.19 / 26.20 | 49.60 |
 
 [Individual Swift runs](benchmark-runs-rpi5.md#swift)
 
 ## Rust
 
-Native C → Rust connector **3.3.2** uses the envelope request/reply API.
-Each direction carries 32 B of application payload.
+Native C → Rust using `coakka-runtime-rs-3.4.1.tar.gz` (locked source candidate).
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 84,398.8 | 83,897.1–85,320.8 | 0.132 | 123.9 | 113.5 | 22.81 / 22.83 | 25.81 / 25.81 | 49.05 |
-| 64 | 85,112.5 | 80,415.1–85,158.2 | 1.040 | 123.3 | 113.3 | 22.81 / 22.83 | 28.91 / 29.05 | 48.50 |
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 82,735.4 | 82,722.0–83,825.9 | 83,094.4 | 0.135 | 123.4 | 112.6 | 22.83 / 22.83 | 25.81 / 25.81 | 49.60 |
+| C16 | 83,578.5 | 80,695.1–84,817.9 | 83,030.5 | 0.301 | 121.4 | 114.2 | 22.80 / 22.83 | 26.20 / 26.20 | 49.05 |
 
-[Individual Rust runs and historical 3.3.1 results](benchmark-runs-rpi5.md#rust) · [Reproduction fixture](reproduction/README.md)
+[Individual Rust runs](benchmark-runs-rpi5.md#rust)
 
 ## Zig
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 92,755.6 | 92,320.2–93,200.4 | 0.121 | 127.7 | 124.0 | 25.86 / 25.88 | 25.78 / 25.80 | 48.50 |
-| 64 | 89,995.8 | 89,701.2–90,206.3 | 0.932 | 118.5 | 119.2 | 25.86 / 25.88 | 28.97 / 29.14 | 47.95 |
+Native C → Zig using `coakka-runtime-zig-3.4.1-source.tar.gz` (locked source candidate).
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 92,424.0 | 92,423.9–92,970.3 | 92,606.1 | 0.124 | 126.7 | 125.0 | 25.78 / 25.78 | 25.81 / 25.81 | 49.60 |
+| C16 | 92,159.6 | 86,853.9–92,484.5 | 90,499.3 | 0.286 | 121.6 | 122.7 | 25.77 / 25.78 | 26.20 / 26.20 | 49.60 |
 
 [Individual Zig runs](benchmark-runs-rpi5.md#zig)
 
 ## Mojo
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 93,535.1 | 93,018.0–93,859.2 | 0.121 | 128.6 | 124.9 | 41.53 / 41.53 | 25.81 / 25.81 | 49.05 |
-| 64 | 89,801.5 | 86,758.0–91,623.7 | 0.941 | 116.8 | 120.6 | 41.53 / 41.53 | 28.89 / 29.14 | 48.50 |
+Native C → Mojo using `coakka-runtime-mojo-3.4.1-source.tar.gz` (locked source candidate).
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 92,695.8 | 92,413.6–93,702.8 | 92,937.4 | 0.126 | 130.5 | 126.9 | 41.33 / 41.34 | 25.81 / 25.81 | 49.60 |
+| C16 | 88,098.9 | 87,701.2–89,190.5 | 88,330.2 | 0.294 | 113.6 | 118.7 | 41.33 / 41.33 | 26.20 / 26.20 | 49.60 |
 
 [Individual Mojo runs](benchmark-runs-rpi5.md#mojo)
 
 ## Electron
 
-Connector **3.3.2** from npm.
+Native C → Electron using `coakka-runtime-electron-3.4.1.tgz`.
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 7,251.8 | 7,206.7–7,457.6 | 3.645 | 128.6 | 28.2 | 607.82 / 609.48 | 25.88 / 25.88 | 46.85 |
-| 64 | 7,094.8 | 6,869.9–7,219.0 | 13.916 | 127.6 | 27.1 | 602.70 / 609.19 | 28.56 / 28.56 | 47.40 |
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 7,006.7 | 6,831.2–7,309.5 | 7,049.1 | 3.672 | 127.6 | 25.2 | 607.81 / 609.89 | 25.89 / 25.89 | 47.95 |
+| C16 | 7,056.0 | 7,032.9–7,110.2 | 7,066.4 | 6.494 | 127.4 | 24.5 | 607.75 / 609.09 | 26.30 / 26.30 | 47.40 |
 
 [Individual Electron runs](benchmark-runs-rpi5.md#electron)
 
-The Electron service handles a 32 B typed JSON payload through its
-main-process intent API.
-
 ## Tauri
 
-Native C → Tauri Intents **3.3.2** exercises the trusted application
-dispatcher. Each envelope carries a 32 B serialized JSON string per
-direction. The nested Rust connector is 3.3.2.
+Native C → Tauri using `coakka-runtime-tauri-intents-3.4.1-source.tar.gz` (locked source candidate).
 
-| Concurrency | Median round-trips/s | Range | p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | 54,944.8 | 53,605.0–56,749.2 | 0.266 | 133.2 | 139.1 | 197.66 / 197.73 | 25.91 / 25.91 | 49.60 |
-| 64 | 46,633.3 | 46,071.9–46,986.4 | 2.196 | 87.8 | 105.9 | 197.67 / 197.72 | 29.80 / 30.42 | 47.40 |
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 54,736.4 | 53,533.6–55,335.1 | 54,535.0 | 0.273 | 130.8 | 138.6 | 197.88 / 197.94 | 25.89 / 25.91 | 49.60 |
+| C16 | 46,114.3 | 45,174.8–47,687.5 | 46,325.5 | 0.567 | 74.9 | 94.0 | 197.83 / 197.88 | 26.27 / 26.28 | 47.40 |
 
-[Individual Tauri runs and historical 3.3.1 results](benchmark-runs-rpi5.md#tauri) · [Reproduction fixture](reproduction/README.md)
-
-There is still room to profile the dispatcher and its JSON projection.
-The desktop WebView's interactive request-generation path has a different workload.
+[Individual Tauri runs](benchmark-runs-rpi5.md#tauri)
 
 ## Coverage
 
-These figures describe one small-message request/reply workload on a Pi 5.
-The Android AAR requires an Android process, so this Linux Pi campaign has
-no Android row. See the [measurement scope](benchmark-rpi5.md#workload-and-cpu-budgets)
-for the connection model and desktop payload details.
+The measured workload is small-message TCP request/reply between separate processes on one Pi 5. The Android AAR runs in an Android process. The [measurement scope](benchmark-rpi5.md#workload-and-cpu-budgets) describes the desktop payloads and the CPU budgets.

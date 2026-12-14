@@ -237,6 +237,8 @@ static int configure_client(unsigned port, run_t *run, coakka_v2_runtime_t **run
         && coakka_v2_runtime_apply_network_options(*runtime, &network) == COAKKA_V2_OK
         && coakka_v2_runtime_get_startup_config(*runtime, &accepted) == COAKKA_V2_OK
         && accepted.connection.mode == COAKKA_V2_TCP_CONNECTION_MULTIPLEXED
+        && accepted.io.compiled && !accepted.io.requested && !accepted.io.probed
+        && !accepted.io.effective && !accepted.monitor.enabled
         && coakka_v2_runtime_get_delivery_config(*runtime, &delivery) == COAKKA_V2_OK
         && delivery.compiled != 0
         && delivery.request_mode == COAKKA_V2_STARTUP_DELIVERY_OWNED_QUEUE
@@ -257,7 +259,7 @@ int main(int argc, char **argv) {
     const unsigned concurrency = decimal(argv[4], MAX_LANES);
     const unsigned warmup_ms = decimal(argv[5], 60000);
     const unsigned duration_ms = decimal(argv[6], 20000);
-    if (port == 0 || (concurrency != 8 && concurrency != 64) || warmup_ms == 0
+    if (port == 0 || (concurrency != 8 && concurrency != 16) || warmup_ms == 0
         || duration_ms == 0 || strlen(argv[3]) == 0 || strlen(argv[3]) > 127
         || strlen(argv[7]) != PAYLOAD_BYTES || strlen(argv[8]) != PAYLOAD_BYTES
         || strlen(argv[9]) == 0 || strlen(argv[9]) > 127) return EXIT_FAILURE;

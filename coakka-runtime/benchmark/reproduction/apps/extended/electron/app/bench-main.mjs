@@ -63,7 +63,7 @@ function facts() {
   const info = bridge.runtimeInfo();
   const capabilities = bridge.runtimeCapabilities();
   const security = bridge.tcpSecurityInfo();
-  assert.equal(info.gitCommit, '16bdd692faf918d1a959c073ad20318392659f4b');
+  assert.equal(info.gitCommit, '2af7d7bbff82400ef7a4193ea74e764c67c8e5e8');
   assert.equal(info.abiVersion, 1);
   assert.equal(info.featureFlags, 67108799);
   assert.equal(capabilities.effectiveCapabilities, 223);

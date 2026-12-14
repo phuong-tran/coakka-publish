@@ -50,11 +50,11 @@ func Verify() {
 		panic("actual Core mapping differs from installed default selection")
 	}
 	pins := map[string]string{
-		"linux-arm64":   "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
-		"linux-amd64":   "0af4847dccd278cce04223a04395250e6707947638783532cbec0ea5b7539cdf",
-		"darwin-arm64":  "e54ec1ace0c74a2d82f1f58b9dac8f5213955236d1029e48d5df28a0b74e7021",
-		"windows-amd64": "308ba485152288fbe722db0fdc74fb71c9b807fa0e0edfb3e1fd2818b8621aa8",
-		"windows-arm64": "70ce99d8933bb167f451ea08d75ad8fae3967488e63398d83b50c81d96b63344",
+		"linux-arm64":   "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
+		"linux-amd64":   "71729e8c8291b77fa70fa2022ec4643886106031b84cd1d3307a676aef8a6f2f",
+		"darwin-arm64":  "dfdbc6a5998eee07be2f6c1e4cdfda386f2afbf8f476a2aef984537520322764",
+		"windows-amd64": "c155a8d6d44f3bdf16e1328f1f3b89045b7b034fe2e9e52ed29c3e67e36f8660",
+		"windows-arm64": "cdce8abc16bf679bc6d5831fed190cc609b56908ca7eda62ffb353ede1b14b6a",
 	}
 	if Hash(actual) != pins[runtime.GOOS+"-"+runtime.GOARCH] {
 		panic("actual Core hash differs")

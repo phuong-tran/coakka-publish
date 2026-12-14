@@ -5,10 +5,10 @@
     {
       "surface": "runtime",
       "repository": "https://github.com/phuong-tran/coakka-runtime-swift.git",
-      "tag": "v3.3.2",
-      "exact_version": "3.3.2",
-      "commit": "7de0d092295a326fbe57ce6fc231a059bfa2e5d3",
-      "native_generation": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+      "tag": "v3.4.1",
+      "exact_version": "3.4.1",
+      "commit": "90a5d591a959d9d4fcdbff8e4f7887a181d52043",
+      "native_generation": "3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8",
       "platforms": [
         "linux-aarch64",
         "linux-x86_64",
@@ -16,7 +16,10 @@
         "windows-aarch64",
         "windows-x86_64"
       ],
-      "release_record": "../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md"
+      "archive_sha256": "9b63a38d65577b9c92ad50c3780d95fac0cbc31e221a7ca6581422d48e070989",
+      "abi": 1,
+      "minimum_swift_tools": "6.0",
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md"
     },
     {
       "surface": "http runtime",

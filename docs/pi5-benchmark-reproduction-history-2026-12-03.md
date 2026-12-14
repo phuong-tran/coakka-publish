@@ -303,9 +303,9 @@ request payload and clones a fixed reply. During each measured round trip,
 the native generator formats the message ID, encodes the envelope, receives
 and checks the 32 B reply, and records a latency sample. It sorts the samples
 after the measured phase. The colder-start recheck uses this same work.
-[Tauri handler](../coakka-runtime/benchmark/reproduction/apps/extended/tauri/app/src/hosts.rs#L43-L54) ·
-[Native generator](../coakka-runtime/benchmark/reproduction/native_client.c#L121-L162) ·
-[Static test page](../coakka-runtime/benchmark/reproduction/apps/extended/tauri/app/frontend/index.html)
+[Tauri handler](https://github.com/phuong-tran/coakka-publish/blob/35158e228e3822c7940843308c045d53a101d45a/coakka-runtime/benchmark/reproduction/apps/extended/tauri/app/src/hosts.rs#L43-L54) ·
+[Native generator](https://github.com/phuong-tran/coakka-publish/blob/35158e228e3822c7940843308c045d53a101d45a/coakka-runtime/benchmark/reproduction/native_client.c#L121-L162) ·
+[Static test page](https://github.com/phuong-tran/coakka-publish/blob/35158e228e3822c7940843308c045d53a101d45a/coakka-runtime/benchmark/reproduction/apps/extended/tauri/app/frontend/index.html)
 
 For the two stopped C8 turns, 48.50°C is the highest retained sample. The
 runner recorded its separate 49.60°C stop reading in each receipt’s error.

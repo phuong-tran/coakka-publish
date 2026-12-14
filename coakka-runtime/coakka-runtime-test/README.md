@@ -30,7 +30,7 @@ or build the C source below.
 
 ## Build the current source
 
-Use the [Core 3.3 SDK](../native/README.md) to build the suite
+Use the [locked Core 3.4 SDK](../native/README.md) to build the suite
 through C ABI 1. CMake checks that the public headers and matching library
 are available before building.
 
@@ -67,7 +67,7 @@ The source is intentionally small and separated by responsibility:
 ### Configure and build
 
 Install CMake 3.20 or later and a C compiler for your operating system and CPU.
-[Download and verify the Core 3.3 SDK](../native/README.md), then extract it.
+[Download and verify the Core 3.4 SDK](../native/README.md), then extract it.
 Clone Publish and enter the C source directory.
 
 ```sh
@@ -78,7 +78,7 @@ cd coakka-publish/coakka-runtime/coakka-runtime-test
 On Linux or macOS, set `sdk` to the extracted SDK directory and run:
 
 ```sh
-sdk=/absolute/path/to/coakka-runtime-native-v2-3.3
+sdk=/absolute/path/to/coakka-runtime-native-v2-3.4
 cmake -S . -B build \
   -DCMAKE_PREFIX_PATH="$sdk" \
   -DCOAKKA_NATIVE_EVIDENCE_REQUIRE_CONNECTION_STRATEGY=ON \
@@ -111,7 +111,7 @@ the Visual Studio 17 2022 generator. Run the following in PowerShell. Choose
 `ARM64` instead of `x64` for a native ARM64 build.
 
 ```powershell
-$sdk = 'C:\path\to\coakka-runtime-native-v2-3.3'
+$sdk = 'C:\path\to\coakka-runtime-native-v2-3.4'
 $architecture = 'x64'
 $platform = if ($architecture -eq 'ARM64') { 'windows-aarch64' } else { 'windows-x86_64' }
 cmake -S . -B build -G 'Visual Studio 17 2022' -A $architecture `
@@ -162,7 +162,7 @@ execution are independently checked.
 
 Native fixture-owner controls use Core's opaque request reader and ask
 tickets. This example takes a source-candidate installation that provides the
-`CoAkkaV2` package contract. For the public Core 3.3 archive and its
+`CoAkkaV2` package contract. For the public Core 3.4 archive and its
 `CoAkkaRuntimeNativeV2` package contract, use the build above.
 
 ```sh
@@ -282,6 +282,30 @@ null on failure, never zero-valued Core facts.
 The current Windows import definition is bounded to the harness's public C
 call closure; no private export or Core ABI expansion is implied. Both lane
 executables receive the exact selected DLL app-local during their actual build.
+
+## Core 3.4 installed regression tests
+
+Use this Runtime Test source, a C++20 compiler and the
+[qualified Core 3.4 SDK](../native/releases/3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8/). Verify
+`coakka-runtime-native-v2-3.4.tar.gz` against SHA-256
+`79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a`
+before extracting it. The cases verify the loaded Core source
+`2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` and ABI 1.
+
+Run from this Runtime Test source directory.
+
+```sh
+cmake -S . -B build-core34 -DCMAKE_BUILD_TYPE=Release \
+  -DCoAkkaRuntimeNativeV2_DIR=/absolute/path/to/coakka-runtime-native-v2-3.4/cmake \
+  -DCOAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS=ON
+cmake --build build-core34 --config Release
+ctest --test-dir build-core34 -C Release -R '^core34-' --no-tests=error --output-on-failure
+```
+
+Expect seven cases covering reader refusal, the original deadline,
+ambiguous reply loss, multiplexed stream retirement and joined shutdown.
+`--no-tests=error` makes an empty selection fail. The prebuilt runners
+above use the SDK named in their release manifests.
 
 ## Native startup checks
 

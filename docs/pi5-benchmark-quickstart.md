@@ -5,13 +5,12 @@ requests on CPUs 2–3. The **service** receives them and sends replies on CPUs
 0–1. They connect over real TCP at `127.0.0.1`. The scripts set up an isolated
 loopback network and check that each program loads the intended release.
 
-Start with **native C and C++**. The scripts download the matching SDK and
-compile both fixtures. Each connector guide then shows how to change the
-service while keeping the same generator.
+Start with **native C and C++**. Prepare each fixture with its matching SDK.
+Each connector guide shows how to change the service while keeping the same
+generator.
 
-The December 3, 2026 report starts with the results checked under the
-50°C rule. It records each turn and the reason for any exclusion.
-[Raspberry Pi 5 recheck results](pi5-benchmark-reproduction-2026-12-03.md#isolated-temperature-rechecks)
+Both benchmark suites use the 50°C rule. The result tables record the
+temperature for each admitted run. [Runtime results](../coakka-runtime/benchmark/benchmark-runs-rpi5.md) · [HTTP Runtime results](../coakka-http-runtime/benchmark/benchmark-runs-rpi5.md)
 
 ## 1. Check the board
 
@@ -32,7 +31,7 @@ cat /proc/sys/kernel/sched_schedstats
 
 Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C,
 `throttled=0x0`, and fan state `4`. The default cooldown ceiling before warm-up is
-42°C for Runtime and 43°C for HTTP Runtime.
+46°C for Runtime and 43°C for HTTP Runtime.
 These ceilings support repeatable starts. The temperature
 immediately before measurement must be **below 50°C**. A sample
 **above 50°C** during measurement or immediately after it excludes
@@ -73,26 +72,32 @@ sudo apt install --no-upgrade build-essential cmake nghttp2-client=1.64.0-1.1+de
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/phuong-tran/coakka-publish.git
 cd coakka-publish
-git sparse-checkout set coakka-runtime/benchmark/reproduction coakka-http-runtime/benchmark/reproduction
+sdk_release=coakka-runtime/native/releases/3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8
+git sparse-checkout set coakka-runtime/benchmark/reproduction \
+  coakka-http-runtime/benchmark/reproduction "$sdk_release"
 ```
 
 ## 3. Pick the benchmark you want
 
-### Runtime 3.3
+### Runtime 3.4
 
 The generator sends a 32-byte payload inside a Runtime envelope and checks
-the matching reply. **C8** and **C64** mean 8 or 64 outstanding requests.
-Both use the same two service CPUs and two generator CPUs.
+the matching reply. **C8** and **C16** mean 8 or 16 outstanding requests.
+Both use the same two service CPUs and two generator CPUs. The Runtime
+supports opt-in `io_uring` on Linux and uses `io_uring` off for this workload.
 
-Run this block from the checkout root. It returns to that directory
-when it finishes, ready for the HTTP Runtime block.
+The checkout includes the locked Core 3.4 SDK archive. Run this block
+from the checkout root. It verifies the archive and the fixture inputs
+before building. It returns to the checkout root when it finishes.
 
 ```sh
 (
   set -eu
+  SDK_ARCHIVE="$PWD/$sdk_release/coakka-runtime-native-v2-3.4.tar.gz"
+  (cd "$sdk_release" && sha256sum --strict --check SHA256SUMS)
   cd coakka-runtime/benchmark/reproduction
   sha256sum --strict --check inputs.sha256
-  python3 -B prepare.py
+  python3 -B prepare.py --sdk-archive "$SDK_ARCHIVE"
   flock -n "$HOME/.coakka-pi-performance.lock" \
     bash run-isolated.sh --smoke --output "$PWD/first-smoke"
   flock -n "$HOME/.coakka-pi-performance.lock" \
@@ -143,7 +148,7 @@ fixture guide walks through SDK preparation, package verification, smoke
 and measured runs. Choose one at a time so both measurements have the
 Pi to themselves.
 
-- Runtime runs the native C generator against Python at C8 and C64. Open
+- Runtime runs the native C generator against Python at C8 and C16. Open
   `python-results/summary.md` under the reproduction directory.
   [Runtime Python fixture](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts)
 - HTTP Runtime uses h2load against Python over 64 HTTP/1.1 connections.
@@ -155,12 +160,12 @@ Pi to themselves.
 
 ### Other receivers and HTTP frameworks
 
-Keep the public SDK and native generator from the preparation step. Run
+Keep the SDK and native generator from the preparation step. Run
 one receiver or comparison group at a time. Each fixture guide lists the
 exact toolchain versions and accepts explicit executable paths for tools
 installed outside your shell's `PATH`.
 
-- Runtime runs C8 and C64 for each receiver.
+- Runtime runs C8 and C16 for each receiver.
   [Go, Node.js and Bun](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts) ·
   [C#, JVM and Swift](../coakka-runtime/benchmark/reproduction/README.md#run-c-jvm-and-swift) ·
   [Rust, Zig, Mojo, Electron and Tauri](../coakka-runtime/benchmark/reproduction/README.md#run-rust-zig-mojo-electron-or-tauri)

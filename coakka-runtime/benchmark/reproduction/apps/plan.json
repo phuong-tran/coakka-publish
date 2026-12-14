@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
-  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
-  "archive_core_sha256": "5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504",
+  "core_commit": "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8",
+  "core_sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
+  "archive_core_sha256": "79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a",
   "route": "svc.echo",
   "request_payload_bytes": 32,
   "reply_payload_bytes": 32,
@@ -17,7 +17,7 @@
   },
   "concurrency": [
     8,
-    64
+    16
   ],
   "control": {
     "schema": 1,
@@ -37,8 +37,8 @@
         "QUAL_IDENTITY_RECEIPT": "{run}/go-identity.json",
         "COAKKA_RUNTIME_CACHE_DIR": "{run}/go-native"
       },
-      "archive": "proxy/github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.3.1.zip",
-      "archive_sha256": "bc0e6fa1189b091ad215adfcf8d2db02a611b50351aa9079391f9fdc76ac3eaa",
+      "archive": "proxy/github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.4.1.zip",
+      "archive_sha256": "01278283fd75ae8d4ebb691917ab3e62bd4be1c3b729073703a874a40c6ac444",
       "images": [
         {
           "path_field": "identity.executable",
@@ -47,14 +47,14 @@
         },
         {
           "path_field": "identity.native",
-          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
           "hash_field": "identity.native_sha256"
         }
       ],
       "ready_port_field": "port",
       "delivered_field": "delivered",
-      "module": "github.com/phuong-tran/coakka-runtime-go/v3@v3.3.1",
-      "module_sum": "h1:4F40mYP7nmV2g8fNuMnyubE9AR9//QgO0PVSaq60R8c=",
+      "module": "github.com/phuong-tran/coakka-runtime-go/v3@v3.4.1",
+      "module_sum": "h1:32YB8qGRNpI1H+LXosrDNDCycJD588CVhmwRzIipFww=",
       "module_go_mod_sum": "h1:YbxEwaKnLkDglr5ztXvOKWYeUzJV5LCOMa7D6dJj4Po=",
       "compiler": "{engine}"
     },
@@ -67,8 +67,8 @@
         "32"
       ],
       "env": {},
-      "archive": "coakka-runtime-node-3.3.2.tgz",
-      "archive_sha256": "cddcd8fc94b210f647b8684dd2a00e83738da7315586081e3f2fa4051ecb0cea",
+      "archive": "coakka-runtime-node-3.4.1.tgz",
+      "archive_sha256": "71624563c04073413e7aee69ece665e97f4248191ad3cea5a55edb711696a332",
       "images": [
         {
           "path_field": "identity.executable",
@@ -82,7 +82,7 @@
         },
         {
           "path_field": "identity.loaded.runtime.path",
-          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
           "hash_field": "identity.loaded.runtime.sha256"
         },
         {
@@ -98,7 +98,7 @@
       ],
       "ready_port_field": "port",
       "delivered_field": "delivered",
-      "connector_version": "3.3.2"
+      "connector_version": "3.4.1"
     },
     "bun": {
       "argv": [
@@ -109,8 +109,8 @@
         "32"
       ],
       "env": {},
-      "archive": "coakka-runtime-bun-3.3.2.tgz",
-      "archive_sha256": "3179c27cd1eca615dd12a4d65e3331ea3cbab52ae2c3e3221af447517edf3b0c",
+      "archive": "coakka-runtime-bun-3.4.1.tgz",
+      "archive_sha256": "f83c6f790f8c66d627d8f032b5a8c1a610df47af7ef0a85ad08c9706bebb710d",
       "images": [
         {
           "path_field": "identity.executable",
@@ -124,7 +124,7 @@
         },
         {
           "path_field": "identity.loaded.runtime.path",
-          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
           "hash_field": "identity.loaded.runtime.sha256"
         },
         {
@@ -140,7 +140,7 @@
       ],
       "ready_port_field": "port",
       "delivered_field": "delivered",
-      "connector_version": "3.3.2"
+      "connector_version": "3.4.1"
     },
     "python": {
       "argv": [
@@ -151,9 +151,9 @@
         "--site",
         "{lane}/site-packages",
         "--wheel",
-        "{lane}/coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
+        "{lane}/coakka_v2_connector-3.4.1-cp311-abi3-manylinux_2_36_aarch64.whl",
         "--sha256",
-        "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c",
+        "3a4b82d2e917624699f1964f9d7e0db2ad781d12fdb7dbeb0b2e8ce8b2264667",
         "--reply-bytes",
         "32"
       ],
@@ -161,8 +161,8 @@
         "PYTHONPATH": "{lane}/site-packages",
         "PYTHONDONTWRITEBYTECODE": "1"
       },
-      "archive": "coakka_v2_connector-3.3.1-cp311-abi3-manylinux_2_36_aarch64.whl",
-      "archive_sha256": "1cfe702d8b4f115231200e7beb1cc5e8e4004a1b5a7da471512125c6e2fd436c",
+      "archive": "coakka_v2_connector-3.4.1-cp311-abi3-manylinux_2_36_aarch64.whl",
+      "archive_sha256": "3a4b82d2e917624699f1964f9d7e0db2ad781d12fdb7dbeb0b2e8ce8b2264667",
       "images": [
         {
           "path_field": "identity.package",
@@ -171,12 +171,12 @@
         },
         {
           "path_field": "identity.loaded.core.path",
-          "sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+          "sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
           "hash_field": "identity.loaded.core.sha256"
         },
         {
           "path_field": "identity.loaded.adapter.path",
-          "sha256": "8badf5d3ce4f4668dafec90b044b80b1c3a57c91978140c53a962dcb9372d5c2",
+          "sha256": "b4cd51b6cbe6c5154860766274619769299a49aa45ac4a963f0077024a23b31d",
           "hash_field": "identity.loaded.adapter.sha256"
         }
       ],

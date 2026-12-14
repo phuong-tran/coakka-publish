@@ -15,7 +15,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 ELECTRON_SHA = "666b5d62fa891583cf4c121179c6694751740deba2804869458f33a1aaab1521"
-MOJO_SOURCE = "1cee2ed33bf5c54eb558743eeb0f5b18032727ee"
+MOJO_SOURCE = "eea460a355bf733c90b35359bf6882e610ed5250"
 NATIVE_FILES = ("libcoakka_runtime_v2.so", "libcoakka_runtime_node_v2.node",
                 "libcoakka_runtime_values.node")
 
@@ -44,21 +44,27 @@ def write_json(path, value):
         file.write("\n")
 
 
-def find_archives(manifest, directory):
+def find_archives(manifest, directory, archive_dir):
     directory.mkdir()
     files = []
     for package in manifest["packages"]:
         name = package["name"]
         check(Path(name).name == name, "invalid release filename")
-        url = package["url"]
-        check(url.startswith("https://"), "release packages require HTTPS")
         path = directory / name
-        with urlopen(url, timeout=60) as response, path.open("xb") as out:
-            count = 0
-            while chunk := response.read(1024 * 1024):
-                count += len(chunk)
-                check(count <= 128 * 1024**2, "release package exceeds fixture bound")
-                out.write(chunk)
+        if archive_dir is not None:
+            source = archive_dir / name
+            matching_file(source, package["sha256"])
+            check(source.stat().st_size <= 128 * 1024**2, "release package exceeds fixture bound")
+            shutil.copyfile(source, path)
+        else:
+            url = package.get("url", "")
+            check(url.startswith("https://"), f"{name} requires --archive-dir with the locked package")
+            with urlopen(url, timeout=60) as response, path.open("xb") as out:
+                count = 0
+                while chunk := response.read(1024 * 1024):
+                    count += len(chunk)
+                    check(count <= 128 * 1024**2, "release package exceeds fixture bound")
+                    out.write(chunk)
         matching_file(path, package["sha256"])
         files.append(path)
     return files
@@ -261,6 +267,7 @@ def descriptor(root, manifest, prepared):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lane", choices=("rust", "zig", "mojo", "electron", "tauri"))
+    parser.add_argument("--archive-dir", type=Path, help="directory of exact pinned release archives")
     parser.add_argument("--rust-bin", type=Path)
     parser.add_argument("--electron", type=Path)
     parser.add_argument("--zig", type=Path)
@@ -288,7 +295,7 @@ def main():
         path.relative_to(root).as_posix(): digest(path)
         for path in root.rglob("*") if path.is_file()
     }
-    archives = find_archives(manifest, root / "archives")
+    archives = find_archives(manifest, root / "archives", args.archive_dir)
     if lane == "electron":
         prepared = prepare_electron(root, manifest, archives, args.electron.resolve(strict=True))
     elif lane == "tauri":

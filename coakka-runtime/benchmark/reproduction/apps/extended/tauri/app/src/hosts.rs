@@ -9,7 +9,7 @@ pub fn facts(host: &RuntimeIntentDispatcher) -> Value {
     let startup = host.runtime_startup_config().expect("Core startup facts");
     let delivery = host.runtime_delivery_config().expect("Core delivery facts");
     let info = host.runtime_info().expect("Core identity");
-    assert_eq!(info.git_commit, "16bdd692faf918d1a959c073ad20318392659f4b");
+    assert_eq!(info.git_commit, "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8");
     assert_eq!(info.abi_version, 1);
     assert_eq!(startup.execution.requested_policy, 0);
     assert_eq!(startup.execution.selected_cpu_count, 2);

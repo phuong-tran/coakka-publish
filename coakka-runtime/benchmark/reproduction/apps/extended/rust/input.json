@@ -1,15 +1,14 @@
 {
   "lane": "rust",
-  "version": "3.3.2",
+  "version": "3.4.1",
   "target": "linux-aarch64",
-  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_commit": "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8",
   "core_abi": 1,
-  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+  "core_sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
   "packages": [
     {
-      "name": "coakka-runtime-rs-3.3.2.tar.gz",
-      "sha256": "aa0be816a4876887b386c329f4659dbc60e1e8f4e689fa2b19f36e56eeb5f1e0",
-      "url": "https://raw.githubusercontent.com/phuong-tran/coakka-publish/2698310797bc1b95e3820382ea17e446ed1f7310/coakka-runtime/rust/releases/3.3.2%2B16bdd692faf918d1a959c073ad20318392659f4b/coakka-runtime-rs-3.3.2.tar.gz"
+      "name": "coakka-runtime-rs-3.4.1.tar.gz",
+      "sha256": "3a86b3911d1129cc5ff8d8a0cf36ad4a66b07e7b178397372565927a050ad40d"
     }
   ],
   "payload": {
