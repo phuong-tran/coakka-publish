@@ -58,7 +58,7 @@ including a shared TLS port with MultiProtocol.
 
 ## Native SDK downloads
 
-- [CoAkka Runtime Core 3.3](coakka-runtime/native/README.md) and
+- [CoAkka Runtime Core 3.4](coakka-runtime/native/README.md) and
   [Runtime Test](coakka-runtime/coakka-runtime-test/README.md)
 - [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md) and [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md)
 - [Product layout and legacy locations](docs/common/product-layout.md)
@@ -68,7 +68,7 @@ including a shared TLS port with MultiProtocol.
 Build a basket in your browser. Node.js sends it to a separate Python process,
 which returns item prices, shipping and the total through CoAkka Runtime.
 
-**[Run the demo and read the walkthrough](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/order-quote-node-python/README.md)** · Node.js **3.3.2** and Python **3.3.1** · Two terminals, no Docker required.
+**[Run the demo and read the walkthrough](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/order-quote-node-python/README.md)** · Node.js **3.4.1** and Python **3.3.1** · Two terminals, no Docker required.
 
 [![Node–Python demo: change the basket and receive an updated quote from Python.](docs/coakka-runtime/assets/node-python-order-quote-demo.gif)](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/order-quote-node-python/README.md)
 
@@ -109,14 +109,14 @@ A connector fix can advance its own revision to `3.1.2` while using the
 same Core SDK and native checksums. When the connector adopts Core `3.2`,
 its first release on that generation is `3.2.1`.
 
-On npm, Node.js, Bun and Electron `3.3.2` use Core 3.3. Electron installs
-`coakka-runtime-node@3.3.2` as its exact dependency. See the [npm release record](docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md)
+On npm, Node.js, Bun and Electron `3.4.1` use Core 3.4. Electron installs
+`coakka-runtime-node@3.4.1` as its exact dependency. See the [npm release record](docs/coakka-runtime/releases/2026-12-14-npm-node-bun-electron-runtime-3.4.1.md)
 and [current package versions](docs/common/current-packages.md).
 
-Go and Swift use Core 3.3 at connector revision 3.3.2. Use the
-[`github.com/phuong-tran/coakka-runtime-go/v3@v3.3.2`](https://github.com/phuong-tran/coakka-runtime-go/releases/tag/v3.3.2)
-module or select [SwiftPM exact version 3.3.2](package-manager/swiftpm/README.md#coakka-runtime).
-See the [release and first-run links](docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md).
+Go and Swift use Core 3.4 at connector revision 3.4.1. Use the
+[`github.com/phuong-tran/coakka-runtime-go/v3@v3.4.1`](https://github.com/phuong-tran/coakka-runtime-go/releases/tag/v3.4.1)
+module or select [SwiftPM exact version 3.4.1](package-manager/swiftpm/README.md#coakka-runtime).
+See the [release and first-run links](docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md).
 
 ## CoAkka Runtime addons
 

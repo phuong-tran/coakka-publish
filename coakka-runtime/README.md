@@ -38,10 +38,10 @@ command, expected output and the application source, including how to close it.
 | Bun | [Bun first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/bun/registry-basic/README.md) |
 | Electron | [Electron first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/electron/registry-basic/README.md) |
 | Python | [Python first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/python/registry-basic/README.md) |
-| C# | [C# 3.3.2 install](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md#install) |
+| C# | [C# 3.4.1 install](../docs/coakka-runtime/releases/2026-12-14-nuget-csharp-runtime-3.4.1.md#install-or-upgrade) |
 | Kotlin | [Kotlin first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md#kotlin) |
 | Java | [Java first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md#java) |
-| Go | [Go 3.3.2 install](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md#install) |
+| Go | [Go 3.4.1 install](../docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md#go) |
 | Swift | [Swift first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/swift/registry-basic/README.md) |
 | Spring Boot | [Spring Boot first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#spring-boot) |
 | Quarkus | [Quarkus first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#quarkus) |
@@ -52,9 +52,8 @@ coordinates, or the catalogs below when choosing an archive.
 
 ## Published packages
 
-The [published package ledger](../docs/common/current-packages.md) owns exact
-versions and coordinates. **[C# `CoAkka.Runtime 3.3.2` on NuGet](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)**
-and **[Python `coakka-runtime-python==3.3.2` on PyPI](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)**. **[Node.js, Bun and Electron 3.3.2 are available on npm](../docs/coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md).** **[Go 3.3.2 is available on GitHub](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)**. **[Swift 3.3.2 is available on GitHub](../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)**. **[JVM Runtime, Spring Boot and Quarkus 3.3.2 are published on Maven Central](../docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md)**.
+The [published package ledger](../docs/common/current-packages.md) lists the
+3.4.1 registry and Git-backed connectors built on Core 3.4.
 The package ledger records the available version for each language and tool.
 
 | Application | Distribution and installation reference |
@@ -62,14 +61,14 @@ The package ledger records the available version for each language and tool.
 | Node.js, Bun, Electron | [npm coordinates and versions](../docs/common/current-packages.md) |
 | Python | [PyPI coordinate and version](../docs/common/current-packages.md) |
 | C# | [NuGet coordinate and version](../docs/common/current-packages.md) |
-| Kotlin / Java, Spring Boot, Quarkus | [JVM installation and package guide](jvm/README.md) · [Maven Central 3.3.2](../docs/coakka-runtime/releases/2026-12-04-jvm-spring-quarkus-runtime-3.3.2-maven-central.md) |
+| Kotlin / Java, Spring Boot, Quarkus | [JVM installation and package guide](jvm/README.md) · [Maven Central 3.4.1](../docs/coakka-runtime/releases/2026-12-14-jvm-spring-quarkus-runtime-3.4.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
 | Rust | [Rust 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) |
 | Tauri Intents | [Tauri 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) |
 | Mojo, Zig | [3.3.1 source archives](../docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md) |
 | C/C++ or source/archive consumers | [Native SDK](native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
 | Android | [Standalone AAR releases](android/README.md) |
-| Review and test the public C ABI | [Runtime Test with Core 3.3](coakka-runtime-test/README.md) |
+| Review and test the public C ABI | [Runtime Test with Core 3.4](coakka-runtime-test/README.md#core-34-installed-regression-tests) |
 
 [Run the matching published example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/README.md)
 when trying a package. That page separates released samples from local candidates.
@@ -78,7 +77,7 @@ when trying a package. That page separates released samples from local candidate
 
 ## Current platform scope
 
-The Core 3.3 SDK ships macOS ARM64, Linux ARM64/x86-64 and Windows ARM64/x86-64.
+The Core 3.4 SDK ships macOS ARM64, Linux ARM64/x86-64 and Windows ARM64/x86-64.
 See the [package and platform evidence](../docs/coakka-runtime/reference/runtime-package-platform-evidence.md)
 for each connector's exact support. Android and Mojo remain previews. Swift's
 Windows ARM64 path is a preview. [Historical evaluation guides](../docs/coakka-runtime/previews/README.md)

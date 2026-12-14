@@ -10,15 +10,17 @@ its native runtime generation.
 See the [current package ledger](current-packages.md) for all current
 registry coordinates and exact installation versions.
 
-JVM, Spring Boot and Quarkus 3.3.2 are available from Maven Central. The checked-in Maven layout remains a historical archive. Native archives and source-first connector
+JVM, Spring Boot and Quarkus 3.4.1 are available from Maven Central. The checked-in Maven layout remains a historical archive. Native archives and source-first connector
 packages are indexed by `artifacts/public-artifacts.tsv` and the
 [compatibility matrix](../coakka-runtime/reference/compatibility-matrix.md).
 
 For current installation and verification instructions, see the
-[Python, C#, Go and Swift 3.3.2 release record](../coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md)
-and the [Node.js, Bun and Electron 3.3.2 release record](../coakka-runtime/releases/2026-12-04-npm-node-bun-electron-runtime-3.3.2.md).
-The versioned [Go README](https://github.com/phuong-tran/coakka-runtime-go/blob/v3.3.2/README.md)
-and [Swift README](https://github.com/phuong-tran/coakka-runtime-swift/blob/v3.3.2/README.md)
+[Python](../coakka-runtime/releases/2026-12-14-pypi-python-runtime-3.4.1.md),
+[C#](../coakka-runtime/releases/2026-12-14-nuget-csharp-runtime-3.4.1.md),
+[Go and Swift](../coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md),
+and the [Node.js, Bun and Electron 3.4.1 release record](../coakka-runtime/releases/2026-12-14-npm-node-bun-electron-runtime-3.4.1.md).
+The versioned [Go README](https://github.com/phuong-tran/coakka-runtime-go/blob/v3.4.1/README.md)
+and [Swift README](https://github.com/phuong-tran/coakka-runtime-swift/blob/v3.4.1/README.md)
 include consumption and migration guidance.
 
 ## Consumption Rules
