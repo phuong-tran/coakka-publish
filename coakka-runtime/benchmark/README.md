@@ -1,6 +1,6 @@
 # CoAkka Runtime on Raspberry Pi 5
 
-[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md)
+[Methodology](benchmark-rpi5.md) · [Individual runs](benchmark-runs-rpi5.md) · [Replay on Pi 5](reproduction/README.md)
 
 Core and native SDK **3.4** (`2af7d7bbf`). The C11 generator drives each receiver over TCP loopback with the default multiplex strategy. Each direction carries a **32 B payload** inside a Runtime envelope. C8 and C16 mean 8 and 16 concurrent logical requests. The client uses CPUs 2–3 and the server uses CPUs 0–1.
 

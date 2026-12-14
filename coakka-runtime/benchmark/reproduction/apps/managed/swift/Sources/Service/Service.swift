@@ -25,7 +25,7 @@ import Foundation
         defer { try? server.close() }
         try server.registerPayloadHandler("svc.echo") { _ in response }
         let startup = try server.startupConfig(), info = try server.runtimeInfo()
-        guard info.gitCommit == "16bdd692faf918d1a959c073ad20318392659f4b", info.featureFlags == 67108799,
+        guard info.gitCommit == "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8", info.featureFlags == 67108799,
               startup.execution.requestedPolicy == 0, startup.execution.selectedCpuID0 == 0,
               startup.execution.selectedCpuID1 == 1, startup.connection.mode == .multiplexing,
               startup.connection.explicitlyConfiguredFields == 0, startup.strictNoDrop,

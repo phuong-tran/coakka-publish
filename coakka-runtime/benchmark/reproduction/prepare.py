@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the native benchmark fixtures with the published Runtime 3.3 SDK."""
+"""Build the native benchmark fixtures with the locked Runtime 3.4 SDK."""
 
 import argparse
 import shutil
@@ -9,13 +9,8 @@ from pathlib import Path, PurePosixPath
 
 import run
 
-SDK_NAME = "coakka-runtime-native-v2-3.3"
+SDK_NAME = "coakka-runtime-native-v2-3.4"
 SDK_ARCHIVE = SDK_NAME + ".tar.gz"
-SDK_URL = (
-    "https://raw.githubusercontent.com/phuong-tran/coakka-publish/"
-    "11d25e49ac9df27bdb4050887df875b18318217f/coakka-runtime/native/releases/"
-    f"3.3%2B{run.COMMIT}/{SDK_ARCHIVE}"
-)
 
 
 def unpack(archive, sdk):
@@ -40,19 +35,13 @@ def unpack(archive, sdk):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sdk-archive", type=Path, help="use a local copy of the exact public archive")
+    parser.add_argument("--sdk-archive", type=Path, required=True, help="the exact qualified Core 3.4 SDK archive")
     args = parser.parse_args()
     root = run.ROOT
     build = root / "build"
     build.mkdir()
     archive = args.sdk_archive
     try:
-        if archive is None:
-            archive = build / SDK_ARCHIVE
-            subprocess.run([
-                "curl", "--fail", "--location", "--silent", "--show-error",
-                "--proto", "=https", "--max-time", "90", "--output", str(archive), SDK_URL,
-            ], check=True)
         sdk = build / "sdk"
         unpack(archive, sdk)
         flags = ["-O3", "-DNDEBUG", "-Wall", "-Wextra", "-Wpedantic", "-Werror", f"-I{sdk / 'include'}"]

@@ -16,10 +16,9 @@ MOJO_HOME = Path(os.environ["BENCHMARK_MOJO_HOME"]).resolve(strict=True)
 MOJO = MOJO_HOME / "bin/mojo"
 MOJO_REAL = MOJO_HOME / "lib/python3.13/site-packages/modular/bin/mojo"
 MOJO_RT = MOJO_HOME / "lib/python3.13/site-packages/modular/lib/libKGENCompilerRTShared.so"
-LOCK_SHA = "4247a4fa641cabb7163d95ef527b30caeda4df578308765a89054e4e34547a95"
-NATIVE_SHA = "8d91a9b5c951908600c0a6a7ad0ab2e5e57b6310ab9be942c446e4eef79bebce"
+LOCK_SHA = "8761e87b3cb2cf1a8269b9e5d70617a4d2128c87941e1da5a51239e1d6137e9e"
 FILES = ("bench.mojo", "prepare.py")
-PACKAGE = "coakka-runtime-mojo-3.3.1-source"
+PACKAGE = "coakka-runtime-mojo-3.4.1-source"
 
 
 def require(condition, message):
@@ -63,7 +62,7 @@ def verify_sources(seal):
     require(rows == seal["connector_sources"] and
             source_seal(rows) == seal["connector_sources_sha256"],
             "installed connector sources changed")
-    require(observer.digest(package / "runtime-core-3.3.sdk-lock.json") == LOCK_SHA,
+    require(observer.digest(package / "runtime-core-3.4.sdk-lock.json") == LOCK_SHA,
             "installed SDK lock changed")
 
 
@@ -93,7 +92,7 @@ def main():
                     and (item.isfile() or item.isdir()), f"unexpected archive member {item.name}")
         tar.extractall(install_input, filter="data")
     package = install_input / PACKAGE
-    lock = json.loads((package / "runtime-core-3.3.sdk-lock.json").read_bytes())
+    lock = json.loads((package / "runtime-core-3.4.sdk-lock.json").read_bytes())
     require(lock["core_source"] == observer.COMMIT and lock["abi_version"] == 1,
             "unexpected Core pin")
     rows = sources(package)
@@ -125,7 +124,7 @@ def main():
     seal = {
         "schema": 1, "kind": "installed Mojo connector API",
         "Core": observer.COMMIT, "Core_sha256": observer.CORE_SHA,
-        "sdk_archive_sha256": lock["sdk_archive_sha256"], "native": NATIVE_SHA,
+        "sdk_archive_sha256": lock["sdk_archive_sha256"],
         "core": str(core), "executable": str(executable),
         "executable_sha256": observer.digest(executable),
         "archive": str(archive), "archive_sha256": args.archive_sha256,

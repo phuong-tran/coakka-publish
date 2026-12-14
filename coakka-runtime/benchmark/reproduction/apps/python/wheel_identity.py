@@ -34,7 +34,7 @@ def admit(wheel: Path, expected_sha256: str, site: Path) -> dict:
     origin = Path(coakka.__file__).resolve(strict=True)
     if origin != site / "coakka_v2_connector/__init__.py":
         raise ValueError("import precedence selected another Python package")
-    if coakka.COAKKA_V2_NATIVE_GIT_COMMIT != "16bdd692faf918d1a959c073ad20318392659f4b":
+    if coakka.COAKKA_V2_NATIVE_GIT_COMMIT != "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8":
         raise ValueError("Python package selected a different Core source")
     return {
         "package": str(origin),

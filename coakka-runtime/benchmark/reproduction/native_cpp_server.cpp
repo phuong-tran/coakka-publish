@@ -172,6 +172,8 @@ coakka_v2_runtime_t *make_runtime(const char *system_name, const char *node_id,
         coakka_v2_runtime_get_delivery_config(runtime, &delivery) !=
             COAKKA_V2_OK ||
         accepted.connection.mode != COAKKA_V2_TCP_CONNECTION_MULTIPLEXED ||
+        !accepted.io.compiled || accepted.io.requested || accepted.io.probed ||
+        accepted.io.effective || accepted.monitor.enabled ||
         delivery.compiled == 0u ||
         delivery.request_mode != COAKKA_V2_STARTUP_DELIVERY_OWNED_QUEUE ||
         delivery.response_mode != COAKKA_V2_STARTUP_DELIVERY_OWNED_QUEUE ||

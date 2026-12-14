@@ -14,10 +14,10 @@ import run
 SOURCE = run.ROOT / "apps"
 GO_INPUTS = {
     "mod": "572e5e1d7328b4bba7dd5ca5b116c865c992909b87f1dd688c12e5492449e54d",
-    "zip": "bc0e6fa1189b091ad215adfcf8d2db02a611b50351aa9079391f9fdc76ac3eaa",
+    "zip": "01278283fd75ae8d4ebb691917ab3e62bd4be1c3b729073703a874a40c6ac444",
 }
 GO_PROXY_BASE = "https://proxy.golang.org"
-GO_RELEASE = "github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.3.1"
+GO_RELEASE = "github.com/phuong-tran/coakka-runtime-go/v3/@v/v3.4.1"
 
 
 def fetch(url, path, expected):
@@ -51,8 +51,8 @@ def prepare(name, descriptor, target, engine):
         release = json.loads(info.read_text())
         # Go can re-encode the proxy's JSON. Check the release coordinates
         # and source revision here, and verify exact bytes for module inputs.
-        run.require(release["Version"] == "v3.3.1"
-                    and release["Origin"]["Hash"] == "2fbd436c31a0901777e2e0a848944d01de65c867",
+        run.require(release["Version"] == "v3.4.1"
+                    and release["Origin"]["Hash"] == "1988f9b632bc0144786df7fed3158e546350a252",
                     "Go proxy metadata selects a different release")
         for suffix, expected in GO_INPUTS.items():
             relative = f"{GO_RELEASE}.{suffix}"
@@ -60,7 +60,7 @@ def prepare(name, descriptor, target, engine):
         receipt = app_packages.go(directory, descriptor)
     elif name == "python":
         archive = descriptor["archive"]
-        with urlopen("https://pypi.org/pypi/coakka-v2-connector/3.3.1/json", timeout=20) as source:
+        with urlopen("https://pypi.org/pypi/coakka-v2-connector/3.4.1/json", timeout=20) as source:
             metadata = json.load(source)
         files = [item for item in metadata["urls"] if item["filename"] == archive]
         run.require(len(files) == 1 and files[0]["digests"]["sha256"] == descriptor["archive_sha256"],

@@ -14,9 +14,8 @@ import support as observer
 ROOT = Path(__file__).resolve().parent
 ZIG = Path(os.environ["BENCHMARK_ZIG"]).resolve(strict=True)
 ZIG_SHA = '6e2989a7efbd4e81acbacb6c6378e34340d8e88bb023b10c4a941021be55cdcb'
-LOCK_SHA = '4247a4fa641cabb7163d95ef527b30caeda4df578308765a89054e4e34547a95'
-NATIVE_SHA = '8d91a9b5c951908600c0a6a7ad0ab2e5e57b6310ab9be942c446e4eef79bebce'
-PACKAGE = 'coakka-runtime-zig-3.3.1-source'
+LOCK_SHA = '8761e87b3cb2cf1a8269b9e5d70617a4d2128c87941e1da5a51239e1d6137e9e'
+PACKAGE = 'coakka-runtime-zig-3.4.1-source'
 FILES = ("bench.zig", "prepare.py")
 
 
@@ -39,7 +38,7 @@ def verify_sources(seal):
     rows = sources(package)
     require(rows == seal['connector_sources'] and source_hash(rows) == seal['connector_sources_sha256'],
             'installed Zig source files differ')
-    require(observer.digest(package / 'runtime-core-3.3.sdk-lock.json') == LOCK_SHA, 'SDK lock differs')
+    require(observer.digest(package / 'runtime-core-3.4.sdk-lock.json') == LOCK_SHA, 'SDK lock differs')
 
 
 def capture(name, command, env, timeout=180):
@@ -92,7 +91,7 @@ def main():
     elf = capture('application-elf', ['readelf', '-W', '-h', '-d', exe], env)
     require(re.search(r'Machine:\s+AArch64', elf), 'consumer architecture differs')
     record = {'schema': 1, 'kind': 'installed Zig connector API', 'Core': observer.COMMIT,
-        'Core_sha256': observer.CORE_SHA, 'native': NATIVE_SHA, 'zig_sha256': ZIG_SHA,
+        'Core_sha256': observer.CORE_SHA, 'zig_sha256': ZIG_SHA,
         'core': str(core), 'executable': str(exe), 'executable_sha256': observer.digest(exe),
         'archive': str(archive), 'archive_sha256': expected, 'package': str(package),
         'source_files': inputs, 'connector_sources': rows, 'connector_sources_sha256': combined,

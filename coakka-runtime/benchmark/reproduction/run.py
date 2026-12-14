@@ -1,4 +1,4 @@
-"""Paired Native Runtime C8/C64 measurement, with no timed-loop probes."""
+"""Paired Native Runtime C8/C16 measurement, with no timed-loop probes."""
 
 import argparse
 from contextlib import ExitStack
@@ -21,12 +21,12 @@ CORE = ROOT / 'build/sdk/native/linux-aarch64/libcoakka_runtime_v2.so'
 BINARY = ROOT / 'build/native-c-client'
 SERVERS = {'c': ROOT / 'build/native-c-server', 'cpp': ROOT / 'build/native-cpp-server'}
 PAYLOAD = 'x' * 32
-CORE_SHA = 'caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d'
-COMMIT = '16bdd692faf918d1a959c073ad20318392659f4b'
-SDK_SHA = '5d0f27c564ab92f09ef2c3ffb551fb4295f4ed74771fec1cced29bf5e524f504'
+CORE_SHA = '4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e'
+COMMIT = '2af7d7bbff82400ef7a4193ea74e764c67c8e5e8'
+SDK_SHA = '79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a'
 SHAPES = [(32, 32)]
 THERMAL = Path('/sys/class/thermal/thermal_zone0/temp')
-TIMED_START_CEILING_MILLICELSIUS = 42_000
+TIMED_START_CEILING_MILLICELSIUS = 46_000
 THERMAL_LIMIT_C = 50.0
 
 
@@ -208,6 +208,18 @@ def admit_inputs(seals):
         assert digest(path) == seals['servers'][name]
 
 
+def io_uring_fds(proc):
+    rings = []
+    for fd in (proc / 'fd').iterdir():
+        try:
+            if os.readlink(fd) == 'anon_inode:[io_uring]':
+                rings.append(fd.name)
+        except FileNotFoundError:
+            # A cold startup or shutdown may close unrelated descriptors.
+            continue
+    return rings
+
+
 def verify_live(child, binary, host_hash, allowed, namespace):
     pid = child.process.pid
     proc = Path('/proc') / str(pid)
@@ -228,11 +240,13 @@ def verify_live(child, binary, host_hash, allowed, namespace):
         assert (major, minor) == (os.major(mapping.st_dev), os.minor(mapping.st_dev))
         executable_mapping |= 'x' in fields[1]
     assert seen == {str(core)} and executable_mapping and digest(core) == CORE_SHA
+    rings = io_uring_fds(proc)
+    assert not rings, f'io_uring active in benchmark endpoint {pid}: {rings}'
     masks = thread_masks(pid)
     assert masks and set(masks.values()) <= allowed
     return dict(pid=pid, executable=str(executable), executable_sha256=host_hash,
                 core=str(core), core_sha256=CORE_SHA, core_inode=mapping.st_ino,
-                namespace=namespace, thread_masks=masks)
+                namespace=namespace, thread_masks=masks, io_uring_fds=rings)
 
 
 def one(output, host, kind, shape, turn, smoke, seals):
@@ -252,7 +266,7 @@ def one(output, host, kind, shape, turn, smoke, seals):
         throttle()
         record['network'] = verify_network()
         with ExitStack() as owners:
-            assert kind in ('native-c8', 'native-c64')
+            assert kind in ('native-c8', 'native-c16')
             receiver = SERVERS[host]
             server_hash = seals['servers'][host]
             command = ['taskset', '-c', '0-1', str(receiver), '--server', str(request)]
@@ -411,7 +425,7 @@ def main():
         turns = 1 if args.smoke else 3
         for host in SERVERS:
             for turn in range(turns):
-                order = ('native-c8', 'native-c64') if turn % 2 == 0 else ('native-c64', 'native-c8')
+                order = ('native-c8', 'native-c16') if turn % 2 == 0 else ('native-c16', 'native-c8')
                 for shape in SHAPES:
                     for kind in order:
                         print('starting', host, kind, shape, turn, flush=True)

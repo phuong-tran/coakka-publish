@@ -48,8 +48,8 @@ def csharp(stage, args):
     dotnet = args.tool
     feed = stage / "feed"
     feed.mkdir()
-    name = "coakka.runtime.3.3.1.nupkg"
-    url = "https://api.nuget.org/v3-flatcontainer/coakka.runtime/3.3.1/" + name
+    name = "coakka.runtime.3.4.1.nupkg"
+    url = "https://api.nuget.org/v3-flatcontainer/coakka.runtime/3.4.1/" + name
     fetch(url, feed / name, NUGET_SHA)
     env = dict(os.environ, DOTNET_CLI_HOME=str(stage), NUGET_PACKAGES=str(stage / "nuget"),
                DOTNET_NOLOGO="1", DOTNET_CLI_TELEMETRY_OPTOUT="1",
@@ -110,7 +110,7 @@ def swift(stage, args):
             image("identity.module_path", module_sha, "identity.module_sha256"),
             image("identity.native_path", CORE_SHA, "identity.native_sha256"),
         ],
-        "archive": f"coakka-runtime-swift v3.3.1 at {revision}, Package.resolved",
+        "archive": f"coakka-runtime-swift v3.4.1 at {revision}, Package.resolved",
         "archive_sha256": digest(lock),
     }
 
@@ -125,7 +125,7 @@ def jvm(stage, args):
                GRADLE_USER_HOME=str(args.cache or stage / "gradle-home"))
     command([args.gradle, "--no-daemon", "--max-workers", "2",
              "-Pkotlin.compiler.execution.strategy=in-process", "jar"], cwd=stage, env=env)
-    jar = inputs / "runtime-3.3.1.jar"
+    jar = inputs / "runtime-3.4.1.jar"
     fixture = stage / "build/libs/fixture.jar"
     classpath = os.pathsep.join(map(str, [fixture, *sorted(inputs.glob("*.jar"))]))
     return {

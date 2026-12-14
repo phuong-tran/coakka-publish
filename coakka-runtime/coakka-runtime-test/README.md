@@ -285,23 +285,27 @@ executables receive the exact selected DLL app-local during their actual build.
 
 ## Core 3.4 installed regression tests
 
-When you have the qualified Core 3.4 SDK, enable these optional tests.
-They drive the installed C ABI 1 over loopback and cover reader refusal,
-the original deadline, ambiguous reply loss, multiplexed stream
-retirement and joined shutdown.
+Use this Runtime Test source, a C++20 compiler and the
+[qualified Core 3.4 SDK](../native/releases/3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8/). Verify
+`coakka-runtime-native-v2-3.4.tar.gz` against SHA-256
+`79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a`
+before extracting it. The cases verify the loaded Core source
+`2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` and ABI 1.
+
+Run from this Runtime Test source directory.
 
 ```sh
-cmake -S . -B build-core34 -DCoAkkaRuntimeNativeV2_DIR=/path/to/core-3.4/cmake \
+cmake -S . -B build-core34 -DCMAKE_BUILD_TYPE=Release \
+  -DCoAkkaRuntimeNativeV2_DIR=/absolute/path/to/coakka-runtime-native-v2-3.4/cmake \
   -DCOAKKA_NATIVE_EVIDENCE_CORE34_REGRESSIONS=ON
 cmake --build build-core34 --config Release
-ctest --test-dir build-core34 -C Release -R '^core34-' --output-on-failure
+ctest --test-dir build-core34 -C Release -R '^core34-' --no-tests=error --output-on-failure
 ```
 
-For this suite use Core source `2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`
-and SDK archive SHA-256
-`79e06520d250fb234ee3d8dc6413b65d10649dddf54840b55e13045a15395d0a`.
-The published prebuilt runners below still use the SDK named in their
-release manifests.
+Expect seven cases covering reader refusal, the original deadline,
+ambiguous reply loss, multiplexed stream retirement and joined shutdown.
+`--no-tests=error` makes an empty selection fail. The prebuilt runners
+above use the SDK named in their release manifests.
 
 ## Native startup checks
 

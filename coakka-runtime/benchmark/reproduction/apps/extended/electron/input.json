@@ -1,20 +1,20 @@
 {
   "lane": "electron",
-  "version": "3.3.2",
+  "version": "3.4.1",
   "target": "linux-aarch64",
-  "core_commit": "16bdd692faf918d1a959c073ad20318392659f4b",
+  "core_commit": "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8",
   "core_abi": 1,
-  "core_sha256": "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d",
+  "core_sha256": "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e",
   "packages": [
     {
-      "name": "coakka-runtime-electron-3.3.2.tgz",
-      "sha256": "1a0c246770ed53740738beea10d3fa126131485ae84743a1bcda7eb0b91128ca",
-      "url": "https://registry.npmjs.org/coakka-runtime-electron/-/coakka-runtime-electron-3.3.2.tgz"
+      "name": "coakka-runtime-electron-3.4.1.tgz",
+      "sha256": "3bbf576e7ad04b1f604b099326b088665edad7414dab5c72bb74348533317325",
+      "url": "https://registry.npmjs.org/coakka-runtime-electron/-/coakka-runtime-electron-3.4.1.tgz"
     },
     {
-      "name": "coakka-runtime-node-3.3.2.tgz",
-      "sha256": "cddcd8fc94b210f647b8684dd2a00e83738da7315586081e3f2fa4051ecb0cea",
-      "url": "https://registry.npmjs.org/coakka-runtime-node/-/coakka-runtime-node-3.3.2.tgz"
+      "name": "coakka-runtime-node-3.4.1.tgz",
+      "sha256": "71624563c04073413e7aee69ece665e97f4248191ad3cea5a55edb711696a332",
+      "url": "https://registry.npmjs.org/coakka-runtime-node/-/coakka-runtime-node-3.4.1.tgz"
     }
   ],
   "payload": {

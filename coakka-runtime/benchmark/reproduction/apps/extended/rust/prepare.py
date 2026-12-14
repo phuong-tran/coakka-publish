@@ -10,11 +10,11 @@ import stat
 import subprocess
 import sys
 
-CORE_COMMIT = "16bdd692faf918d1a959c073ad20318392659f4b"
-CORE_SHA256 = "caee625657621a0735f351b80eed993c59b668f330bfc775e1898986111aeb6d"
+CORE_COMMIT = "2af7d7bbff82400ef7a4193ea74e764c67c8e5e8"
+CORE_SHA256 = "4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e"
 CORE_RESOURCE = Path("native/linux-aarch64/libcoakka_runtime_v2.so")
 FILES = ("main.rs", "prepare.py")
-VERSION = "3.3.2"
+VERSION = "3.4.1"
 BENCH_RUST = "1.92.0"
 ROOT = Path(__file__).resolve().parent
 
@@ -142,7 +142,6 @@ def build(args):
         "version": VERSION,
         "Core": CORE_COMMIT,
         "Core_sha256": CORE_SHA256,
-        "native": "8d91a9b5c951908600c0a6a7ad0ab2e5e57b6310ab9be942c446e4eef79bebce",
         "archive": str(archive),
         "archive_sha256": args.archive_sha,
         "package_manifest": str(manifest_file),
