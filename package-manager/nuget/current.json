@@ -5,15 +5,17 @@
     {
       "surface": "runtime",
       "package": "CoAkka.Runtime",
-      "version": "3.3.2",
-      "url": "https://www.nuget.org/packages/CoAkka.Runtime/3.3.2",
-      "native_generation": "3.3+16bdd692faf918d1a959c073ad20318392659f4b",
+      "version": "3.4.1",
+      "url": "https://www.nuget.org/packages/CoAkka.Runtime/3.4.1",
+      "native_generation": "3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8",
       "minimum_dotnet_tfm": "net8.0",
       "tested_dotnet_tfms": [
-        "net8.0"
+        "net8.0",
+        "net9.0",
+        "net10.0"
       ],
-      "candidate_sha256": "94879ac0a339cfcedbcb3373da78455914108aa431faae704adefa31561b018e",
-      "registry_sha256": "b726f793794a5bcc2403193876185d0032afad24b19805d51badf7bf47b9ffe9",
+      "candidate_sha256": "3cf32b31659c64cc656557aa049fcb816cab47e851cb70c58b1d74a4841e6796",
+      "registry_sha256": "22f845bfd9eaace4c0d4f7fe7e38bb03486b6ca34d181617336b0ff32ec1483c",
       "platforms": [
         "osx-arm64",
         "linux-arm64",
@@ -22,7 +24,7 @@
         "win-x64"
       ],
       "package_icon_sha256": "2e69771a6c92f28fe4e2ce4c93edaaefc0cc92d2b93ce8c784e143c025c85707",
-      "release_record": "../../docs/coakka-runtime/releases/2026-12-04-python-csharp-go-swift-runtime-3.3.2.md"
+      "release_record": "../../docs/coakka-runtime/releases/2026-12-14-nuget-csharp-runtime-3.4.1.md"
     },
     {
       "surface": "http runtime",
