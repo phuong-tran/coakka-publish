@@ -12,7 +12,9 @@ target. SDK 2.3.0 implements Core generation 2.3 and C ABI 10.
 [Original publication and target evidence](../../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md#verified-publication).
 
 CoAkka HTTP Runtime is the embeddable HTTP server and client in the
-CoAkka ecosystem. The same native SDK powers the language connectors.
+CoAkka ecosystem. The standalone C and C++ examples here use SDK 2.3.0.
+[Connector 2.5.1](../docs/release-2.5.1.md) uses SDK 2.5.0.
+For Go, take the headers and library from the [Go v2.5.1 release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
 
 [CoAkka ecosystem](https://github.com/phuong-tran/coakka-publish#choose-your-product) · [Raspberry Pi 5 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
 

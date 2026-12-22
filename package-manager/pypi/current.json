@@ -54,6 +54,45 @@
       "release_record": "../../docs/coakka-runtime/releases/2026-12-14-pypi-python-runtime-3.4.1.md"
     },
     {
+      "surface": "http runtime",
+      "package": "coakka-http-runtime-python",
+      "version": "2.5.1",
+      "url": "https://pypi.org/project/coakka-http-runtime-python/2.5.1/",
+      "core_generation": "2.5",
+      "sdk": "2.5.0",
+      "abi": 10,
+      "artifacts": [
+        {
+          "filename": "coakka_http_runtime_python-2.5.1-cp311-abi3-macosx_11_0_arm64.whl",
+          "sha256": "09c398288131f6716c09c890b36851d2faae0d6ed77e52f281945eef21bdba7d"
+        },
+        {
+          "filename": "coakka_http_runtime_python-2.5.1-cp311-abi3-manylinux_2_28_aarch64.whl",
+          "sha256": "2d6d581bc594c63926cfacd0eb9d1c26b6aef5f114b5857611d8d30dd682ce1d"
+        },
+        {
+          "filename": "coakka_http_runtime_python-2.5.1-cp311-abi3-manylinux_2_28_x86_64.whl",
+          "sha256": "9bd302a01df47ab8c15f2a97dc9a4f18b29a0e217058aec0c186310a68a3bae5"
+        },
+        {
+          "filename": "coakka_http_runtime_python-2.5.1-cp311-abi3-win_amd64.whl",
+          "sha256": "5bc0b57f4b6c425ead7aea8cf99a4337ae2ff290510179e98bbfb41a5a57a419"
+        },
+        {
+          "filename": "coakka_http_runtime_python-2.5.1-cp311-abi3-win_arm64.whl",
+          "sha256": "b2e5305831bc7ca1303787771b6c763b736e874d3455d5ea5af95b419186cec4"
+        }
+      ],
+      "platforms": [
+        "linux-aarch64",
+        "linux-x86_64",
+        "macos-aarch64",
+        "windows-aarch64",
+        "windows-x86_64"
+      ],
+      "release_record": "../../docs/coakka-http-runtime/releases/2026-12-21-connectors-2.5.1.md"
+    },
+    {
       "surface": "logger",
       "package": "coakka-logger",
       "version": "1.2.2",

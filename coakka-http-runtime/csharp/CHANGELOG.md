@@ -1,5 +1,24 @@
 # CoAkka HTTP Runtime for C# changelog
 
+## 2.5.1
+
+First C# connector revision on Core generation **2.5** with native SDK
+**2.5.0** and C ABI **10**. The package keeps the same NuGet name,
+assembly, namespace and .NET target.
+
+- Configure startup limits with `WithLimits` and inspect the accepted
+  values with `HttpService.ReadLimits()`.
+- Configure gzip and inspection on standalone services. Read runtime
+  capabilities, service health, liveness and monitor event pages.
+- Publish complete route sets with metadata and inspect retirement receipts.
+  Closing a service wakes and joins pending readers before releasing Core.
+- Preserve request metadata and trailers while reducing temporary
+  allocations in request handling and buffered responses.
+- Include Core fixes for empty HTTP/1.1 bodies, HTTP/2 stream isolation,
+  shutdown and Windows notifications.
+- Resume reads on a reusable HTTP/1.1 connection after a streamed upload
+  ends while the reader is paused. The next request can use the same socket.
+
 ## 2.3.2
 
 Connector revision 2 on Core generation **2.3** with native SDK **2.3.0**

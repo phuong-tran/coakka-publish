@@ -11,8 +11,9 @@ HTTP delivery, limits and shutdown.
 tests against the SDK you install. See how the tests check that requests
 stay with the right service, resources are released, and failures are handled.
 
-[Run your first HTTP request with 2.3.2](../docs/coakka-http-runtime/getting-started.md) ·
-[Native SDK 2.3.0 downloads and checksums](native/releases/2.3.0/) ·
+[Run your first HTTP request with 2.5.1](../docs/coakka-http-runtime/getting-started.md) ·
+[2.5.1 upgrades and checksums](docs/release-2.5.1.md) ·
+[Standalone C and C++ SDK 2.3.0](native/releases/2.3.0/) ·
 [Package licensing guide](../docs/common/package-licensing.md)
 
 <a id="new-c-and-swift-231"></a>
@@ -27,57 +28,57 @@ stay with the right service, resources are released, and failures are handled.
 Both packages include the native libraries for the supported platforms.
 Run HTTP/1.1, HTTP/2 or HTTP/3 separately, or serve all 3 on one TLS port.
 
-## Node.js and Bun 2.3.2 on npm
+## Node.js and Bun 2.5.1 on npm
 
-Node.js and Bun 2.3.2 are available with Core SDK 2.3.0 and ABI 10.
+Node.js and Bun 2.5.1 are available with Core SDK 2.5.0 and ABI 10.
 
 ```sh
-npm install coakka-http-runtime-node@2.3.2
-bun add coakka-http-runtime-bun@2.3.2
+npm install coakka-http-runtime-node@2.5.1
+bun add coakka-http-runtime-bun@2.5.1
 ```
 
 [Node.js and Bun guide](javascript/README.md)
 
-## Python 2.3.2 on PyPI
+## Python 2.5.1 on PyPI
 
-Python 2.3.2 is available with Core SDK 2.3.0 and ABI 10.
-Install `coakka-http-runtime-python==2.3.2`.
+Python 2.5.1 is available with Core SDK 2.5.0 and ABI 10.
+Install `coakka-http-runtime-python==2.5.1`.
 [Python guide](python/README.md)
 
-## Go 2.3.2 on GitHub
+## Go 2.5.1 on GitHub
 
-The Go module and five native SDK 2.3.0 archives are available in
-[GitHub Release v2.3.2](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.3.2).
+The Go module and five native SDK 2.5.0 archives are available in
+[GitHub Release v2.5.1](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
 
 ```sh
-go get github.com/phuong-tran/coakka-http-runtime-go/v2@v2.3.2
+go get github.com/phuong-tran/coakka-http-runtime-go/v2@v2.5.1
 ```
 
 [Installation and MultiProtocol example](go/README.md) ·
 [Changelog](go/CHANGELOG.md)
 
-## Java and Kotlin 2.3.2 on Maven Central
+## Java and Kotlin 2.5.1 on Maven Central
 
-Use `io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.2`
+Use `io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.5.1`
 and the matching platform's native ZIP classifier.
 [JVM guide](jvm/README.md) · [Changelog](jvm/CHANGELOG.md)
 
-## C# 2.3.2 on NuGet
+## C# 2.5.1 on NuGet
 
 ```sh
-dotnet add package CoAkka.Http.Runtime --version 2.3.2
+dotnet add package CoAkka.Http.Runtime --version 2.5.1
 ```
 
 The package targets .NET 8 and includes all 5 native targets.
 [C# guide and MultiProtocol example](csharp/README.md) · [Changelog](csharp/CHANGELOG.md)
 
-## Swift 2.3.2 on GitHub
+## Swift 2.5.1 on GitHub
 
 ```swift
-.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.2")
+.package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.5.1")
 ```
 
-[GitHub Release and checksums](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.3.2) ·
+[GitHub Release and checksums](https://github.com/phuong-tran/coakka-http-runtime-swift/releases/tag/v2.5.1) ·
 [Swift guide and complete examples](swift/README.md)
 
 ## Previous coordinated release: connector 2.2.1 and Core SDK 2.2.0
@@ -111,13 +112,12 @@ Read `2.0.1` as Core generation `2.0` and connector revision `1`. A connector fi
 
 <a id="connector-231"></a>
 
-## Connector 2.3.2
+## Connectors on Core 2.5
 
-Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.3.2 are published
-on their respective channels. The final `2` is each connector's second revision
-on Core 2.3. They use SDK 2.3.0 and C ABI 10. The [published Pi 5 benchmark](benchmark/README.md)
+Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.5.1 use SDK 2.5.0 and ABI 10.
+The [published Pi 5 benchmark](benchmark/README.md)
 reports measurements from connector 2.3.1.
-See the [release notes](docs/release-2.3.2.md),
+See the [release notes](docs/release-2.5.1.md),
 [the protocol examples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/multi.md) and
 [how to read the version](docs/versions.md).
 

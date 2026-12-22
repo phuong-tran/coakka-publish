@@ -28,11 +28,15 @@ could remain on `2.3.1`.
 | Coordinated release on Core `2.2` | `2.2` | `2.2.1` | `2.2.1` |
 | First coordinated release on Core `2.3` | `2.3` | `2.3.1` | `2.3.1` |
 | Second coordinated release on Core `2.3` | `2.3` | `2.3.2` | `2.3.2` |
+| First release on Core `2.5` | `2.5` | `2.5.1` | `2.5.1` |
 
 Published package versions and checksums stay fixed. Documentation on
 `coakka-publish` and `coakka-samples` can be corrected independently.
 
 ## What to install
+
+[Connector 2.5.1](release-2.5.1.md) uses SDK 2.5.0 and C ABI 10 for Go,
+C#, Java and Kotlin, Python, Node.js, Bun and Swift.
 
 - Node.js, Bun, and Python install the native files packaged with the
   connector. Install the connector version for your application.
@@ -53,4 +57,6 @@ The coordinated [2.2.1 release](release-2.2.1.md) pins SDK `2.2.0` for
 Core generation `2.2`. The C ABI is 10.
 
 The coordinated [2.3.2 release](release-2.3.2.md) pins SDK `2.3.0` and C ABI 10.
+The [2.5.1 release](release-2.5.1.md) pins SDK `2.5.0` and C ABI 10.
+
 The [Pi 5 benchmark](../benchmark/README.md) records connector `2.3.1` results.

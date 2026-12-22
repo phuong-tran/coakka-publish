@@ -20,16 +20,12 @@ private key, and, for mutual TLS, client trust roots.
 
 ## Install The Repository Package
 
-Install HTTP Runtime 2.0.1 for your application host.
-
-| Language | Installation guide |
-| --- | --- |
-| Python | [PyPI package](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md#python) |
-| Node.js | [npm package](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md#nodejs-and-bun) |
-| Bun | [npm package for Bun](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md#nodejs-and-bun) |
-| JVM | [Maven Central JAR and native classifier](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md#jvm) |
-| Go | [Go module and native SDK](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/registry-basic/README.md#go) |
-| C/C++ | [Native SDK downloads](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases/2.0.1) |
+Use the [first request guide](../getting-started.md#choose-your-language)
+to install connector 2.5.1 for your application host. These packages use
+Core 2.5, SDK 2.5.0 and C ABI 10. For Go, install the headers and library
+from the [matching release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
+The [standalone C and C++ examples](../../../coakka-http-runtime/native/README.md)
+use SDK 2.3.0.
 
 Match the artifact to the operating system and architecture. Package presence
 alone is not protocol evidence; check the packaged capability bits and run a
@@ -117,8 +113,10 @@ PEM, key mismatch, or unsupported protocol/security combination fails closed.
 | --- | --- | --- | --- |
 | Java/Kotlin | `Listener` | `ListenerProtocol.HTTP_1_1`, `HTTP_2`, `HTTP_3` | `TransportSecurity.PLAINTEXT`, `TLS`, `MUTUAL_TLS` |
 | Python | `Listener` | `ListenerProtocol.HTTP_1_1`, `HTTP_2`, `HTTP_3` | `TransportSecurity.PLAINTEXT`, `TLS`, `MUTUAL_TLS` |
-| JavaScript/TypeScript | `createRuntime({ listener: ... })` | `ListenerProtocol.HTTP_1_1`, `HTTP_2`, `HTTP_3` | `TransportSecurity.PLAINTEXT`, `TLS`, `MUTUAL_TLS` |
-| Go | `Listener` in `Config.Listeners` | `ProtocolHTTP11`, `ProtocolHTTP2`, `ProtocolHTTP3` | `SecurityPlaintext`, `SecurityTLS`, `SecurityMutualTLS` |
+| JavaScript/TypeScript | `new Builder().listener(...)` | `ListenerProtocol.HTTP_1_1`, `HTTP_2`, `HTTP_3` | `TransportSecurity.PLAINTEXT`, `TLS`, `MUTUAL_TLS` |
+| Go | `Listener` passed to `Builder.Listener` | `ProtocolHTTP11`, `ProtocolHTTP2`, `ProtocolHTTP3` | `SecurityPlaintext`, `SecurityTLS`, `SecurityMutualTLS` |
+| C# | `HttpListenerOptions.Standalone` | `HttpProtocol.Http11`, `Http2`, `Http3` | Pass `TlsOptions` for TLS |
+| Swift | `HttpListener.standalone` | `.http11`, `.http2`, `.http3` | Pass `TlsOptions` for TLS |
 | C/C++ | `coakka_http_listener_t` | Public listener protocol constants | Public transport security constants |
 
 All language packages copy configuration into the runtime. Application handlers
@@ -140,8 +138,9 @@ backend, descriptor/resource return, and negative handshake cases.
 ## Credential Operations
 
 `credential_generation` and `credential_id` identify the selected credential
-set without exposing secret material. SDK 2.0.1 supports explicit listener credential reload.
-When the installed version lacks reload, rotate through a replacement service. Live handler swap is a separate operation.
+set without exposing secret material. Use explicit listener credential reload
+when the listener profile and connector support it. MultiProtocol requires a
+replacement service for credential rotation. Live handler swap is a separate operation.
 
 `credential_id` names the logical identity; `credential_generation` identifies
 the deployment's selected revision of its material. Neither is a file watcher.
@@ -156,7 +155,7 @@ Do not mistake a configured version for proof of a successful handshake.
 | Replace a route handler | Generation/revision-checked apply | Captured work retains the old binding until it finishes. |
 | Replace the route table | Publish an accepted structural generation | Rejected candidates preserve the effective table. |
 | Change monitor collection policy | Expected-generation policy apply | Cannot enlarge startup reservations. |
-| Replace listener certificate/key or client trust roots | Explicit credential reload in the 2.0.1 release | Requires the current effective generation and a complete candidate credential set. |
+| Replace listener certificate/key or client trust roots | Explicit credential reload on supported standalone listeners | Requires the current effective generation and a complete candidate credential set. |
 | Change listener address or protocol | Construct a replacement service | Live updates do not rebind the listener. |
 
 For live rotation, prepare the new files at distinct paths and keep the chain,

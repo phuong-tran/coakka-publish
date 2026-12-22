@@ -4,7 +4,10 @@
 
 **Your work. Your language. Connected.**
 
-CoAkka HTTP Runtime is a native-backed HTTP server and client for Python in the polyglot CoAkka ecosystem. Its cross-platform Core uses bounded admission to limit how much work it accepts under load.
+Use CoAkka HTTP Runtime for Python 2.5.1 to serve an API, stream data and call
+other HTTP services. Write handlers in Python. The wheel includes the
+native Core that runs HTTP/1.1, HTTP/2 and HTTP/3 and limits how much
+work the service accepts at once.
 
 [CoAkka Portal](https://coakka.io) · [Benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) · [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
 
@@ -20,6 +23,10 @@ CoAkka HTTP Runtime is a native-backed HTTP server and client for Python in the 
 - [Features and guides](#features-and-guides)
   - [Listener and protocol selection](#listener-and-protocol-selection)
   - [Handler swap and route updates](#handler-swap-and-route-updates)
+  - [Monitoring and live configuration](#monitoring-and-live-configuration)
+  - [Choose an HTTP version](#choose-an-http-version)
+  - [Outbound requests](#outbound-requests)
+  - [API reference](#api-reference)
 - [Deployment](#deployment)
 - [Samples, benchmarks and support](#samples-benchmarks-and-support)
 - [Sponsorship](#sponsorship)
@@ -27,40 +34,45 @@ CoAkka HTTP Runtime is a native-backed HTTP server and client for Python in the 
 
 ## Overview
 
-CoAkka HTTP Runtime is an embeddable HTTP server and client. Serve a frontend
-and an HTTP API, deliver files, stream requests or responses, push updates
-using Server-Sent Events or WebSocket, and call upstream HTTP services. Your
-application defines the handlers. The shared native Core owns HTTP I/O,
-route matching, bounded admission and connection lifecycle.
+A Python service can [serve a frontend and its API](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md),
+send files and make outbound requests. For example, a checkout page can
+submit `POST /orders` to a Python handler. The handler can ask a pricing
+worker written in another language for a quote through CoAkka Runtime and
+record the order with CoAkka Logger. Each product works independently.
 
-CoAkka is a polyglot ecosystem. For example, HTTP Runtime can deliver an
-order page and expose `POST /orders`. The handler can ask a pricing worker
-through CoAkka Runtime and record the outcome with CoAkka Logger. Each
-product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/coakka-publish/blob/main/docs/common/ecosystem-overview.md) ·
-[Serve a frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md)
+Choose a **standalone** listener for one HTTP version, including profiles
+that support streaming, Server-Sent Events (SSE), WebSocket or mutual TLS.
+Choose **MultiProtocol** for buffered HTTP/1.1, HTTP/2 and HTTP/3 requests
+on one TLS port. The [feature guide](#features-and-guides) covers file
+delivery, outbound calls, TLS, monitoring and live updates.
+
+Python owns the handlers. Core matches routes, manages connections and
+enforces the configured limits. When the service reaches a limit, Core
+can refuse more work. Check [effective settings](#monitoring-and-live-configuration)
+to see what the service accepted at startup.
 
 ## Install and quickstart
 
-### Install 2.3.2
+### Install 2.5.1
 
 Run these commands from your application directory with CPython 3.11 or newer.
 
-On macOS or Linux:
+Use a virtual environment on macOS or Linux.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install coakka-http-runtime-python==2.3.2
+.venv/bin/python -m pip install coakka-http-runtime-python==2.5.1
 ```
 
-On Windows in PowerShell:
+On Windows, run these commands in PowerShell.
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install coakka-http-runtime-python==2.3.2
+.\.venv\Scripts\python.exe -m pip install coakka-http-runtime-python==2.5.1
 ```
 
-Install `coakka-http-runtime-python` with pip and import `coakka_http`
-in your application.
+Import `coakka_http` in your application. The wheel includes the native
+library for the selected platform. You do not need a separate SDK install.
 
 ### First request
 
@@ -90,7 +102,7 @@ Run `.venv/bin/python server.py` on macOS or Linux, or
 send a request with the following command.
 
 ```sh
-curl -i --data "hello" http://127.0.0.1:8080/echo
+curl --noproxy "*" --max-time 10 -i --data "hello" http://127.0.0.1:8080/echo
 ```
 
 In Windows PowerShell, use `curl.exe`. The server returns HTTP 201 with
@@ -101,10 +113,10 @@ it down. The service context manager closes the runtime when the block exits.
 
 ### Read the version
 
-In `2.3.2`, `2.3` is the Core generation and the final `2` is the second
-revision of this connector on that generation. Revision 2 updates the
-README and package links. The Python implementation, native bridge and
-Core SDK `2.3.0` with C ABI 10 match 2.3.1. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+In `2.5.1`, `2.5` identifies the Core generation and the final `1` is the
+first Python revision on that generation. Each wheel includes the native
+library from SDK `2.5.0` (Core revision `20ea61af`, C ABI 10). See
+[Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md).
 
 ### Requirements
 
@@ -120,15 +132,37 @@ you plan to use. Install and run the package with that interpreter.
 
 ## Upgrade or migrate
 
-Use the pip distribution name in your dependency file and import `coakka_http`. Rebuild the application and run the protocol smoke with the
-updated pin. [2.3.1 release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md)
+To upgrade from `2.3.2`, update the dependency pin to
+`coakka-http-runtime-python==2.5.1` and regenerate your lockfile.
+Keep the `coakka_http` import and the existing Python API.
+
+```sh
+python -m pip install --upgrade coakka-http-runtime-python==2.5.1
+```
+
+Run the command with the interpreter you use to start the service. Restart
+each process so it loads the new native library. Check the installed
+version in that same environment.
+
+```sh
+python -c "from importlib.metadata import version; print(version('coakka-http-runtime-python'))"
+```
+
+Expect `2.5.1`. This command checks the Python distribution version. Repeat the
+quickstart and check shutdown with the protocols your application uses.
+For HTTP/2 and HTTP/3 uploads, include a request that ends with a final
+data chunk and then send another request on the same connection.
+
+Core 2.5 handles HTTP/2 uploads that end in a final data frame even when the
+client sends no further frames. On HTTP/3, a cancelled upload can free its
+stream slot for the next request on the same connection.
 
 ## Features and guides
 
 | Goal | Start here |
 | --- | --- |
 | Serve APIs, static assets, SPA fallback and confined downloads | [Frontend and backend](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/explanation/frontend-and-backend.md) · [File delivery](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/file-delivery.md) |
-| Send upstream HTTP requests with deadlines and cancellation | [Feature samples and coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#what-you-can-use-in-231) |
+| Send upstream HTTP requests with deadlines and cancellation | [Feature samples and coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md) |
 | Use bounded admission, streaming and trailers, SSE or WebSocket | [Feature samples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md#feature-matrix) · [Operations](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/operations.md) |
 | Configure TLS/mTLS and handle credential changes | [TLS and mTLS](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/tls-and-mtls.md) |
 | Observe health, accepted settings and bounded monitor data | [Monitoring](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/observability-and-monitoring.md) |
@@ -139,23 +173,44 @@ Use Standalone for one HTTP version. Use MultiProtocol for buffered
 HTTP/1.1, HTTP/2 and HTTP/3 request/reply on one TLS port. MultiProtocol uses
 TCP and UDP. Select a compatible standalone profile for streaming, SSE,
 WebSocket, mTLS or live credential reload.
+
+With MultiProtocol, Core sizes the HTTP/2 stream limit per connection at
+startup. With default admission and an 8 MiB response limit, a connection
+advertises seven concurrent HTTP/2 streams. Each response can still use
+the full 8 MiB. The shared request limit across protocols stays unchanged.
+
 [Protocol selection and wire checks](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md)
 
 ### Handler swap and route updates
 
-Prepare a handler and use the standalone generation-checked rebind API when changing an existing route. A request finishes with the handler
-selected for its dispatch. Later dispatch follows the accepted replacement.
-The listener, app host and selected profile determine the available controls.
+For a standalone service, read the generation and binding revisions from
+`service.routes`. Use `service.rebind_handler()` with a `RouteRebind` for an
+existing route or `service.publish_routes()` with a `RoutePublication` to
+change the route set. Check the returned outcome before assuming an update
+took effect. An in-flight request keeps the handler selected at dispatch.
 [Handler swap and hot reload](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/guides/handler-swap-and-hot-reload.md)
 
-Optional monitoring is off by default. Reserve its bounds at startup and
-read the effective configuration through the connector's inspection API.
+### Monitoring and live configuration
+
+Monitoring starts **off** by default. To enable it, pass `MonitorOptions`
+to `Builder.monitor()` before starting the service. Inspect the accepted
+policy with `service.monitor_config()` and read counters with
+`service.monitor_snapshot()`. Use `service.runtime_info()` and
+`service.effective_limits()` to check the running configuration and
+resource limits.
+
+On a supported standalone TLS listener, inspect the active credentials
+with `service.tls_credentials()`. Use `service.tls_reload()` to replace
+credentials within the same security mode and check the returned outcome.
+Create a new service to switch between plaintext, TLS and mutual TLS.
+See [TLS and mTLS](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/operations/tls-and-mtls.md)
+for the supported profiles.
 
 ### Choose an HTTP version
 
 `Builder.listen()` in the first example starts a plain HTTP/1.1 listener.
 For HTTP/2 or HTTP/3, generate the [local TLS files](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md#prepare-local-tls-files)
-and pass a `Listener` to the builder instead. For example:
+and pass a `Listener` to the builder. This configuration selects HTTP/2.
 
 ```python
 from coakka_http import Builder, Listener, ListenerProtocol, TransportSecurity
@@ -175,7 +230,7 @@ builder = Builder().listener(
 
 Register your routes on `builder`, then call `start()`. Use
 `ListenerProtocol.HTTP_3` to serve HTTP/3 over UDP. The
-[complete Python sample](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/protocol-listeners/server.py) runs all 3 modes separately.
+[complete Python sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/server.py) runs all 3 modes separately.
 
 #### Run HTTP/1.1, HTTP/2 and HTTP/3 on one port
 
@@ -367,8 +422,7 @@ destroys native ownership only when no Python code can still reach it. If a
 handler exceeds the deadline, close raises and retains the owner for a safe
 retry. The operation is serialized and idempotent.
 
-Monitoring is disabled by default. Enabling it reserves fixed storage during
-construction. Signals are hints; callers pull immutable snapshots. Monitoring
+Enabling monitoring reserves fixed storage during construction. A signal tells the caller to read a snapshot. Monitoring
 pressure cannot block request handling or change an exchange result.
 
 [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime)
@@ -379,6 +433,13 @@ Run the app host with its matching SDK image on a supported OS and
 architecture. Use a process supervisor for LAN, bare metal, VMs and
 supported edge hosts. In containers or Kubernetes, configure ingress,
 readiness and graceful drain for each instance.
+
+For a graceful shutdown, call `runtime.drain()` and check the state returned
+by `runtime.wait_drained(timeout_ms)` before calling `runtime.stop()`.
+For HTTP/1.1, Core now waits for buffered response bytes to leave its
+output queue before reporting `DrainState.COMPLETE`. A timeout leaves
+the outcome unresolved. Stopping at that point can truncate a response.
+Completion does not acknowledge that the peer has read the data.
 
 For multiple replicas, the ingress or application owns discovery and
 inbound balancing. Use configured outbound targets for explicit HTTP
@@ -395,6 +456,8 @@ the supported control path.
 
 Email [support@coakka.io](mailto:support@coakka.io) for technical help and
 [contact@coakka.io](mailto:contact@coakka.io) for general inquiries.
+Report security concerns privately through the repository's reporting
+channel or email support and mark the message as a security report.
 [Contact and support](https://github.com/phuong-tran/coakka-samples/blob/main/docs/common/contact-and-support.md)
 
 ## Sponsorship

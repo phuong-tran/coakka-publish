@@ -63,10 +63,12 @@ provider silently appear.
 | C++ | The same public C API wrapped with application RAII | Own the service and each borrowed event explicitly. Keep the service on destroy refusal. |
 | Kotlin/Java | `ServiceBuilder` | Kotlin implementation, Java-friendly public values and lifecycle |
 | Go | `NewBuilder()` | Functions, structs, errors and context-aware application flow |
+| C# | `HttpListenerOptions` and `HttpService` | The application takes events, responds and disposes the service. |
+| Swift | `HttpListener` and `HttpService` | The application takes events, responds and closes the service. |
 | Python | `Builder` | Python values and explicit service lifetime |
 | Node.js/Bun | `Builder` | Value or Promise-returning buffered handlers; synchronous stream chunk callbacks, asynchronous producers and close |
 
-The focused 2.0.1 native SDK uses CMake package `CoAkkaHttpHost` and link
+The standalone [SDK 2.3.0](../../../coakka-http-runtime/native/README.md) uses CMake package `CoAkkaHttpHost` and link
 target `CoAkkaHttp::host`. Use the installed header and library from the
 same package. The native SDK guide covers setup and the event lifetime rules.
 

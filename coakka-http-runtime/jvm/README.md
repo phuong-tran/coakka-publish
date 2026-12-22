@@ -43,7 +43,7 @@ product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/
 
 Check the supported tools and native target in [Compatibility and versions](#compatibility-and-versions).
 
-### Install 2.3.2
+### Install 2.5.1
 
 For a new Maven app, save this as `pom.xml`. In an existing Maven app, add
 the dependency to your `dependencies` block.
@@ -58,7 +58,7 @@ the dependency to your `dependencies` block.
         <dependency>
             <groupId>io.github.phuong-tran.coakka</groupId>
             <artifactId>coakka-http-runtime-jvm</artifactId>
-            <version>2.3.2</version>
+            <version>2.5.1</version>
         </dependency>
     </dependencies>
 </project>
@@ -74,7 +74,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.2")
+    implementation("io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.5.1")
 }
 ```
 
@@ -83,7 +83,7 @@ command from the directory containing your Maven project. Replace
 `macos-aarch64` with the classifier for your JVM.
 
 ```sh
-mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:unpack "-Dartifact=io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.2:zip:macos-aarch64" "-DoutputDirectory=vendor/coakka-http"
+mvn org.apache.maven.plugins:maven-dependency-plugin:3.8.1:unpack "-Dartifact=io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.5.1:zip:macos-aarch64" "-DoutputDirectory=vendor/coakka-http"
 ```
 
 The ZIP creates `vendor/coakka-http/native`. Pass that directory with
@@ -106,7 +106,7 @@ val coakkaNative by configurations.creating
 val coakkaNativeRoot = layout.buildDirectory.dir("coakka-http")
 
 dependencies {
-    add(coakkaNative.name, "io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.3.2:macos-aarch64@zip")
+    add(coakkaNative.name, "io.github.phuong-tran.coakka:coakka-http-runtime-jvm:2.5.1:macos-aarch64@zip")
 }
 
 val unpackCoakkaNative by tasks.registering(Sync::class) {
@@ -217,7 +217,7 @@ fun main() {
 Compile with `kotlinc` and run on macOS or Linux.
 
 ```sh
-kotlinc -jvm-target 17 EchoServer.kt -classpath vendor/lib/coakka-http-runtime-jvm-2.3.2.jar -d echo-kotlin.jar
+kotlinc -jvm-target 17 EchoServer.kt -classpath vendor/lib/coakka-http-runtime-jvm-2.5.1.jar -d echo-kotlin.jar
 java "-Djava.library.path=vendor/coakka-http/native" -cp "echo-kotlin.jar:vendor/lib/*" EchoServerKt
 ```
 
@@ -230,11 +230,9 @@ to close the service.
 
 ### Read the version
 
-In `2.3.2`, `2.3` is the Core generation and the final `2` is the
-second JVM connector revision on that generation. This revision updates
-the package documentation and uses the same managed JAR and native ZIP
-contents as 2.3.1. This release uses Core SDK `2.3.0`
-with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+In `2.5.1`, the first two numbers identify Core generation `2.5`. The final
+`1` identifies the first JVM connector revision for that generation. Each
+native ZIP includes Core SDK `2.5.0` with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
 
 ### Requirements
 
@@ -255,8 +253,9 @@ On WSL2, use the Linux classifier for the JVM running inside WSL2.
 
 ## Upgrade or migrate
 
-Update the Maven or Gradle dependency and its matching native ZIP classifier together. Rebuild the application and run the protocol smoke with the
-updated pin. [Release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/jvm/RELEASE_NOTES.md)
+Update the Maven or Gradle dependency and its matching native ZIP classifier together.
+Replace the previous native directory before restarting the JVM. Rebuild
+the application and run the protocol examples with the new version. [Release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/jvm/RELEASE_NOTES.md)
 
 ## Features and guides
 
@@ -328,7 +327,7 @@ On macOS or Linux, set these paths from the Maven project directory:
 
 ```sh
 native_dir="$PWD/vendor/coakka-http/native"
-connector_jar="$PWD/vendor/lib/coakka-http-runtime-jvm-2.3.2.jar"
+connector_jar="$PWD/vendor/lib/coakka-http-runtime-jvm-2.5.1.jar"
 kotlin_stdlib="$PWD/vendor/lib/kotlin-stdlib-2.3.10.jar"
 ```
 
@@ -424,6 +423,16 @@ and cleanup reports retained ownership, allow that handler to finish and
 retry close.
 
 ### I/O backend
+
+Before creating a service, Java and Kotlin can call
+`RuntimeSupport.inspectRuntime()` to ask Core whether this system supports
+io_uring. The returned `RuntimeInspection` includes the loaded ABI and
+capabilities. Check `ioUringCompiled`, `ioUringProbed`, `ioUringSupported`
+and `ioUringProbeError` separately. A skipped probe leaves support unverified.
+If Core rejects the query, the call throws `HttpRuntimeException`.
+
+Use `RuntimeSupport.capabilities()` to read only the loaded feature mask
+without running a probe. Neither call starts a listener or selects a backend.
 
 The runtime uses the default backend for your platform. On Linux you can
 request io_uring explicitly.

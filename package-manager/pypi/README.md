@@ -15,7 +15,7 @@ For Runtime and HTTP Runtime, use GIL-enabled CPython 3.11 or later. The first-r
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| Python | [`python -m pip install coakka-http-runtime-python==2.3.2`](https://pypi.org/project/coakka-http-runtime-python/2.3.2/) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#python) |
+| Python | [`python -m pip install coakka-http-runtime-python==2.5.1`](https://pypi.org/project/coakka-http-runtime-python/2.5.1/) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#python) |
 
 ### CoAkka Logger
 
@@ -26,6 +26,7 @@ For Runtime and HTTP Runtime, use GIL-enabled CPython 3.11 or later. The first-r
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
+ · [HTTP Runtime 2.5.1 and checksums](../../coakka-http-runtime/docs/release-2.5.1.md#download-checksums)
  · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-14-pypi-python-runtime-3.4.1.md)
  · [Machine-readable package record](current.json)
 

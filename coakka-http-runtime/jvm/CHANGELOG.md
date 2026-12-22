@@ -1,5 +1,17 @@
 # CoAkka HTTP Runtime for Java and Kotlin changelog
 
+## 2.5.1
+
+First JVM connector revision on Core generation **2.5**, using native SDK
+**2.5.0** and C ABI **10**. Java **8** remains the minimum.
+
+- Add `RuntimeSupport.inspectRuntime()` for explicit backend inspection
+  before creating a service.
+- Resume reading the next HTTP/1.1 request on a reusable connection after
+  a streamed upload paused at the request buffer limit.
+- Reduce allocations when reading a single request header and preparing
+  buffered responses. Java and Kotlin share the same implementation.
+
 ## 2.3.2
 
 Second JVM connector revision on Core generation **2.3**, using native SDK

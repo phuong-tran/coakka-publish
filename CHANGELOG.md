@@ -1,7 +1,19 @@
 # Changelog
 
 This changelog summarizes the public artifact surface. Detailed per-drop notes
-remain under [docs/coakka-runtime/releases/](docs/coakka-runtime/releases/README.md).
+are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
+and [Runtime](docs/coakka-runtime/releases/README.md).
+
+## HTTP Runtime 2.5.1 — 2026-12-22
+
+- [Python, C#, Node.js, Bun, JVM and Go](docs/coakka-http-runtime/releases/2026-12-21-connectors-2.5.1.md)
+  and [Swift](docs/coakka-http-runtime/releases/2026-12-22-swift-2.5.1.md)
+  use Core 2.5, SDK 2.5.0 and C ABI 10. See the
+  [installation and upgrade guide](coakka-http-runtime/docs/release-2.5.1.md)
+  and [download checksums](coakka-http-runtime/docs/release-2.5.1.md#download-checksums).
+- Core resumes reading a reusable HTTP/1.1 connection after the application
+  finishes consuming a streamed upload that paused reads. The next request
+  can proceed on the same connection.
 
 ## Runtime Core 3.4 — 2026-12-14
 

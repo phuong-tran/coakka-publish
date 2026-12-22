@@ -14,7 +14,7 @@ Use the .NET 8 SDK or later. Add the package to your project or run the linked s
 
 | Host | Install or dependency coordinate | First run |
 | --- | --- | --- |
-| C# / .NET | [`dotnet add package CoAkka.Http.Runtime --version 2.3.2`](https://www.nuget.org/packages/CoAkka.Http.Runtime/2.3.2) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md) |
+| C# / .NET | [`dotnet add package CoAkka.Http.Runtime --version 2.5.1`](https://www.nuget.org/packages/CoAkka.Http.Runtime/2.5.1) | [Run the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md) |
 
 ### CoAkka Logger
 
@@ -25,6 +25,7 @@ Use the .NET 8 SDK or later. Add the package to your project or run the linked s
 <!-- /package-catalog -->
 
 [Current packages across all channels](../../docs/common/current-packages.md)
+ · [HTTP Runtime 2.5.1 and checksums](../../coakka-http-runtime/docs/release-2.5.1.md#download-checksums)
  · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-14-nuget-csharp-runtime-3.4.1.md)
  · [Machine-readable package record](current.json)
 

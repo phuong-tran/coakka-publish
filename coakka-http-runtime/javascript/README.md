@@ -47,20 +47,20 @@ also be used on its own.
 
 ## Install and quickstart
 
-### Install 2.3.2
+### Install 2.5.1
 
 Use the command for your app host in a new or existing project directory.
 
 **Node.js**
 
 ```sh
-npm install coakka-http-runtime-node@2.3.2
+npm install --save-exact coakka-http-runtime-node@2.5.1
 ```
 
 **Bun**
 
 ```sh
-bun add coakka-http-runtime-bun@2.3.2
+bun add --exact coakka-http-runtime-bun@2.5.1
 ```
 
 ### Basic server
@@ -103,26 +103,33 @@ to let it drain and close.
 
 | App host | Minimum runtime |
 | --- | --- |
-| Node.js | 22 |
-| Bun | 1.2.22. Windows qualification used 1.3.14 on x64 and 1.4.2 on ARM64. |
+| Node.js | 22.0.0 |
+| Bun | 1.2.22 |
 
-The npm packages bundle native images for macOS ARM64, Linux x64 and ARM64,
-and Windows x64 and ARM64. The package selects the image for the running
-process. WSL2 uses the Linux image.
+On macOS ARM64, the bundled Core and native adapter target **macOS 11**
+or later. Your Mac must also meet the requirements of your chosen runtime.
+**Bun 1.2.22 requires macOS 13 or later** on ARM64. For Node.js, check
+the macOS requirements of the Node.js version you install.
 
-In `2.3.2`, **2.3** identifies the Core generation and **2** is the second
-revision of this connector on that Core. This release uses **native SDK
-2.3.0** and **C ABI 10**. Revision 2 updates the README and package links
-while retaining the JavaScript implementation and native images from 2.3.1.
+Both packages also include native libraries for Linux with glibc 2.28 or
+newer on x64 and ARM64, and Windows on x64 and ARM64. The package selects
+the library for the running process. WSL2 uses the Linux library.
+
+In `2.5.1`, **2.5** identifies the Core generation and **1** is the first
+revision of each connector on that Core. Both packages use **native SDK
+2.5.0** and **C ABI 10**. The JavaScript API and TypeScript declarations
+are unchanged from 2.3.2. Update the whole package so the JavaScript
+module and the native adapter stay together.
 [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md) · [2.3.1 publication and qualification](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/releases/2026-11-17-node-bun-2.3.1-npm.md)
 
 ## Upgrade or migrate
 
-Use the install command above to upgrade the package for your app host and
-commit the updated lockfile. When moving an app between Node.js and Bun,
+To upgrade from 2.3.2, run the install command above for your app host,
+commit the updated lockfile and restart the process to load Core 2.5.
+Keep the same import name. When moving an app between Node.js and Bun,
 replace the dependency and import specifier together. Review the listener
 settings and run the matching protocol smoke before rolling out.
-[Upgrade notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md) · [Protocol samples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md)
+[Upgrade notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.5.1-node-bun.md) · [Protocol samples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md)
 
 ## Features and guides
 
@@ -140,6 +147,14 @@ settings and run the matching protocol smoke before rolling out.
 [Feature and protocol coverage](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/reference/FEATURES.md)
 
 ### Listener and protocol selection
+
+To bound how many connections Core checks for timeouts in one batch,
+pass `new Limits({ connectionTimeoutBatchSize: 8 })` to `builder.limits()`
+before starting the service. Import `Limits` from the same package as
+`Builder`. Omission, `null` and zero let Core select the bound. Read
+`service.runtimeInfo().limits.connectionTimeoutBatchSize` for the accepted
+count. Core rejects a batch above the MultiProtocol listener's connection
+quota at startup.
 
 Use a standalone listener for one HTTP version. Start with plain HTTP/1.1
 on loopback. Configure TLS for the HTTP/2 and HTTP/3 samples. MultiProtocol
@@ -504,7 +519,7 @@ MultiProtocol.
 ## Samples, benchmarks and support
 
 - [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) for runnable examples across the ecosystem.
-- [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for releases, checksums and the [native SDK](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases/2.3.0).
+- [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for releases, checksums and the [native SDK archive](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases).
 - [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.3.1 Native → app-host benchmark measures a 32 B HTTP response body over 64 persistent HTTP/1.1 connections.
 - [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime) and the [JavaScript and TypeScript samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/typescript).
 

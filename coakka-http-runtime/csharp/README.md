@@ -41,7 +41,7 @@ product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/
 
 ## Install and quickstart
 
-### Install 2.3.2
+### Install 2.5.1
 
 Use .NET 8 or a compatible newer .NET version. The NuGet package targets
 `net8.0` and includes the native libraries for the application architecture.
@@ -57,7 +57,7 @@ Create a console project, then add the package from NuGet.
 ```sh
 dotnet new console --name HelloServer --framework net8.0
 cd HelloServer
-dotnet add package CoAkka.Http.Runtime --version 2.3.2
+dotnet add package CoAkka.Http.Runtime --version 2.5.1
 ```
 
 The NuGet package ID is `CoAkka.Http.Runtime`; the managed assembly is
@@ -130,17 +130,18 @@ request when you call `Respond`. Use one event reader per service. The
 
 ### Read the version
 
-In `2.3.2`, `2.3` is the Core generation and the final `2` is the second
-revision of this connector on that generation. Revision 2 updates the
-README, changelog and package links. The C# assembly, native bridge
-and Core SDK `2.3.0` with C ABI 10 match 2.3.1. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+In `2.5.1`, `2.5` identifies the Core generation and the final `1` is the
+first C# connector revision on that generation. The package includes
+Core SDK `2.5.0` with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
 
-The NuGet package targets `net8.0` and includes the five native targets in the [install table](#install-232).
+The NuGet package targets `net8.0` and includes the five native targets in the [install table](#install-251).
 
 ## Upgrade or migrate
 
-Update the NuGet package version and restore the project. The assembly is `CoAkka.Http.dll` and the namespace is `CoAkka.Http`. Rebuild the application and run the protocol smoke with the
-updated pin. [2.3.1 release notes](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/release-2.3.1.md)
+When upgrading from 2.3.x, update `CoAkka.Http.Runtime` to `2.5.1`,
+restore the project and rebuild the application. Keep the `CoAkka.Http`
+namespace and `CoAkka.Http.dll` assembly. Deploy the native files selected
+by the new package together and run the quickstart on the target host.
 
 ## Features and guides
 
@@ -156,9 +157,29 @@ updated pin. [2.3.1 release notes](https://github.com/phuong-tran/coakka-publish
 
 Use Standalone for one HTTP version. Use MultiProtocol for buffered
 HTTP/1.1, HTTP/2 and HTTP/3 request/reply on one TLS port. MultiProtocol uses
-TCP and UDP. Select a compatible standalone profile for streaming, SSE,
+TCP and UDP. Use `ReadListenerV1Info()` to check the bound address, port,
+transports and the protocols currently accepting requests.
+Select a compatible standalone profile for streaming, SSE,
 WebSocket, mTLS or live credential reload.
 [Protocol selection and wire checks](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/README.md)
+
+To set a service limit, pass a configured listener to the existing
+`HttpService` constructor. For example,
+`listener.WithLimits(new HttpLimits { MaxResponseBodyBytes = 8UL * 1024 * 1024 })`
+returns a new listener that requests an 8 MiB limit per buffered response.
+`BufferedBodyPolicy.MaxBodyBytes` applies to incoming requests on a route.
+
+Omitted or zero fields use Core defaults. After creation, use
+`service.ReadLimits()` to inspect the values Core accepted, including
+`MaxActiveRequests` and `DrainTimeoutMilliseconds`. Invalid combinations
+can fail at creation. Changing these limits requires a new service.
+
+For gzip on a standalone listener, use
+`listener.WithOptions(new ServiceOptions { Compression = new CompressionOptions() })`.
+Core checks the response and the client's accepted encodings. Call
+`ReadServiceInfo()` to inspect the selected event loops and I/O support.
+Use `ReadHealth()` for the latest snapshot or `ProbeLiveness(1000)` to wait
+up to 1,000 milliseconds for Core to acknowledge a probe.
 
 ### Handler swap and route updates
 
@@ -167,8 +188,18 @@ selected for its dispatch. Later dispatch follows the accepted replacement.
 The listener, app host and selected profile determine the available controls.
 [Handler swap and hot reload](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/guides/handler-swap-and-hot-reload.md)
 
-Optional monitoring is off by default. Reserve its bounds at startup and
-read the effective configuration through the connector's inspection API.
+For structural changes, take the identity from `ReadRoutes()` and call
+`PublishRoutes` with a new activation ID and the complete route list.
+Retry an unresolved publication with the same ID and declarations.
+Check the retirement result before releasing an old handler.
+
+Monitoring is off by default. Pass `MonitorOptions` at startup to reserve
+events and notification capacity. Inspect the accepted configuration with
+`ReadMonitorConfig()`. On a standalone listener, use `ApplyMonitorPolicy`
+with the current generation to change collection within the reservation.
+`ReadMonitorEvents` returns a page after a sequence number. Check the oldest
+sequence for gaps. `WaitMonitor` supports one waiter per service. Dispose
+interrupts the wait before releasing the native service.
 
 ### Choose an HTTP version
 
@@ -264,7 +295,7 @@ WebSockets, mTLS or TLS rotation.
 | Push server events | Start with `StartServerSentEvents` |
 | Serve a WebSocket | Enable `HttpRoute.WebSocket` and read connection events with `TakeWebSocket` |
 | Serve files | Configure `StaticMount` for assets or use `RespondFile` with a `FileAuthority` for a file chosen by a handler |
-| Read counters | Configure `MonitorOptions` and call `ReadMonitor` |
+| Read counters | Use `ReadMonitor` for a summary and `ReadMonitorDetails` for failures and latency buckets |
 | Replace a handler | Use `BufferedHandler.SwapHandler` for application dispatch or `RebindHandler` for a supported standalone route |
 | Call an upstream service | Configure `OutboundOptions`; submit with `SubmitOutbound`, read the terminal result with `TakeOutbound`, and request cancellation with `CancelOutbound` |
 

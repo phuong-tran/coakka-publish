@@ -41,7 +41,7 @@ product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/
 
 ## Install and quickstart
 
-### Install 2.3.2
+### Install 2.5.1
 
 Use [Swift 6.0 or a compatible newer toolchain](https://www.swift.org/install/).
 The package can be consumed with Swift Package Manager (SwiftPM) on the
@@ -54,7 +54,7 @@ a native application, including the Windows C/C++ build tools when applicable.
 | Linux | x86-64 and ARM64 | glibc 2.28 or newer |
 | Windows | x64 and ARM64 | Use a toolchain for the application architecture |
 
-Use the exact `2.3.2` package version. The
+Use the exact `2.5.1` package version. The
 [GitHub Releases page](https://github.com/phuong-tran/coakka-http-runtime-swift/releases)
 provides release notes, package archives and `SHA256SUMS`.
 SwiftPM resolves the versioned Git tag; it does not need a separate Core
@@ -77,7 +77,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git",
-            exact: "2.3.2"
+            exact: "2.5.1"
         ),
     ],
     targets: [
@@ -197,16 +197,16 @@ instructions when building inside WSL2.
 
 ### Read the version
 
-In `2.3.2`, `2.3` is the Core generation and the final `2` is the
-second Swift connector revision on that generation. This revision updates
-the package documentation. It uses the same Core SDK `2.3.0` as 2.3.1
-with C ABI 10. [Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
+In `2.5.1`, `2.5` identifies the Core generation and the final `1`
+identifies the first Swift revision for that generation. This release
+bundles SDK `2.5.0` with C ABI 10.
+[Version and SDK compatibility](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/docs/versions.md)
 
-Use Swift 6.0 or a compatible later toolchain. See the [install table](#install-232) for the five supported native targets.
+Use Swift 6.0 or a compatible later toolchain. See the [install table](#install-251) for the five supported native targets.
 
 ## Upgrade or migrate
 
-Update the exact SwiftPM version to `2.3.2` and run `swift package resolve`.
+Update the exact SwiftPM version to `2.5.1` and run `swift package resolve`.
 Keep the `CoAkkaHttp` product and import. Rebuild the application and run
 its protocol smoke tests. [Swift changelog](https://github.com/phuong-tran/coakka-http-runtime-swift/blob/HEAD/CHANGELOG.md)
 
@@ -235,8 +235,50 @@ selected for its dispatch. Later dispatch follows the accepted replacement.
 The listener, app host and selected profile determine the available controls.
 [Handler swap and hot reload](https://github.com/phuong-tran/coakka-publish/blob/main/docs/coakka-http-runtime/guides/handler-swap-and-hot-reload.md)
 
-Optional monitoring is off by default. Reserve its bounds at startup and
-read the effective configuration through the connector's inspection API.
+### Configure a service and inspect its state
+
+Use `HttpService.inspectRuntime()` before creating a service to check
+runtime support. A running service reports its actual selection through
+`readServiceInfo()`. Pass startup limits to the initializer and use
+`readLimits()` to read the values accepted by Core.
+
+```swift
+import CoAkkaHttp
+
+var limits = HttpLimits()
+limits.maxRequestBodyBytes = 1_048_576
+limits.maxResponseBodyBytes = 2_097_152
+let service = try HttpService(
+    listener: .standalone(address: "127.0.0.1"),
+    routes: [HttpRoute(routeID: 1, bindingID: 1, method: "GET", pattern: "/hello")],
+    limits: limits,
+    options: ServiceOptions(compression: CompressionOptions())
+)
+let accepted = try service.readLimits()
+print(accepted.maxResponseBodyBytes)
+try service.close()
+```
+
+This standalone example prints `2097152`. Omit compression to leave
+gzip off. `connectionTimeoutBatchSize` counts connections checked in one
+timeout batch. Leave it at zero for Core to select a value. Changing
+limits, compression or inspection settings requires a new service.
+
+Monitoring is off by default. Use `MonitorOptions` at startup to reserve
+event capacity and optional signal support. Read `readMonitorConfig()`
+and pass its generation to `applyMonitorPolicy(expectedGeneration:policy:)`.
+Check the effective policy in the outcome. Read bounded pages with
+`readMonitorEvents(afterSequence:maximumEvents:)` and check the oldest
+sequence for overwritten events. A signal wakes one waiter per service.
+`readHealth()` returns a snapshot. `probeLiveness(timeoutMilliseconds:)`
+asks Core to acknowledge a probe.
+
+For standalone route updates, use `readRoutes()` and pass the returned
+identity to `publishRoutes(activationID:expected:routes:)`. Check the
+publication result and request retirement separately. Application
+callbacks and sessions have independent lifetimes. Use one reader per
+request, monitor and outbound stream. `close()` interrupts waiting readers
+and waits for them to release their borrowed data before releasing Core.
 
 ### Choose an HTTP version
 
