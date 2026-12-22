@@ -10,8 +10,10 @@ and [Runtime](docs/coakka-runtime/releases/README.md).
   for Linux ARM64 or macOS ARM64. The [walkthrough](coakka-http-runtime/inspect/walkthrough.md)
   uses a Node.js 2.5.1 service.
 - [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md) now selects
-  SDK 2.5.0. The installed contract matrix includes consecutive HTTP/2 and
-  HTTP/3 uploads after cancellation and independently selectable event orders.
+  SDK 2.5.0. The Linux and Windows x64 test downloads and the Linux sanitizer
+  checks use the [same SDK and checksums](coakka-http-runtime/docs/release-2.5.1.md#download-checksums).
+  The installed contract matrix includes consecutive HTTP/2 and HTTP/3 uploads
+  after cancellation and independently selectable event orders.
 
 ## HTTP Runtime 2.5.1 — 2026-12-22
 

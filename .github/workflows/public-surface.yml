@@ -72,10 +72,10 @@ jobs:
         include:
           - runner: ubuntu-latest
             platform: linux-x86_64
-            sdk_sha256: 81d493d6acec4ad144ad344924d04907d9a0c52c1394f508e0cecfcb28a31488
+            sdk_sha256: 5ec2ae9c9dfd8e9950cb453294342ebd1d1a2ab59b680fd50747435365f42cb1
           - runner: windows-latest
             platform: windows-x86_64
-            sdk_sha256: 8608d0774340d287d5e126b2e8660ff9f7d64fa2d1237db6798439c9ea05800b
+            sdk_sha256: e1afcda061702d27338f588dc927738b9ffc8bbdd1d51290f7fe62f93b79c09f
     steps:
       - name: Check out artifacts
         uses: actions/checkout@v6
@@ -91,8 +91,8 @@ jobs:
         run: |
           set -euo pipefail
           bash coakka-http-runtime/scripts/verify-http-runtime-test-source.sh
-          release=https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.3.1
-          archive=coakka-http-runtime-native-2.3.0-${{ matrix.platform }}.tar.gz
+          release=https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.5.1
+          archive=coakka-http-runtime-native-2.5.0-${{ matrix.platform }}.tar.gz
           mkdir -p build/http-download build/http-package
           curl --proto '=https' --tlsv1.2 --fail --location --retry 3 \
             --silent --show-error --output "build/http-download/$archive" "$release/$archive"
@@ -146,13 +146,13 @@ jobs:
         run: |
           set -euo pipefail
           bash coakka-http-runtime/scripts/verify-http-runtime-test-source.sh
-          release=https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.3.1
-          archive=coakka-http-runtime-native-2.3.0-linux-x86_64.tar.gz
+          release=https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.5.1
+          archive=coakka-http-runtime-native-2.5.0-linux-x86_64.tar.gz
           mkdir -p build/http-download build/http-package
           curl --proto '=https' --tlsv1.2 --fail --location --retry 3 \
             --silent --show-error --output "build/http-download/$archive" "$release/$archive"
           printf '%s  %s\n' \
-            '81d493d6acec4ad144ad344924d04907d9a0c52c1394f508e0cecfcb28a31488' \
+            '5ec2ae9c9dfd8e9950cb453294342ebd1d1a2ab59b680fd50747435365f42cb1' \
             "build/http-download/$archive" | sha256sum --check --strict
           tar -xzf "build/http-download/$archive" -C build/http-package
 
