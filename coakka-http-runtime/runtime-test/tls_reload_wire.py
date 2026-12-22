@@ -9,6 +9,7 @@ import subprocess
 from threading import Event
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 
 
 def pending_handshake(port, directory, identity, transition, pending, resume):
@@ -17,49 +18,83 @@ def pending_handshake(port, directory, identity, transition, pending, resume):
     context.load_cert_chain(str(Path(directory) / f"{identity}-cert.pem"),
                             str(Path(directory) / f"{identity}-key.pem"))
     context.set_alpn_protocols(["h2"])
+    incoming = ssl.MemoryBIO()
+    outgoing = ssl.MemoryBIO()
+    tls = context.wrap_bio(incoming, outgoing, server_hostname="127.0.0.1")
     with socket.create_connection(("127.0.0.1", port), timeout=4) as peer:
-        with context.wrap_socket(peer, server_hostname="127.0.0.1",
-                                 do_handshake_on_connect=False) as tls:
-            local_port = tls.getsockname()[1]
-            tls.setblocking(False)
-            try:
-                tls.do_handshake()
-            except ssl.SSLWantReadError:
-                pending.put(local_port)
-            else:
-                raise AssertionError("expected handshake to wait for the server")
+        local_port = peer.getsockname()[1]
+        # Separate the initial write from the first read. A fast loopback
+        # server can finish a nonblocking SSLSocket handshake in one call.
+        try:
+            tls.do_handshake()
+        except ssl.SSLWantReadError:
+            hello = outgoing.read()
+            if not hello:
+                raise AssertionError("missing initial TLS flight")
+            peer.sendall(hello)
+        else:
+            raise AssertionError("handshake completed without peer input")
+        pending.put(local_port)
+        if not resume.wait(timeout=5):
+            raise TimeoutError(f"rotation did not release handshake on port {local_port}")
 
-            if not resume.wait(timeout=5):
-                raise TimeoutError(f"rotation did not release handshake on port {local_port}")
-            tls.settimeout(4)
-            try:
-                tls.do_handshake()
-                if tls.selected_alpn_protocol() != "h2":
-                    raise AssertionError("auxiliary peer did not negotiate HTTP/2")
-                # A TLS 1.3 peer may receive its authentication alert after
-                # do_handshake returns. Try a bounded read on this same socket.
-                tls.settimeout(0.2)
+        def drive(operation, timeout):
+            deadline = monotonic() + timeout
+            while True:
                 try:
-                    if tls.recv(1):
-                        return local_port, "HTTP/2 data"
-                except socket.timeout:
-                    return local_port, "no alert before read deadline"
-                return local_port, "closed"
-            except ssl.SSLError as error:
-                # Some SSL providers report a retired socket as a syscall
-                # error instead of a Python connection error.
-                if transition == "drain" and error.errno == ssl.SSL_ERROR_SYSCALL:
-                    return local_port, "TLS transport closed during drain"
-                if error.reason not in {"TLSV1_ALERT_UNKNOWN_CA", "UNEXPECTED_EOF_WHILE_READING"}:
-                    raise
-                return local_port, error.reason
-            except ConnectionError as error:
-                # A handshake already in progress can be retired by drain.
-                return local_port, type(error).__name__
+                    result = operation()
+                except ssl.SSLWantReadError:
+                    need_read = True
+                else:
+                    need_read = False
+                if outgoing.pending:
+                    peer.settimeout(remaining(deadline))
+                    peer.sendall(outgoing.read())
+                if not need_read:
+                    return result
+                peer.settimeout(remaining(deadline))
+                block = peer.recv(16384)
+                if block:
+                    incoming.write(block)
+                else:
+                    incoming.write_eof()
+
+        try:
+            drive(tls.do_handshake, 4)
+            if tls.selected_alpn_protocol() != "h2":
+                raise AssertionError("auxiliary peer did not negotiate HTTP/2")
+            # TLS 1.3 can report an authentication alert after handshake.
+            try:
+                if drive(lambda: tls.read(1), 0.2):
+                    return local_port, "HTTP/2 data"
+            except socket.timeout:
+                return local_port, "no alert before read deadline"
+            return local_port, "closed"
+        except ssl.SSLError as error:
+            if transition == "drain" and error.errno == ssl.SSL_ERROR_SYSCALL:
+                return local_port, "TLS transport closed during drain"
+            if error.reason not in {"TLSV1_ALERT_UNKNOWN_CA", "UNEXPECTED_EOF_WHILE_READING"}:
+                raise
+            return local_port, error.reason
+        except ConnectionError as error:
+            return local_port, type(error).__name__
+
+
+def remaining(deadline):
+    seconds = deadline - monotonic()
+    if seconds <= 0:
+        raise socket.timeout("TLS peer deadline reached")
+    return seconds
+
+
+def signal_failure(future, pending):
+    error = future.exception()
+    if error is not None:
+        pending.put(error)
 
 
 def rotate_during_handshakes(command, transition, port, directory):
-    pending = Queue()
+    pending = Queue(maxsize=8)
     resume = Event()
     # Each auxiliary TLS socket stays on its own native thread. The held
     # HTTP/2 exchange is owned by a separate curl process.
@@ -69,10 +104,19 @@ def rotate_during_handshakes(command, transition, port, directory):
                            transition, pending, resume)
             for identity in ("a", "b", "a", "b")
         ]
+        for handshake in handshakes:
+            handshake.add_done_callback(lambda future: signal_failure(future, pending))
         try:
-            ports = {pending.get(timeout=5) for _ in handshakes}
+            ports = set()
+            deadline = monotonic() + 5
+            for _ in handshakes:
+                ready = pending.get(timeout=remaining(deadline))
+                if isinstance(ready, BaseException):
+                    raise ready
+                ports.add(ready)
             if len(ports) != len(handshakes):
                 raise AssertionError("auxiliary handshakes must use distinct sockets")
+            print(f"{transition}: four initial flights sent on ports {sorted(ports)}")
             command(transition)
         finally:
             resume.set()
@@ -97,7 +141,7 @@ def exercise(fixture, curl, protocol, security, directory):
 
             def request(trust, client=None, transition=None, reject=False):
                 args = [curl, "-q", "--silent", "--show-error", "--noproxy", "*",
-                        "--max-time", "4", "--cacert", f"{trust}-root.pem",
+                        "--max-time", "12", "--cacert", f"{trust}-root.pem",
                         "--write-out", "\\n%{http_version} %{http_code}",
                         {"1.1": "--http1.1", "2": "--http2",
                          "3": "--http3-only"}[protocol]]
@@ -113,10 +157,27 @@ def exercise(fixture, curl, protocol, security, directory):
                         if not reject:
                             command("hold")
                             if transition is not None:
-                                if protocol == "2" and security == "mtls":
+                                if protocol == "2" and security == "mtls" and transition != "bad-key":
                                     rotate_during_handshakes(command, transition, port, directory)
                                 else:
                                     command(transition)
+                            if transition in ("bad-key", "keep"):
+                                # A new process forces a new connection, including QUIC.
+                                identity = "b" if transition == "keep" else "a"
+                                other = [arg.replace("a-root.pem", identity + "-root.pem")
+                                         .replace("a-cert.pem", identity + "-cert.pem")
+                                         .replace("a-key.pem", identity + "-key.pem")
+                                         for arg in args]
+                                with subprocess.Popen(other, cwd=directory, stdout=subprocess.PIPE,
+                                                      stderr=subprocess.PIPE, text=True) as fresh:
+                                    try:
+                                        command("overlap")
+                                        reply, detail = fresh.communicate(timeout=5)
+                                        if fresh.returncode or reply != f"new-handshake\n{protocol} 200":
+                                            raise AssertionError((transition, reply, detail))
+                                    finally:
+                                        if fresh.poll() is None:
+                                            fresh.kill()
                             command("respond")
                         output, error = peer.communicate(timeout=6)
                         expected = f"rotation-ok\n{protocol} 200"
@@ -147,6 +208,7 @@ def exercise(fixture, curl, protocol, security, directory):
             command("bad-key")
             if mutual:
                 command("bad-trust")
+            request("a", a, transition="bad-key")
             request("a", a, transition="keep")
             request("a", b, reject=True)
             if mutual:
@@ -171,7 +233,7 @@ def main():
     parser.add_argument("protocol", choices=("1.1", "2", "3"))
     parser.add_argument("security", choices=("tls", "mtls"))
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="coakka-tls-reload-") as directory:
+    with TemporaryDirectory(prefix="coakka-tls-reload-", dir=Path.cwd()) as directory:
         exercise(str(args.fixture.resolve()), str(args.curl.resolve()),
                  args.protocol, args.security, directory)
 

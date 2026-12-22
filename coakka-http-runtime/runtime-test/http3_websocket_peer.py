@@ -27,6 +27,8 @@ RESET_SIGNALS = {
     "reset-pre-accept-stop": "STOP_SENDING",
     "reset-pre-accept-fin": "FIN",
     "reset-pending-write": "STOP_SENDING",
+    "reset-pending-write-reuse-http": "STOP_SENDING",
+    "reset-pending-write-reuse-ws": "STOP_SENDING",
     "reset-pending-write-stream": "RESET_STREAM",
     "reset-pending-write-fin": "FIN",
 }
@@ -281,11 +283,11 @@ async def exercise(args, mode):
             await process.wait()
 
 
-async def check_live_sibling(peer, process, sibling):
+async def check_live_sibling(peer, process, sibling, expected=8):
     peer.send(sibling, 1, b"still-live")
     assert await peer.body(sibling, 12) == b"\x81\x0astill-live"
     ordinary = await peer.headers("/plain", False)
-    assert ordinary == 8
+    assert ordinary == expected
     assert await peer.body(ordinary, 8, fin=True) == b"ordinary"
     peer.send(sibling, 8, struct.pack("!H", 1000), end=True)
     assert await peer.body(sibling, 4, fin=True) == b"\x88\x02\x03\xe8"
@@ -348,6 +350,21 @@ async def exercise_websocket(peer, process, mode):
             assert await read_line(process) == "HELD"
         send_reset_signal(peer, a, mode)
         assert await read_line(process) == "A_CLOSED"
+        if "-reuse-" in mode:
+            async def ordinary_after():
+                stream = await peer.headers("/plain", False)
+                assert await peer.body(stream, 8, fin=True) == b"ordinary"
+
+            if mode.endswith("-http"):
+                await ordinary_after()
+            fresh = await peer.headers("/a")
+            assert await peer.body(fresh, 7) == b"\x81\x05fresh"
+            if mode.endswith("-ws"):
+                await ordinary_after()
+            peer.send(fresh, 8, struct.pack("!H", 1000), end=True)
+            assert await peer.body(fresh, 4, fin=True) == b"\x88\x02\x03\xe8"
+            await check_live_sibling(peer, process, b, expected=16)
+            return
         await check_live_sibling(peer, process, b)
     else:
         peer.send(a, 1, b"held")

@@ -10,15 +10,20 @@ The [shared test helpers](test_support.c) show how the tests release borrowed
 data and handle a failed close.
 
 The suite uses the public C interface from `<coakka/http/host.h>`.
-The default is CoAkka HTTP Runtime SDK `2.3.0` with C ABI 10.
+The default is CoAkka HTTP Runtime SDK `2.5.0` with C ABI 10.
+The default build runs 16 tests on macOS and Linux. Enable the
+[contract matrix](#installed-abi-contract-matrix) for additional wire tests.
 
 [CoAkka ecosystem](https://github.com/phuong-tran/coakka-publish#choose-your-product) · [GitHub Sponsors](https://github.com/sponsors/phuong-tran)
 
 ## Build and run
 
-Choose the SDK for your host from the [native SDK catalog](../native/README.md).
-Compare the archive hash with its release checksum. Extract the archive,
-then run these commands from the root of your `coakka-publish` checkout.
+Download the native archive for your operating system and CPU from
+[the v2.5.1 release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1). Use the
+[SDK 2.5.0 checksums](../docs/release-2.5.1.md#download-checksums) to
+verify the archive. This suite uses C and C++ directly. Extract the archive
+into an empty directory. Set `CMAKE_PREFIX_PATH` to the directory that
+contains `include/` and `lib/`. Run these commands from the root of your `coakka-publish` checkout.
 
 ```sh
 cmake -S coakka-http-runtime/runtime-test -B build/http-tests \
@@ -28,7 +33,7 @@ cmake --build build/http-tests --config Release --parallel
 ctest --test-dir build/http-tests -C Release --output-on-failure
 ```
 
-CMake requires SDK version 2.3.0 exactly by default. Set
+CMake requires SDK version 2.5.0 exactly by default. Set
 `COAKKA_HTTP_TEST_SDK_VERSION` explicitly to exercise another supported SDK
 and use a separate build directory. Record the archive and loaded library
 hashes with the results so they identify the build you exercised.
@@ -38,7 +43,7 @@ manifest detects source drift; it is not a publisher signature.
 ## Installed ABI contract matrix
 
 Use `COAKKA_HTTP_TEST_CONTRACT_MATRIX=ON` for the complete loopback suite in
-this checkout. It requires SDK 2.3.0 or later, Python 3.11 or later with
+this checkout. Use SDK 2.5.0, Python 3.11 or later with
 `h2==4.3.0` and `aioquic==1.3.0`, and a curl with both HTTP/2 and HTTP/3.
 Provide an absolute path to a fixture certificate, its key and the issuing
 CA. The certificate must cover `localhost` and `127.0.0.1`. Use fresh
@@ -78,7 +83,7 @@ ca="$cert"
 
 ```sh
 cmake -S "$test_source" -B "$test_build" \
-  -DCMAKE_PREFIX_PATH="$sdk" -DCOAKKA_HTTP_TEST_SDK_VERSION=2.3.0 \
+  -DCMAKE_PREFIX_PATH="$sdk" -DCOAKKA_HTTP_TEST_SDK_VERSION=2.5.0 \
   -DCOAKKA_HTTP_TEST_CONTRACT_MATRIX=ON -DCOAKKA_HTTP_TEST_CURL="$curl_h3" \
   -DPython3_EXECUTABLE="$test_python" \
   -DCOAKKA_HTTP_TEST_CERTIFICATE="$cert" -DCOAKKA_HTTP_TEST_PRIVATE_KEY="$key" \
@@ -115,6 +120,26 @@ The Linux `*_URING` options add checks that require Core to report effective
 `io_uring`. The optional LAN address adds outbound coverage outside loopback.
 Per-language installed packages, OS floors, fault injection, extended load,
 soak, Inspect, and package metadata still need their own evidence.
+
+### Consecutive uploads and event ordering
+
+With the matrix configured above, run the C11 and C++20 upload checks
+and the separately selectable transition cases.
+
+```sh
+ctest --test-dir "$test_build" -C Release --no-tests=error --stop-on-failure \
+  -R '^http_host_upload_readmission_' --output-on-failure
+ctest --test-dir "$test_build" -C Release --no-tests=error --stop-on-failure \
+  -R '^http_host_transition_' --output-on-failure
+```
+
+The [upload peer](upload_readmission_wire.py) cancels an upload and starts
+another on the same connection. The 24 cases vary HTTP/2 or HTTP/3, C or C++,
+polling or waiting, and the timing of the second request. The second upload
+must finish without a third request to trigger progress. The [transition
+driver](transition_wire.py) exercises 226 wire cases selected by the
+[CTest registration](transition_tests.cmake) from the [order table](transition_orders.csv).
+Use `ctest -L N02` in that build directory for the N02 group.
 
 ### Buffered response capacity
 
@@ -182,7 +207,7 @@ that a new service can bind the same UDP port.
 
 ## Check the HTTP versions an endpoint serves
 
-Use SDK 2.3.0 for this exercise. The probe also accepts another SDK with
+Use SDK 2.5.0 for this exercise. The probe also accepts another SDK with
 shared-listener support when checking an earlier release.
 Install Python 3.8 or later and choose a curl whose
 `--version` lists both HTTP2 and HTTP3. In the configure command above, set

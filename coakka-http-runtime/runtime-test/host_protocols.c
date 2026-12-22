@@ -3,18 +3,24 @@
 
 #include <string.h>
 
-enum { response_limit = 1024 };
+enum {
+  response_limit = 1024,
+  small_request_limit = 16384,
+  larger_response_limit = small_request_limit + 1
+};
 
-static int respond_at_capacity(test_service_t *owner) {
-  uint8_t bytes[response_limit + 1U];
-  memset(bytes, 'a', sizeof(bytes));
+static int respond_at_capacity(test_service_t *owner, uint32_t limit) {
+  uint8_t bytes[larger_response_limit + 1U];
+  if (limit > larger_response_limit)
+    return 0;
+  memset(bytes, 'a', limit + 1U);
 
   const coakka_http_host_exchange_t exchange = owner->event.exchange;
   coakka_http_host_response_t response;
   coakka_http_host_response_init(&response);
   response.status_code = 200U;
   response.body.data = bytes;
-  response.body.size = sizeof(bytes);
+  response.body.size = limit + 1U;
 
   // Refusal leaves the exchange available for another response submission.
   // The request event lease is independent of the response and is released
@@ -22,7 +28,7 @@ static int respond_at_capacity(test_service_t *owner) {
   if (coakka_http_host_respond(owner->service, exchange, &response) !=
       COAKKA_HTTP_HOST_CAPACITY_EXHAUSTED)
     return 0;
-  response.body.size = response_limit;
+  response.body.size = limit;
   return coakka_http_host_respond(owner->service, exchange, &response) ==
          COAKKA_HTTP_HOST_OK;
 }
@@ -56,7 +62,15 @@ int main(int argc, char **argv) {
   int ok = 1;
   int cleanup_ok = 1;
   int mixed;
-  const int capacity = argc == 3 && strcmp(argv[2], "capacity") == 0;
+  const int small_request =
+      argc == 3 && strcmp(argv[2], "capacity-small-request") == 0;
+  const int equal_limits =
+      argc == 3 && strcmp(argv[2], "capacity-equal") == 0;
+  const int capacity = small_request || equal_limits ||
+                       (argc == 3 && strcmp(argv[2], "capacity") == 0);
+  uint32_t reply_limit = response_limit;
+  if (small_request || equal_limits)
+    reply_limit = small_request ? larger_response_limit : small_request_limit;
   if (argc != 2 && !capacity)
     return 1;
   coakka_http_host_configuration_init(&config);
@@ -80,7 +94,9 @@ int main(int argc, char **argv) {
   TEST_CHECK(test_write_material(root, test_tls_root_a, &root_created));
   config.bind_address = test_text("127.0.0.1");
   if (capacity)
-    config.limits.max_response_body_bytes = response_limit;
+    config.limits.max_response_body_bytes = reply_limit;
+  if (small_request || equal_limits)
+    config.limits.max_request_body_bytes = small_request_limit;
   config.security = COAKKA_HTTP_HOST_SECURITY_TLS;
   config.credential_generation = 1U;
   config.credential_id = test_text("protocol-test");
@@ -119,6 +135,18 @@ int main(int argc, char **argv) {
                    COAKKA_HTTP_HOST_OK &&
                port != 0U);
   }
+  if (capacity) {
+    /* A smaller response cap alone cannot detect an engine validating
+     * outgoing bytes against the accepted inbound limit. */
+    coakka_http_host_limits_t limits;
+    coakka_http_host_limits_init(&limits);
+    TEST_CHECK(coakka_http_host_service_limits(owner.service, &limits) ==
+               COAKKA_HTTP_HOST_OK);
+    TEST_CHECK(limits.max_response_body_bytes == reply_limit);
+    TEST_CHECK((small_request || equal_limits)
+                   ? limits.max_request_body_bytes == small_request_limit
+                   : limits.max_request_body_bytes > response_limit);
+  }
   /* V1 publishes its confirmed startup admission set. ABI 10 standalone
    * startup does not expose a comparable per-listener protocol snapshot. */
   (void)printf("{\"port\":%u,\"admitting_protocols\":%s}\n", (unsigned)port,
@@ -133,7 +161,7 @@ int main(int argc, char **argv) {
                owner.event.handler_binding_id == route.handler_binding_id);
     const coakka_http_host_exchange_t exchange = owner.event.exchange;
     TEST_CHECK(capacity && i < requests
-                   ? respond_at_capacity(&owner)
+                   ? respond_at_capacity(&owner, reply_limit)
                    : test_respond(&owner, 200U, "protocol-ok"));
     TEST_CHECK(test_release(&owner));
     if (capacity)

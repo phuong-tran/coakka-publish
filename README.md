@@ -58,7 +58,7 @@ Both packages can serve HTTP/1.1, HTTP/2 and HTTP/3 on a shared TLS port.
 
 - [CoAkka Runtime Core 3.4](coakka-runtime/native/README.md) and
   [Runtime Test](coakka-runtime/coakka-runtime-test/README.md)
-- [CoAkka HTTP Runtime SDK 2.3.0](coakka-http-runtime/native/README.md) and [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md)
+- [Standalone HTTP examples on SDK 2.3.0](coakka-http-runtime/native/README.md) and [HTTP Runtime Test on SDK 2.5.0](coakka-http-runtime/runtime-test/README.md)
 - [Product layout and legacy locations](docs/common/product-layout.md)
 
 ## Try the Node–Python web demo

@@ -4,84 +4,29 @@ Inspect is a standalone, Swagger-like browser for local development. Connect
 it to an inspection-enabled service to browse declared routes, send a real
 request and export an OpenAPI 3.0.3 document.
 
-This walkthrough uses the standalone Inspect **2.0.1** macOS ARM64 archive and
-the **2.0.1** Node.js connector. The native consumer tests below use the
-**2.0.1** SDK. Run the commands from a checkout of
+Use Inspect **2.5.0** for macOS ARM64 and the **2.5.1** Node.js connector.
+The [SDK tests](#build-and-test-against-the-native-sdk) use **2.5.0**.
+Run the commands from a checkout of
 [coakka-publish](https://github.com/phuong-tran/coakka-publish).
 
 ![Inspect connected to the local demo service with a documented GET /hello route](assets/macos-inspect-routes.png)
 
 ## Start a documented service
 
-Use Node.js and npm on macOS ARM64. The screenshots show the same workflow in the earlier Inspect release. In the first terminal, create a fresh
-directory for the demo, install the connector and generate a local bearer file.
-
-```sh
-PUBLISH="$PWD"
-WORK="$(mktemp -d)"
-cd "$WORK"
-npm install coakka-http-runtime-node@2.0.1
-(umask 077; openssl rand -hex 32 | tr -d '\n' > inspect.token)
-printf 'Demo directory: %s\n' "$WORK"
-```
-
-Save the following as `inspect-demo.mjs` in that directory.
-
-```js
-import { resolve } from "node:path";
-import { ApiSchemaKind, Builder, Response, RouteApiMetadata } from "coakka-http-runtime-node";
-
-const bearerFile = process.argv[2];
-if (!bearerFile) throw new Error("Pass the path to the inspection bearer file");
-
-const apiMetadata = new RouteApiMetadata({
-  operationId: "hello.read",
-  summary: "Read a greeting",
-  responses: [{
-    status: 200,
-    description: "Greeting returned",
-    content: [{ mediaType: "text/plain", schema: { kind: ApiSchemaKind.STRING } }],
-  }],
-});
-
-const service = new Builder()
-  .listen("127.0.0.1", 9000)
-  .inspection({
-    runtimeInstanceId: 1n,
-    runtimeGeneration: 1n,
-    bearerFile: resolve(bearerFile),
-    allowPlaintextLoopback: true,
-  })
-  .get("/hello", () => Response.text("hello"), { apiMetadata })
-  .start();
-
-try {
-  console.log(`Service ready at http://127.0.0.1:${service.port}/hello`);
-  await new Promise((done) => {
-    process.once("SIGINT", done);
-    process.once("SIGTERM", done);
-  });
-} finally {
-  await service.close();
-}
-```
-
-```sh
-node inspect-demo.mjs "$WORK/inspect.token"
-```
-
-The service binds to `127.0.0.1:9000`. Keep this terminal running. Use the
-bearer file only for this local demo and keep both listeners on loopback.
+Use the [Node.js 2.5.1 sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md#start-the-sample-service)
+to start a loopback service with `GET /hello`. Set `WORK` to the absolute
+path of the sample directory containing `inspect.token`. Keep the
+service running while you use Inspect.
 
 ## Connect, send a request and export OpenAPI
 
 In a second terminal, set `PUBLISH` to the absolute checkout path and `WORK`
-to the demo directory printed above. Verify the macOS archive, then start
+to the sample directory. Verify the macOS archive, then start
 Inspect with the same bearer file.
 
 ```sh
-ARCHIVE=coakka-http-runtime-inspect-2.0.1-macos-aarch64.tar.gz
-ARCHIVES="$PUBLISH/coakka-http-runtime/inspect/releases/2.0.1"
+ARCHIVE=coakka-http-runtime-inspect-2.5.0-macos-aarch64.tar.gz
+ARCHIVES="$PUBLISH/coakka-http-runtime/inspect/releases/2.5.0"
 (cd "$ARCHIVES" && grep "  $ARCHIVE\$" SHA256SUMS | shasum -a 256 -c)
 mkdir "$WORK/inspect"
 tar -xzf "$ARCHIVES/$ARCHIVE" -C "$WORK/inspect"
@@ -99,32 +44,11 @@ tar -xzf "$ARCHIVES/$ARCHIVE" -C "$WORK/inspect"
 
 If connection fails, check that the target is running on port 9000 and that
 both processes read the same bearer file. Stop both processes with Ctrl-C
-and remove the demo directory when finished.
+and delete the generated `inspect.token` file when finished.
 
 ## Build and test against the native SDK
 
-Install CMake and a matching Apple compiler and linker. Set `PUBLISH`
-to the absolute path of your `coakka-publish` checkout. The test source is
-in that checkout. Use a fresh build
-directory on a writable volume. The archive filename below is the one listed
-in the [2.0.1 SDK downloads](../native/releases/2.0.1/).
-
-```sh
-BUILD_ROOT=/absolute/path/to/a/writable/build-directory
-SDK_ARCHIVES="$PUBLISH/coakka-http-runtime/native/releases/2.0.1"
-SDK_ARCHIVE=coakka-http-runtime-native-2.0.1-macos-aarch64.tar.gz
-(cd "$SDK_ARCHIVES" && grep "  $SDK_ARCHIVE\$" SHA256SUMS | shasum -a 256 -c)
-mkdir -p "$BUILD_ROOT/sdk"
-tar -xzf "$SDK_ARCHIVES/$SDK_ARCHIVE" -C "$BUILD_ROOT/sdk"
-cmake -S "$PUBLISH/coakka-http-runtime/runtime-test" -B "$BUILD_ROOT/http-tests" \
-  -DCMAKE_PREFIX_PATH="$BUILD_ROOT/sdk" \
-  -DCMAKE_OSX_SYSROOT="$(xcrun --sdk macosx --show-sdk-path)" \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build "$BUILD_ROOT/http-tests" --config Release --parallel
-ctest --test-dir "$BUILD_ROOT/http-tests" -C Release --output-on-failure
-```
-
-The macOS ARM64 run passed **14/14 default tests** against SDK 2.0.1.
-If CMake reports a linker error about the macOS SDK, confirm that `xcode-select -p`
-and `xcrun --sdk macosx --show-sdk-path` refer to the same toolchain, then configure
-in a fresh build directory.
+Follow the [installed C and C++ test guide](../runtime-test/README.md#build-and-run)
+with SDK 2.5.0. These tests run a separate native application and do not
+require the browser service. The default suite passed 16/16 cases on
+macOS ARM64 and on a Raspberry Pi 5.

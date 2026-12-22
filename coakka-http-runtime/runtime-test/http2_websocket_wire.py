@@ -75,6 +75,7 @@ class Peer:
         self.connection = H2Connection(H2Configuration(header_encoding="utf-8"))
         self.headers = {}
         self.bodies = defaultdict(bytearray)
+        self.held = None
         self.ended = set()
         self.resets = {}
         self.goaway = []
@@ -146,6 +147,8 @@ class Peer:
                         self.headers[event.stream_id] = dict(event.headers)
                     elif isinstance(event, DataReceived):
                         self.bodies[event.stream_id].extend(event.data)
+                        if event.stream_id == self.held:
+                            continue
                         self.connection.acknowledge_received_data(
                             event.flow_controlled_length, event.stream_id,
                         )
@@ -180,8 +183,43 @@ def exercise(host, mode):
             assert peer.headers[unflagged][":status"] == "404"
         host.command("publish")
         host.command("check-refusal")
+        if mode.startswith("reuse-"):
+            peer.connection.update_settings({SettingCodes.INITIAL_WINDOW_SIZE: 4096})
+            peer.flush()
         first = peer.open_websocket(host, 0)
-        if mode == "multiplex":
+        if mode.startswith("reuse-"):
+            sibling = peer.open_websocket(host, 1)
+            peer.held = first
+            host.command("queue 0")
+            peer.until(lambda: len(peer.bodies[first]) >= 4096)
+            assert len(peer.bodies[first]) == 4096 and first not in peer.ended
+            peer.reset(first)
+            host.command("closed 0 1006")
+
+            def ordinary_after():
+                ordinary = peer.request("/check", websocket=False)
+                host.command("respond")
+                peer.until(lambda: ordinary in peer.ended)
+                assert peer.bodies[ordinary] == b"sibling"
+
+            if mode == "reuse-http":
+                ordinary_after()
+            fresh = peer.open_websocket(host, 2)
+            host.command("stale 0")
+            for stream, index in [(fresh, 2), (sibling, 1)]:
+                peer.websocket(stream, 1, b"hello")
+                host.command(f"echo {index}")
+                peer.until(lambda: len(peer.bodies[stream]) >= 7)
+                assert peer.bodies[stream] == b"\x81\x05world"
+            if mode == "reuse-ws":
+                ordinary_after()
+            for stream, index in [(fresh, 2), (sibling, 1)]:
+                peer.websocket(stream, 8, b"\x03\xe8", end=True)
+                peer.until(lambda: stream in peer.ended)
+                assert peer.bodies[stream] == b"\x81\x05world\x88\x02\x03\xe8"
+                host.command(f"closed {index} 1000")
+            host.command("empty")
+        elif mode == "multiplex":
             second = peer.open_websocket(host, 1)
             peer.websocket(first, 1, b"hello")
             host.command("hold 0")
@@ -269,7 +307,7 @@ def exercise(host, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("server", type=Path)
-    parser.add_argument("mode", choices=["off", "multiplex", "graceful", "expired", "shutdown"])
+    parser.add_argument("mode", choices=["off", "multiplex", "reuse-http", "reuse-ws", "graceful", "expired", "shutdown"])
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="h2-ws-", dir=Path.cwd()) as directory:
         host = Host(str(args.server.resolve()), directory, args.mode)

@@ -8,6 +8,7 @@ from pathlib import Path
 import socket
 import ssl
 import subprocess
+import time
 from tempfile import TemporaryDirectory
 
 
@@ -20,22 +21,33 @@ def first_port(address, explicit):
         return probe.getsockname()[1]
 
 
-def reply(peer):
-    peer.sendall(b"GET /relisten HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+def reply(peer, split):
+    if split is None:
+        expected = b"relisten-ok"
+        peer.sendall(b"GET /relisten HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+    else:
+        expected = b"done"
+        wire = b"POST /body HTTP/1.1\r\nHost: local\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        if split:
+            # A peer controls writes. The parser test forces the actual read boundaries.
+            peer.sendall(wire[:split])
+            time.sleep(0.1)
+        peer.sendall(wire[split:])
     response = bytearray()
     while data := peer.recv(4096):
         response.extend(data)
         if len(response) > 16384:
             raise RuntimeError("Test response exceeded its byte bound")
     head, boundary, body = response.partition(b"\r\n\r\n")
-    if not head.startswith(b"HTTP/1.1 200 ") or not boundary or body != b"relisten-ok":
+    if not head.startswith(b"HTTP/1.1 200 ") or not boundary or body != expected:
         raise RuntimeError(f"Unexpected response: {response!r}")
 
 
-def request(address, port, security, directory):
+def request(address, port, security, directory, split=None):
     with socket.create_connection((address, port), timeout=6) as transport:
         if security == "plain":
-            reply(transport)
+            reply(transport, split)
             return
         context = ssl.create_default_context(cafile=str(directory / "root.pem"))
         context.set_alpn_protocols(["http/1.1"])
@@ -45,7 +57,7 @@ def request(address, port, security, directory):
             negotiated = peer.selected_alpn_protocol()
             if negotiated not in (None, "http/1.1"):
                 raise RuntimeError(f"Negotiated the wrong ALPN: {negotiated!r}")
-            reply(peer)
+            reply(peer, split)
 
 
 def check_closed(address, port):
@@ -77,7 +89,10 @@ def exercise(fixture, address, security, initial, traffic):
                 if marker != "READY" or not number.isdecimal() or not 0 < int(number) <= 65535:
                     raise RuntimeError(f"Unexpected ready line: {marker} {number}")
                 port = int(number)
-                if traffic == "request":
+                if traffic == "split":
+                    for offset in (0, 4, 50, 73):
+                        request(address, port, security, directory, offset)
+                elif traffic == "request":
                     request(address, port, security, directory)
                 advance()
                 if receive() != "CLOSED":
@@ -109,7 +124,7 @@ def main():
     parser.add_argument("address", choices=("127.0.0.1", "::1"))
     parser.add_argument("security", choices=("plain", "tls", "mtls"))
     parser.add_argument("initial", choices=("ephemeral", "fixed"))
-    parser.add_argument("traffic", choices=("request", "idle"))
+    parser.add_argument("traffic", choices=("request", "idle", "split"))
     args = parser.parse_args()
     exercise(args.fixture.resolve(strict=True), args.address, args.security, args.initial, args.traffic)
 

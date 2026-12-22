@@ -178,6 +178,20 @@ int main(int argc, char **argv) {
                        owner.service, &retained) == COAKKA_HTTP_HOST_OK);
         retain = 0;
       }
+    } else if (strcmp(command, "queue") == 0) {
+      static const uint8_t payload[16384] = {0};
+      const coakka_http_host_bytes_t binary = {payload, sizeof(payload)};
+      TEST_CHECK(fields == 2 && argument < 16U);
+      TEST_CHECK(
+          coakka_http_host_send_websocket(owner.service, sessions[argument],
+                                          COAKKA_HTTP_HOST_WEBSOCKET_BINARY,
+                                          binary) == COAKKA_HTTP_HOST_OK);
+    } else if (strcmp(command, "stale") == 0) {
+      TEST_CHECK(fields == 2 && argument < 16U);
+      TEST_CHECK(coakka_http_host_send_websocket(
+                     owner.service, sessions[argument],
+                     COAKKA_HTTP_HOST_WEBSOCKET_TEXT,
+                     test_text("late")) != COAKKA_HTTP_HOST_OK);
     } else if (strcmp(command, "reset-held") == 0) {
       TEST_CHECK(fields == 2 && argument < 16U);
       TEST_CHECK(retain && test_bytes_equal(retained.data, "hello"));

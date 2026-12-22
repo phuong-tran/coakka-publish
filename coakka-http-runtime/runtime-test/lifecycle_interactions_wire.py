@@ -12,7 +12,7 @@ import tempfile
 from h2.config import H2Configuration
 from h2.connection import H2Connection
 from h2.errors import ErrorCodes
-from h2.events import DataReceived, ResponseReceived, SettingsAcknowledged, StreamEnded, StreamReset
+from h2.events import PingAckReceived, DataReceived, ResponseReceived, SettingsAcknowledged, StreamEnded, StreamReset
 from h2.settings import SettingCodes
 from h2.frame_buffer import FrameBuffer
 from hyperframe.frame import GoAwayFrame
@@ -54,6 +54,7 @@ class Http2Peer:
         self.frames = FrameBuffer()
         self.frames.max_frame_size = 16384
         self.goaway = None
+        self.barrier_ack = None
 
     async def flush(self):
         self.writer.write(self.http.data_to_send())
@@ -77,6 +78,8 @@ class Http2Peer:
 
     def accept(self, frame):
         for event in self.http.receive_data(frame.serialize()):
+            if isinstance(event, PingAckReceived):
+                self.barrier_ack = event.ping_data
             if isinstance(event, SettingsAcknowledged):
                 self.settings_pending -= 1
             if isinstance(event, (ResponseReceived, DataReceived, StreamEnded, StreamReset)):

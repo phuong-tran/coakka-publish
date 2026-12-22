@@ -88,8 +88,8 @@ The app remains responsible for validation, serialization and authorization.
 
 Attach route metadata to the route declaration when building the service.
 The route metadata describes the handler's inputs and outputs. A
-[runnable Node.js 2.3.2 example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
-shows route metadata and authenticated inspection with Inspect 2.3.0.
+[runnable Node.js 2.5.1 example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/inspect/README.md)
+shows route metadata and authenticated inspection with Inspect 2.5.0.
 
 | Connector | Route declaration |
 | --- | --- |
@@ -102,8 +102,8 @@ shows route metadata and authenticated inspection with Inspect 2.3.0.
 Check your connector's release guide for its inspection capabilities.
 Connecting Inspect requires a target that explicitly enables its authenticated
 read endpoint. See the [Inspect installation and connection guide](../../../coakka-http-runtime/inspect/README.md). The
-[2.0.1 walkthrough](../../../coakka-http-runtime/inspect/walkthrough.md)
-retains the previous version's example and images.
+[walkthrough](../../../coakka-http-runtime/inspect/walkthrough.md)
+shows how to try the route and verify the exported document.
 
 
 ## OpenAPI projection

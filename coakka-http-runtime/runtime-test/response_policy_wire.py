@@ -105,12 +105,18 @@ def sse_headers(headers):
             f"Missing SSE content type: {headers}")
 
 
-async def slow_sse_h1(port, control, expire):
+async def slow_sse_h1(port, control, expire, renew):
     async with h1_stream(port) as slow, h1_stream(port) as sibling:
         await slow.request(b"/stream")
         await slow.prefix(b"data: slow-first\n\n")
+        if renew:
+            await control.pressure("fill", expect_write=True)
+            size = int((await slow.reader.readline()).strip(), 16)
+            require(size > 16 and (await slow.reader.readexactly(16)).startswith(b"data: aaa"),
+                    "Missing partial event")
         slow.writer.transport.pause_reading()
-        await control.pressure("fill", expect_write=True)
+        if not renew:
+            await control.pressure("fill", expect_write=True)
         await sibling.request(b"/events")
         await sibling.prefix(SIBLING_FIRST)
         require((await get_response(None, port, b"/ordinary"))[::2] == (b"200", b"ordinary-ok"),
@@ -134,7 +140,7 @@ async def sse_prefix(peer, stream, expected):
             not response.ended and not response.reset, f"SSE did not send a live prefix: {response}")
 
 
-async def slow_sse_multiplexed(peer, protocol, port, control):
+async def slow_sse_multiplexed(peer, protocol, port, control, renew):
     slow = await peer.request(b"/stream")
     await sse_prefix(peer, slow, b"data: slow-first\n\n")
     await control.pressure("fill", expect_write=True)
@@ -146,6 +152,10 @@ async def slow_sse_multiplexed(peer, protocol, port, control):
     pending = peer.responses[slow]
     require(not pending.ended and not pending.reset and len(pending.body) <= 1024,
             f"The held stream exceeded its credit or retired early: {len(pending.body)}")
+    if renew:
+        await peer.until(lambda: len(pending.body) > 48)
+        require(pending.body.startswith(b"data: slow-first\n\ndata: aaaa")
+                and not pending.body.endswith(b"\n\n"), "Missing split event")
     await control.pressure("bound")
     if protocol == "3":
         # End the response direction of a request that already sent FIN.
@@ -171,14 +181,18 @@ async def gzip_fallback(peer, port):
         status, headers, payload = await get_response(peer, port, path, request_headers)
         require(status == expected_status, f"{path!r} returned HTTP status {status!r}")
         if status == b"204":
-            require(headers.get(b"content-length", b"0") == b"0", f"204 length: {headers}")
+            # RFC 9110 §8.6 forbids even a zero length on 204.
+            require(b"content-length" not in headers, f"204 length: {headers}")
+            require(b"transfer-encoding" not in headers, f"204 transfer coding: {headers}")
         elif peer is None or b"content-length" in headers:
             require(headers.get(b"content-length") == str(len(payload)).encode(),
                     f"Content-Length does not describe {len(payload)} received bytes: {headers}")
-        if encoded:
-            require(headers.get(b"content-encoding") == b"gzip", f"Expected gzip: {headers}")
+        if path == b"/gzip":
+            # This route selects by Accept-Encoding, including identity.
             vary = {part.strip() for part in headers.get(b"vary", b"").lower().split(b",")}
             require(b"accept-encoding" in vary, f"Missing Accept-Encoding in Vary: {headers}")
+        if encoded:
+            require(headers.get(b"content-encoding") == b"gzip", f"Expected gzip: {headers}")
             require(gzip.decompress(payload) == expected_body, "Gzip bytes do not decode to the response")
         else:
             require(b"content-encoding" not in headers and payload == expected_body,
@@ -226,11 +240,18 @@ async def exercise(args):
         ready = re.fullmatch(r"READY (\d+) ABI 10", await control.read())
         require(ready is not None, "Missing installed ABI 10 readiness")
         port = int(ready[1])
+        renew = args.mode == "sse-reuse"
+        fresh = b"id: new\ndata: fresh\n\n"
         if args.protocol == "1.1":
             if args.mode == "gzip":
                 await gzip_fallback(None, port)
             else:
-                await slow_sse_h1(port, control, args.mode == "write-timeout")
+                await slow_sse_h1(port, control, args.mode == "write-timeout", renew)
+                if renew:
+                    await control.expect("RETIRED")
+                    async with h1_stream(port) as subscription:
+                        await subscription.request(b"/stream")
+                        await subscription.finish(fresh)
         else:
             if args.protocol == "3":
                 from lifecycle_http3_peer import h3_peer
@@ -244,9 +265,14 @@ async def exercise(args):
                 if args.mode == "gzip":
                     await gzip_fallback(peer, port)
                 else:
-                    await slow_sse_multiplexed(peer, args.protocol, port, control)
+                    await slow_sse_multiplexed(peer, args.protocol, port, control, renew)
+                    if renew:
+                        await control.expect("RETIRED")
+                        stream = await peer.request(b"/stream")
+                        await peer.verify(stream, fresh)
+                        sse_headers(peer.responses[stream].headers)
 
-        terminals = {"gzip": 5, "sse-pressure": 3, "write-timeout": 4}
+        terminals = {"gzip": 5, "sse-pressure": 3, "sse-reuse": 4, "write-timeout": 4}
         await control.expect(f"TERMINALS {terminals[args.mode]}")
         await control.send("close")
         await control.expect("REOPENED")
@@ -261,7 +287,7 @@ async def exercise(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consumer", type=Path)
-    parser.add_argument("mode", choices=("gzip", "sse-pressure", "write-timeout"))
+    parser.add_argument("mode", choices=("gzip", "sse-pressure", "sse-reuse", "write-timeout"))
     parser.add_argument("protocol", choices=("1.1", "2", "3"))
     for option in ("certificate", "key", "ca"):
         parser.add_argument(option, type=Path)

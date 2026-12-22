@@ -25,12 +25,18 @@ def probe(curl, directory, url, version, body="protocol-ok"):
     return f"HTTP/{version}"
 
 
-def check_endpoint(fixture, curl, profile, capacity):
+def check_endpoint(fixture, curl, profile, mode=None):
+    capacity = mode is not None
+    response_limit = {
+        "capacity": 1024,
+        "capacity-equal": 16384,
+        "capacity-small-request": 16385,
+    }.get(mode)
     versions = list(FLAGS) if profile == "mixed" else [profile]
     with tempfile.TemporaryDirectory(prefix="http-protocols-", dir=Path.cwd()) as work:
         command = [fixture, profile]
         if capacity:
-            command.append("capacity")
+            command.append(mode)
         with subprocess.Popen(
             command, cwd=work, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True,
@@ -38,14 +44,14 @@ def check_endpoint(fixture, curl, profile, capacity):
             try:
                 line = pool.submit(server.stdout.readline, 160).result(timeout=10)
                 ready = json.loads(line)
-                port = ready["port"]
+                port = ready.get("port")
                 if type(port) is not int or not 0 < port <= 65535:
-                    raise RuntimeError(f"Fixture did not publish a valid port: {port!r}")
+                    raise RuntimeError(f"Fixture did not publish a valid port: {ready!r}")
                 url = f"https://127.0.0.1:{port}/protocol"
                 if capacity:
                     # Read each response to completion before opening the next
                     # exchange, so terminal accounting has one unambiguous owner.
-                    observed = [probe(curl, work, url, version, "a" * 1024)
+                    observed = [probe(curl, work, url, version, "a" * response_limit)
                                 for version in versions]
                     for version in versions:
                         probe(curl, work, url, version)
@@ -63,7 +69,9 @@ def check_endpoint(fixture, curl, profile, capacity):
                 if profile == "mixed":
                     report["admitting_protocols"] = ready["admitting_protocols"]
                 if capacity:
-                    report["response_limit_bytes"] = 1024
+                    report["response_limit_bytes"] = response_limit
+                    if mode != "capacity":
+                        report["request_limit_bytes"] = 16384
                     report["passed_followup_requests"] = len(versions)
                 return report
             finally:
@@ -79,8 +87,15 @@ def main():
     parser.add_argument("profile", choices=[*FLAGS, "mixed"])
     parser.add_argument("--capacity", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(check_endpoint(args.fixture.resolve(strict=True),
-                                    args.curl.resolve(strict=True), args.profile, args.capacity)))
+    fixture = args.fixture.resolve(strict=True)
+    curl = args.curl.resolve(strict=True)
+    report = check_endpoint(fixture, curl, args.profile, "capacity" if args.capacity else None)
+    if args.capacity:
+        report["equal_limits"] = check_endpoint(fixture, curl, args.profile, "capacity-equal")
+        report["smaller_request"] = check_endpoint(
+            fixture, curl, args.profile, "capacity-small-request"
+        )
+    print(json.dumps(report))
 
 
 if __name__ == "__main__":

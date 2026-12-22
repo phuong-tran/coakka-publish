@@ -5,7 +5,7 @@ include(CTest)
 
 # Override only when explicitly qualifying a different complete SDK. Header,
 # metadata and binary must come from the same admitted package prefix.
-set(COAKKA_HTTP_TEST_SDK_VERSION "2.3.0" CACHE STRING "Exact installed SDK version")
+set(COAKKA_HTTP_TEST_SDK_VERSION "2.5.0" CACHE STRING "Exact installed SDK version")
 find_package(CoAkkaHttpHost ${COAKKA_HTTP_TEST_SDK_VERSION} EXACT REQUIRED CONFIG)
 find_package(Threads REQUIRED)
 option(COAKKA_HTTP_TEST_FUZZ "Build the optional Clang libFuzzer fixture seam" OFF)
@@ -205,7 +205,7 @@ if(COAKKA_HTTP_TEST_HTTP1_EPHEMERAL_RELISTEN)
         set(address "::1")
       endif()
       foreach(security IN ITEMS plain tls mtls)
-        foreach(scenario IN ITEMS ephemeral_request fixed_request ephemeral_idle)
+        foreach(scenario IN ITEMS ephemeral_request fixed_request ephemeral_idle ephemeral_split)
           string(REPLACE "_" ";" inputs "${scenario}")
           set(name "${target}_${family}_${security}_${scenario}")
           add_test(NAME "${name}" COMMAND "${Python3_EXECUTABLE}" -B
@@ -263,7 +263,7 @@ if(COAKKA_HTTP_TEST_HTTP2_WEBSOCKET)
   add_executable(http_host_http2_websocket host_http2_websocket.c)
   target_link_libraries(http_host_http2_websocket PRIVATE http_test_support)
   configure_test_target(http_host_http2_websocket)
-  foreach(mode IN ITEMS off multiplex graceful expired shutdown)
+  foreach(mode IN ITEMS off multiplex reuse-http reuse-ws graceful expired shutdown)
     add_test(NAME http_host_http2_websocket_${mode}
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/http2_websocket_wire.py"
         $<TARGET_FILE:http_host_http2_websocket> ${mode})
@@ -288,6 +288,7 @@ if(COAKKA_HTTP_TEST_HTTP3_WEBSOCKET)
   configure_test_target(http_host_http3_websocket)
   foreach(mode IN ITEMS ordinary ordinary-with-ws reset-stream reset-stop reset-fin
       reset-pre-accept reset-pre-accept-stop reset-pre-accept-fin
+      reset-pending-write-reuse-http reset-pending-write-reuse-ws
       reset-pending-write reset-pending-write-stream reset-pending-write-fin
       complete expired aborted shutdown)
     add_test(NAME http_host_http3_websocket_${mode}
@@ -391,6 +392,33 @@ if(COAKKA_HTTP_TEST_LIFECYCLE_INTERACTIONS)
       endforeach()
     endforeach()
   endforeach()
+  # A buffered sibling does not open a request stream, so the reconnect
+  # control above cannot cover two immediately consecutive streamed POSTs.
+  configure_file(host_upload_readmission.c host_upload_readmission.cc COPYONLY)
+  add_executable(http_host_upload_readmission_c host_upload_readmission.c)
+  add_executable(http_host_upload_readmission_cpp "${CMAKE_CURRENT_BINARY_DIR}/host_upload_readmission.cc")
+  foreach(language IN ITEMS c cpp)
+    set(target "http_host_upload_readmission_${language}")
+    target_include_directories("${target}" PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries("${target}" PRIVATE http_test_support)
+    configure_test_target("${target}")
+    foreach(protocol IN ITEMS 2 3)
+      foreach(reader IN ITEMS poll wait)
+        foreach(order IN ITEMS before-read immediate after-return)
+          set(case "${target}_h${protocol}_${reader}_${order}")
+          add_test(NAME "${case}"
+            COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/upload_readmission_wire.py"
+              $<TARGET_FILE:${target}> "${COAKKA_HTTP_TEST_CERTIFICATE}"
+              "${COAKKA_HTTP_TEST_PRIVATE_KEY}" "${h2_upload_reconnect_ca}"
+              "${protocol}" "${reader}" "${order}")
+          set_tests_properties("${case}" PROPERTIES TIMEOUT 30)
+        endforeach()
+      endforeach()
+    endforeach()
+  endforeach()
+  if(NOT COAKKA_HTTP_TEST_SDK_VERSION VERSION_LESS "2.4.0")
+    include(transition_tests.cmake)
+  endif()
   add_executable(http_host_lifecycle_interactions host_lifecycle_interactions.c)
   target_link_libraries(http_host_lifecycle_interactions PRIVATE http_test_support)
   configure_test_target(http_host_lifecycle_interactions)
@@ -538,7 +566,7 @@ if(COAKKA_HTTP_TEST_RESPONSE_POLICY)
   target_link_libraries(http_host_response_policy PRIVATE http_test_support)
   configure_test_target(http_host_response_policy)
   foreach(profile IN ITEMS 1.1 2 3)
-    set(modes sse-pressure gzip)
+    set(modes sse-pressure sse-reuse gzip)
     if(profile STREQUAL "1.1")
       list(APPEND modes write-timeout)
     endif()
@@ -655,6 +683,14 @@ if(COAKKA_HTTP_TEST_RELEASE)
         "${COAKKA_HTTP_TEST_PRIVATE_KEY}" "${CMAKE_CURRENT_BINARY_DIR}"
         $<TARGET_FILE:http_host_files_standalone>)
     set_tests_properties(http_host_files_http${version} PROPERTIES TIMEOUT 75)
+    if(TARGET http_host_transition)
+      add_test(NAME http_host_transition_E10_${version}
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/range_followup.py"
+          $<TARGET_FILE:http_host_files_standalone> "${COAKKA_HTTP_TEST_CERTIFICATE}"
+          "${COAKKA_HTTP_TEST_PRIVATE_KEY}" "${h2_upload_reconnect_ca}"
+          "${CMAKE_CURRENT_BINARY_DIR}" "${version}")
+      set_tests_properties(http_host_transition_E10_${version} PROPERTIES TIMEOUT 135)
+    endif()
   endforeach()
   if(COAKKA_HTTP_TEST_HTTP3_FILE_DRAIN)
     execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import aioquic"
@@ -669,12 +705,29 @@ if(COAKKA_HTTP_TEST_RELEASE)
     if(NOT EXISTS "${file_drain_ca}" OR IS_DIRECTORY "${file_drain_ca}")
       message(FATAL_ERROR "HTTP/3 file drain requires a loopback trust file")
     endif()
-    foreach(mode IN ITEMS ack expire sibling)
-      add_test(NAME http_host_files_http3_drain_${mode}
-        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/files_drain_wire.py"
-          "${mode}" "${COAKKA_HTTP_TEST_CERTIFICATE}" "${COAKKA_HTTP_TEST_PRIVATE_KEY}"
-          "${CMAKE_CURRENT_BINARY_DIR}" $<TARGET_FILE:http_host_files_standalone> "${file_drain_ca}")
-      set_tests_properties(http_host_files_http3_drain_${mode} PROPERTIES TIMEOUT 25)
+    # The same consumer source drives the C11 and C++20 installed headers.
+    set(files_cpp "${CMAKE_CURRENT_BINARY_DIR}/host_files_standalone.cc")
+    configure_file(host_files_standalone.c "${files_cpp}" COPYONLY)
+    add_executable(http_host_files_standalone_cpp "${files_cpp}")
+    target_include_directories(http_host_files_standalone_cpp PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_features(http_host_files_standalone_cpp PRIVATE cxx_std_20)
+    target_link_libraries(http_host_files_standalone_cpp PRIVATE http_test_support)
+    configure_test_target(http_host_files_standalone_cpp)
+    add_test(NAME http_host_files_http3_cpp
+      COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/files_wire.py"
+        3 "${COAKKA_HTTP_TEST_CURL}" "${COAKKA_HTTP_TEST_CERTIFICATE}"
+        "${COAKKA_HTTP_TEST_PRIVATE_KEY}" "${CMAKE_CURRENT_BINARY_DIR}"
+        $<TARGET_FILE:http_host_files_standalone_cpp>)
+    set_tests_properties(http_host_files_http3_cpp PROPERTIES TIMEOUT 75)
+    foreach(suffix IN ITEMS "" "_cpp")
+      foreach(mode IN ITEMS ack expire sibling)
+        set(drain_test "http_host_files_http3_drain_${mode}${suffix}")
+        add_test(NAME "${drain_test}"
+          COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/files_drain_wire.py"
+            "${mode}" "${COAKKA_HTTP_TEST_CERTIFICATE}" "${COAKKA_HTTP_TEST_PRIVATE_KEY}"
+            "${CMAKE_CURRENT_BINARY_DIR}" $<TARGET_FILE:http_host_files_standalone${suffix}> "${file_drain_ca}")
+        set_tests_properties("${drain_test}" PROPERTIES TIMEOUT 25)
+      endforeach()
     endforeach()
   endif()
 endif()

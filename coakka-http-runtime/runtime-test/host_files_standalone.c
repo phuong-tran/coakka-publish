@@ -1,4 +1,10 @@
+#if defined(__cplusplus)
+extern "C" {
+#endif
 #include "test_support.h"
+#if defined(__cplusplus)
+}
+#endif
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +23,8 @@ cleanup:
 }
 
 /* The file reply supplies an authority and a path, never file bytes. */
-static int reply_file(test_service_t *owner, coakka_http_host_exchange_t exchange) {
+static int reply_file(test_service_t *owner, coakka_http_host_exchange_t exchange,
+                      const char *path) {
   int ok = 1;
   coakka_http_host_file_response_t response;
   coakka_http_host_header_t header = {test_text("cache-control"),
@@ -27,7 +34,7 @@ static int reply_file(test_service_t *owner, coakka_http_host_exchange_t exchang
   response.head.headers = &header;
   response.head.header_count = 1U;
   response.authority_id = 82U;
-  response.encoded_path = test_text("/asset.txt");
+  response.encoded_path = test_text(path);
   TEST_CHECK(coakka_http_host_respond_file(owner->service, exchange,
                                            &response) == COAKKA_HTTP_HOST_OK);
   TEST_CHECK(test_take(owner, 5000U) == COAKKA_HTTP_HOST_OK);
@@ -39,10 +46,12 @@ cleanup:
 }
 
 int main(int argc, char **argv) {
-  const int controlled = argc == 6 && strcmp(argv[1], "3") == 0;
+  const int follow = argc == 6 && (strcmp(argv[5], "--range") == 0 ||
+                                   strcmp(argv[5], "--fallback") == 0);
+  const int controlled = !follow && argc == 6 && strcmp(argv[1], "3") == 0;
   const int sibling = controlled && strcmp(argv[5], "--sibling") == 0;
   const int one_file = controlled && strcmp(argv[5], "--one-file") == 0;
-  if ((argc != 5 && !sibling && !one_file) ||
+  if ((argc != 5 && !follow && !sibling && !one_file) ||
       coakka_http_host_abi_version() != 10U)
     return EXIT_FAILURE;
   test_service_t owner;
@@ -56,13 +65,16 @@ int main(int argc, char **argv) {
     config.protocol = strcmp(argv[1], "2") == 0
                           ? COAKKA_HTTP_HOST_PROTOCOL_HTTP_2
                           : COAKKA_HTTP_HOST_PROTOCOL_HTTP_3;
+  } else {
+    return EXIT_FAILURE;
+  }
+  if (strcmp(argv[1], "1.1") != 0 ||
+      (follow && strcmp(argv[5], "--fallback") == 0)) {
     config.security = COAKKA_HTTP_HOST_SECURITY_TLS;
     config.credential_id = test_text("files-wire-fixture");
     config.credential_generation = 1U;
     config.certificate_chain_file = test_text(argv[2]);
     config.private_key_file = test_text(argv[3]);
-  } else {
-    return EXIT_FAILURE;
   }
 
   coakka_http_host_static_mount_t mount;
@@ -80,7 +92,7 @@ int main(int argc, char **argv) {
   authority.authority_id = 82U;
   authority.root_path = test_text(argv[4]);
   authority.max_active_files = 1U;
-  authority.max_file_bytes = 65536U;
+  authority.max_file_bytes = follow ? 8388608U : 65536U;
   config.file_authorities = &authority;
   config.file_authority_count = 1U;
 
@@ -99,6 +111,19 @@ int main(int argc, char **argv) {
   uint32_t drained = 0U;
   uint64_t drain_start = 0U;
   uint64_t drain_end = 0U;
+  // Multiplexed TLS has no plain sendfile variant. Use the static mount as
+  // the normal control and the one-file authority as the fallback fixture.
+  const int static_first =
+      follow && strcmp(argv[1], "1.1") != 0 && strcmp(argv[5], "--range") == 0;
+  const unsigned file_count = static_first || controlled ? 1U
+                              : follow                   ? 2U
+                                                         : 4U;
+  coakka_http_host_exchange_t held = {0U, 0U};
+  coakka_http_host_status_t drain_status;
+  coakka_http_host_status_t next;
+  int complete;
+  int expired;
+  const char *outcome;
   if (!test_platform_open())
     return EXIT_FAILURE;
   TEST_CHECK(test_service_open(&owner, &config, routes, 2U));
@@ -111,19 +136,20 @@ int main(int argc, char **argv) {
   TEST_CHECK(test_take(&owner, 0U) == COAKKA_HTTP_HOST_TIMEOUT);
   (void)puts("STATIC");
   (void)fflush(stdout);
-  const unsigned file_count = controlled ? 1U : 4U;
-  coakka_http_host_exchange_t held = {0};
   for (unsigned index = 0U; index < file_count; ++index) {
     coakka_http_host_exchange_t exchange;
     TEST_CHECK(fgets(command, sizeof(command), stdin) != NULL &&
-               strcmp(command, "file\n") == 0);
+               (strcmp(command, "file\n") == 0 ||
+                (follow && (static_first || index == 1U) &&
+                 strcmp(command, "other\n") == 0)));
     TEST_CHECK(take_file(&owner, &exchange));
     if (sibling) {
       (void)puts("ADMITTED");
       (void)fflush(stdout);
       TEST_CHECK(take_file(&owner, &held));
     }
-    TEST_CHECK(reply_file(&owner, exchange));
+    TEST_CHECK(reply_file(&owner, exchange,
+                          strcmp(command, "other\n") == 0 ? "/other.txt" : "/asset.txt"));
     (void)puts("SENT");
     (void)fflush(stdout);
   }
@@ -143,31 +169,34 @@ int main(int argc, char **argv) {
                drained == COAKKA_HTTP_HOST_DRAIN_PENDING);
     (void)puts("PENDING");
     (void)fflush(stdout);
-    TEST_CHECK(reply_file(&owner, held));
+    TEST_CHECK(reply_file(&owner, held, "/asset.txt"));
     (void)puts("SIBLING");
     (void)fflush(stdout);
   }
   /* Some HTTP/3 clients exit after reading the file, with the final
    * transport ACK still outstanding. The Core outcome must be terminal. */
-  const coakka_http_host_status_t drain_status =
+  drain_status =
       coakka_http_host_service_wait_drained(owner.service, 5000U, &drained);
   TEST_CHECK(test_now_ms(&drain_end));
-  const int complete = drain_status == COAKKA_HTTP_HOST_OK &&
-                       drained == COAKKA_HTTP_HOST_DRAIN_COMPLETE;
-  const int expired = drain_status == COAKKA_HTTP_HOST_TIMEOUT &&
-                      drained == COAKKA_HTTP_HOST_DRAIN_EXPIRED;
-  const char *outcome = complete ? "COMPLETE" : (expired ? "EXPIRED" : "UNEXPECTED");
+  complete = drain_status == COAKKA_HTTP_HOST_OK &&
+             drained == COAKKA_HTTP_HOST_DRAIN_COMPLETE;
+  expired = drain_status == COAKKA_HTTP_HOST_TIMEOUT &&
+            drained == COAKKA_HTTP_HOST_DRAIN_EXPIRED;
+  outcome =
+      complete ? "COMPLETE" : (expired ? "EXPIRED" : "UNEXPECTED");
   (void)printf("DRAIN %s %llu ms\n", outcome,
                (unsigned long long)(drain_end - drain_start));
   (void)fflush(stdout);
   TEST_CHECK(complete ||
-             (config.protocol == COAKKA_HTTP_HOST_PROTOCOL_HTTP_3 && expired));
-  const coakka_http_host_status_t next = test_take(&owner, 0U);
-  TEST_CHECK(next == COAKKA_HTTP_HOST_TIMEOUT || next == COAKKA_HTTP_HOST_CLOSED);
+             (!follow && (config.protocol == COAKKA_HTTP_HOST_PROTOCOL_HTTP_3 &&
+                          expired)));
+  next = test_take(&owner, 0U);
+  TEST_CHECK(next == COAKKA_HTTP_HOST_TIMEOUT ||
+             next == COAKKA_HTTP_HOST_CLOSED);
   TEST_CHECK(coakka_http_host_service_stop(owner.service) ==
              COAKKA_HTTP_HOST_OK);
   TEST_CHECK(test_service_close(&owner));
-  if (config.protocol == COAKKA_HTTP_HOST_PROTOCOL_HTTP_3) {
+  if (follow || config.protocol == COAKKA_HTTP_HOST_PROTOCOL_HTTP_3) {
     config.port = port;
     TEST_CHECK(test_service_open(&owner, &config, routes, 2U));
     (void)printf("REBOUND %u\n", (unsigned)port);

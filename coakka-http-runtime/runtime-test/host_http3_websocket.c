@@ -147,7 +147,8 @@ static void check_live_sibling(coakka_http_host_service_t* service,
   barrier("WIRE_CLOSED\n");
 }
 
-static void check_reset(coakka_http_host_service_t* service, int pending_write) {
+static void check_reset(coakka_http_host_service_t* service, int pending_write,
+                        const char* mode) {
   const coakka_http_host_websocket_t a = accept_ws(service, "/a");
   const coakka_http_host_websocket_t b = accept_ws(service, "/b");
   if (pending_write) {
@@ -172,6 +173,23 @@ static void check_reset(coakka_http_host_service_t* service, int pending_write) 
           COAKKA_HTTP_HOST_OK);
   }
   marker("A_CLOSED");
+  if (strstr(mode, "-reuse-") != NULL) {
+    const int http_first = strstr(mode, "-reuse-http") != NULL;
+    if (http_first)
+      ordinary_response(service);
+    const coakka_http_host_websocket_t fresh = accept_ws(service, "/a");
+    CHECK(!same_session(fresh, a) && !same_session(fresh, b));
+    CHECK(coakka_http_host_send_websocket(service, a, COAKKA_HTTP_HOST_WEBSOCKET_TEXT,
+                                           bytes("late")) != COAKKA_HTTP_HOST_OK);
+    CHECK(coakka_http_host_send_websocket(service, fresh, COAKKA_HTTP_HOST_WEBSOCKET_TEXT,
+                                           bytes("fresh")) == COAKKA_HTTP_HOST_OK);
+    if (!http_first)
+      ordinary_response(service);
+    coakka_http_host_websocket_event_t closed =
+        websocket_event(service, COAKKA_HTTP_HOST_WEBSOCKET_CLOSE);
+    CHECK(same_session(closed.session, fresh) && closed.close_code == 1000U);
+    CHECK(coakka_http_host_release_websocket(service, &closed) == COAKKA_HTTP_HOST_OK);
+  }
   check_live_sibling(service, b);
 }
 
@@ -413,7 +431,7 @@ int main(int argc, char** argv) {
     const int pending_write =
         strncmp(argv[3], "reset-pending-write",
                 sizeof("reset-pending-write") - 1U) == 0;
-    check_reset(service, pending_write);
+    check_reset(service, pending_write, argv[3]);
   } else if (strcmp(argv[3], "shutdown") == 0) {
     check_shutdown(service);
   } else {

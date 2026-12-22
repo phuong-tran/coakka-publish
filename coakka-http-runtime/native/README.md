@@ -120,10 +120,11 @@ together; do not mix the earlier callback SDK with the focused host SDK.
 The current focused host contract is ABI10; a product version and an ABI
 revision are separate identifiers.
 
-The [coakka-http-runtime-test](../runtime-test/README.md) exercise the installed
+The [coakka-http-runtime-test suite](../runtime-test/README.md) defaults to
+[SDK 2.5.0](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1). It exercises the installed
 contract with real loopback I/O, borrowing, pressure, correlation, routing,
-streams, concurrency and execution facts. They are reviewable consumer source,
-not runtime implementation source. Product qualification separately covers
+streams, concurrency and execution facts. You can review the consumer source
+and build it against the installed SDK. Product qualification separately covers
 TLS/mTLS, HTTP/2, HTTP/3, static files, monitoring and runtime instrumentation.
 
 ## Targets and evidence policy

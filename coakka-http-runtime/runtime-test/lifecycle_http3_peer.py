@@ -19,6 +19,7 @@ class Response:
     body: bytearray = field(default_factory=bytearray)
     ended: bool = False
     reset: bool = False
+    reset_code: int | None = None
 
 
 class Http3Peer(QuicConnectionProtocol):
@@ -72,6 +73,7 @@ class Http3Peer(QuicConnectionProtocol):
             self.closed = event
         elif isinstance(event, StreamReset) and event.stream_id in self.responses:
             self.responses[event.stream_id].reset = True
+            self.responses[event.stream_id].reset_code = int(event.error_code)
         for message in self.http.handle_event(event):
             response = self.responses[message.stream_id]
             if isinstance(message, HeadersReceived):

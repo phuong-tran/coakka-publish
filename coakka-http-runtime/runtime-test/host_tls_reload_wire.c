@@ -123,6 +123,29 @@ int main(int argc, char **argv) {
       TEST_CHECK(test_next_request(&server));
       TEST_CHECK(test_bytes_equal(coakka_http_host_request_target(&server.event),
                                   "/tls"));
+    } else if (strcmp(command, "overlap\n") == 0) {
+      // E12. The old holder must still exist when a second handshake has
+      // completed. Keep both event objects at stable addresses until release.
+      TEST_CHECK(server.lease_live);
+      coakka_http_host_request_event_t fresh;
+      coakka_http_host_request_event_init(&fresh);
+      TEST_CHECK(coakka_http_host_take_request(server.service, 4000U, &fresh) ==
+                 COAKKA_HTTP_HOST_OK);
+      const int matches =
+          fresh.kind == COAKKA_HTTP_HOST_REQUEST &&
+          test_bytes_equal(coakka_http_host_request_target(&fresh), "/tls") &&
+          (fresh.exchange.slot != server.event.exchange.slot ||
+           fresh.exchange.generation != server.event.exchange.generation);
+      coakka_http_host_response_t response;
+      coakka_http_host_response_init(&response);
+      response.status_code = 200U;
+      response.body = test_text("new-handshake");
+      const int sent =
+          matches && coakka_http_host_respond(server.service, fresh.exchange,
+                                              &response) == COAKKA_HTTP_HOST_OK;
+      TEST_CHECK(coakka_http_host_release_request(server.service, &fresh) ==
+                 COAKKA_HTTP_HOST_OK);
+      TEST_CHECK(sent);
     } else if (strcmp(command, "respond\n") == 0) {
       TEST_CHECK(test_respond(&server, 200U, "rotation-ok"));
       TEST_CHECK(test_release(&server));

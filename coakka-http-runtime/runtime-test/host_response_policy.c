@@ -136,7 +136,7 @@ static int observed_write_timeout(test_service_t *owner,
   return timeouts == 1U;
 }
 
-static int serve_sse(test_service_t *owner, int expire) {
+static int serve_sse(test_service_t *owner, int expire, int renew) {
   int ok = 1;
   coakka_http_host_exchange_t slow = {0}, sibling = {0};
   char payload[pressure_data_bytes + 1];
@@ -177,7 +177,29 @@ static int serve_sse(test_service_t *owner, int expire) {
     TEST_CHECK(serve_ordinary(owner, slow));
   }
   TEST_CHECK(test_take(owner, 0U) == COAKKA_HTTP_HOST_TIMEOUT);
-  mark(expire ? "TERMINALS 4" : "TERMINALS 3");
+  if (renew) {
+    coakka_http_host_exchange_t fresh = {0};
+    coakka_http_host_sse_event_t event;
+    coakka_http_host_sse_event_init(&event);
+    event.has_id = 1U;
+    event.id = test_text("new");
+    event.data = test_text("fresh");
+    mark("RETIRED");
+    TEST_CHECK(take_path(owner, "/stream", fresh, &fresh));
+    TEST_CHECK(!same_exchange(fresh, slow));
+    TEST_CHECK(coakka_http_host_start_sse(owner->service, fresh, NULL, 0U) ==
+               COAKKA_HTTP_HOST_OK);
+    TEST_CHECK(
+        next_event(owner, COAKKA_HTTP_HOST_RESPONSE_WRITABLE, fresh, fresh));
+    TEST_CHECK(coakka_http_host_write_sse(owner->service, fresh, &event) ==
+               COAKKA_HTTP_HOST_OK);
+    TEST_CHECK(coakka_http_host_finish_response_stream(
+                   owner->service, fresh, NULL, 0U) == COAKKA_HTTP_HOST_OK);
+    TEST_CHECK(
+        next_event(owner, COAKKA_HTTP_HOST_REQUEST_TERMINAL, fresh, fresh));
+    TEST_CHECK(test_take(owner, 0U) == COAKKA_HTTP_HOST_TIMEOUT);
+  }
+  mark(expire || renew ? "TERMINALS 4" : "TERMINALS 3");
 cleanup:
   return ok;
 }
@@ -214,7 +236,8 @@ int main(int argc, char **argv) {
   if (argc != 6 || coakka_http_host_abi_version() != 10U)
     return EXIT_FAILURE;
   const int expire = strcmp(argv[1], "write-timeout") == 0;
-  const int sse = expire || strcmp(argv[1], "sse-pressure") == 0;
+  const int renew = strcmp(argv[1], "sse-reuse") == 0;
+  const int sse = expire || renew || strcmp(argv[1], "sse-pressure") == 0;
   const int http1 = strcmp(argv[2], "1.1") == 0;
   const int http2 = strcmp(argv[2], "2") == 0;
   const int http3 = strcmp(argv[2], "3") == 0;
@@ -276,7 +299,7 @@ int main(int argc, char **argv) {
              COAKKA_HTTP_HOST_OK && port != 0U);
   printf("READY %u ABI 10\n", (unsigned)port);
   fflush(stdout);
-  TEST_CHECK(sse ? serve_sse(&owner, expire) : serve_gzip(&owner));
+  TEST_CHECK(sse ? serve_sse(&owner, expire, renew) : serve_gzip(&owner));
   TEST_CHECK(next_command("close"));
   TEST_CHECK(coakka_http_host_service_begin_drain(owner.service) == COAKKA_HTTP_HOST_OK);
   coakka_http_host_drain_state_t state = COAKKA_HTTP_HOST_DRAIN_NOT_STARTED;

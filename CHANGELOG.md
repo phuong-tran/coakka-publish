@@ -4,6 +4,15 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## HTTP Runtime Inspect and native tests 2.5.0 — 2026-12-22
+
+- [Download Inspect 2.5.0](coakka-http-runtime/inspect/releases/2.5.0/README.md)
+  for Linux ARM64 or macOS ARM64. The [walkthrough](coakka-http-runtime/inspect/walkthrough.md)
+  uses a Node.js 2.5.1 service.
+- [HTTP Runtime Test](coakka-http-runtime/runtime-test/README.md) now selects
+  SDK 2.5.0. The installed contract matrix includes consecutive HTTP/2 and
+  HTTP/3 uploads after cancellation and independently selectable event orders.
+
 ## HTTP Runtime 2.5.1 — 2026-12-22
 
 - [Python, C#, Node.js, Bun, JVM and Go](docs/coakka-http-runtime/releases/2026-12-21-connectors-2.5.1.md)

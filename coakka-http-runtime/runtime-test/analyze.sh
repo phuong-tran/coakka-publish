@@ -18,7 +18,7 @@ sources=(host_runtime.c host_contract.c host_ownership.c host_pressure.c
          test_threads_posix.c fixture_wire_test.c fixture_wire_fuzz.c fixture_threads_test.c)
 if grep -q '^#define COAKKA_HTTP_HOST_MULTI_LISTENER_HTTPS_ALL_THREE ' \
     "${include_dir}/coakka/http/host.h"; then
-  sources+=(host_multi_listener.c host_protocols.c)
+  sources+=(host_multi_listener.c host_protocols.c host_transition.c)
 fi
 sources+=(host_upload_standalone.c)
 warnings=(-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow
