@@ -1,8 +1,8 @@
-# Replay the CoAkka HTTP Runtime 2.3.1 benchmark on Raspberry Pi 5
+# Replay the CoAkka HTTP Runtime 2.5.1 benchmark on Raspberry Pi 5
 
-[Published results](../README.md) · [Measurement protocol](../benchmark-rpi5.md) · [First-time Pi guide](../../../docs/pi5-benchmark-quickstart.md)
+[Benchmark results](../README.md) · [Measurement protocol](../benchmark-rpi5.md) · [First-time Pi guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)
 
-The C and C++ fixed-response servers build against the public Core 2.3.0 SDK.
+The C and C++ fixed-response servers build against the public Core 2.5.0 SDK.
 The application reads events and answers `GET /fixed` with HTTP 200 and a
 32-byte body. C and C++ use the same response and terminal event loop,
 compiled as distinct executables.
@@ -42,14 +42,21 @@ git sparse-checkout set coakka-http-runtime/benchmark/reproduction
 cd coakka-http-runtime/benchmark/reproduction
 ```
 
-Verify the source and run both native receivers.
+Verify the source and run five rounds per native receiver. The runner
+alternates the order within each batch. Starting the second batch with
+C++ continues that alternation across all five rounds. Use fresh output
+directories for both batches.
 
 ```sh
 sha256sum --check source.sha256
 bash prepare.sh
-bash run-isolated.sh --check --out "$PWD/native-smoke"
-bash run-isolated.sh --out "$PWD/native-results"
-python3 -B summarize.py --lane native-c --lane native-cpp --complete native-results
+bash run-isolated.sh --start-at-most-millicelsius 40000 --check --out "$PWD/native-smoke"
+bash run-isolated.sh --start-at-most-millicelsius 40000 --rounds 3 \
+  --lane native-c --lane native-cpp --out "$PWD/native-first"
+bash run-isolated.sh --start-at-most-millicelsius 40000 --rounds 2 \
+  --lane native-cpp --lane native-c --out "$PWD/native-last"
+python3 -B summarize.py --profile native --lane native-c --lane native-cpp \
+  --complete native-first --additional native-last
 ```
 
 `prepare.sh` downloads the published Linux arm64 SDK, checks the archive
@@ -66,16 +73,32 @@ admission. Keep the machine idle and the fan at state 4. The temperature
 before measurement must be below 50°C. A sample above 50°C within the
 request-log measurement window or at the immediate post-run reading
 excludes the turn. Exactly 50°C is admitted at either of those points.
-The receipt records warm-up, measured peak and post-run temperatures
-separately. The generator admission limit also applies.
+Each generator core must stay below 90% busy in every sampled interval.
+The initial cooldown ceiling is 40°C. The original Go comparison used
+a protective 49.60°C stop. The replay uses the 50°C rule for all groups.
 
 Read `host.json` for the campaign configuration and each `receipt.json`
-for the corresponding attempt. Use the summary for three-round medians.
-Use `--lane` once per fixture to report a selected group. With `--complete`,
-the command returns a failure if a selected fixture lacks three admitted
-rounds. The reducer checks the isolated namespace,
-thermal evidence, generator headroom and loaded identities before reducing
-any timed cohort.
+for its attempt. The summary reports the following values.
+
+- `requests_per_second` and `p99_ms` come from the median-throughput
+  round. In the CPU-efficiency profile both come from the round with
+  median requests per server CPU-second. The summary also gives the full
+  throughput range and the medians of throughput and CPU efficiency.
+- Client and server CPU and steady RSS are medians of their own observations.
+  The same applies to idle and recovered server RSS. Each side's peak RSS
+  is the highest timed sample across the admitted rounds.
+- `peak_temperature_c` is the highest observed temperature, including
+  warm-up. The `thermal_windows` list preserves the start, measured peak
+  and immediate post-run readings in millidegrees Celsius for each round.
+- The [averages](../evidence-rpi5.md#averages) use `mean_requests_per_second`,
+  `mean_requests_per_server_cpu_second` and `pooled_p99_ms`. The first two
+  average the per-round rates over equal ten-second windows. The last uses
+  the combined latency frequencies of all responses in those windows.
+
+Use `--lane` once per fixture. The reducer checks network isolation, the
+temperature readings, generator headroom and loaded identities. With
+`--complete`, it exits unsuccessfully if any selected fixture lacks its
+scheduled rounds or fails a required check.
 
 ## Run Python by itself
 
@@ -93,27 +116,30 @@ and installs it into a local virtual environment in `python-release-host`.
 sha256sum --strict --check source.sha256
 bash prepare.sh
 BENCHMARK_PYTHON="$(command -v python3.13)" bash prepare-release-hosts.sh --python-only
-bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
-  --lane python-coakka --check --out "$PWD/python-smoke"
-bash run-isolated.sh --supplemental-lanes python-release-host/lanes.json \
-  --lane python-coakka --same-connections --out "$PWD/python-results"
-python3 -B summarize.py --lane python-coakka --complete python-results \
-  > python-results/summary.json
+run_coakka_python_fixture() {
+  bash run-isolated.sh --start-at-most-millicelsius 40000 \
+    --supplemental-lanes python-release-host/lanes.json --lane python-coakka "$@"
+}
+run_coakka_python_fixture --check --out "$PWD/python-smoke"
+run_coakka_python_fixture --same-connections --out "$PWD/python-results"
+run_coakka_python_fixture --same-connections --rounds 2 --out "$PWD/python-additional"
+python3 -B summarize.py --profile python --lane python-coakka --complete \
+  python-results --additional python-additional > python-results/summary.json
 cat python-results/summary.json
 ```
 
 The Python service uses the same `GET /fixed` request, 32-byte response and
 64 persistent HTTP/1.1 connections as the native fixture. The overview's
-Python row uses the framework profile above. For the separate
-release-confirmation campaign, omit `--same-connections` and choose fresh
-output directories. Both profiles require three admitted runs for a median.
+Python row uses the framework profile above. To reproduce the separate
+release confirmation, omit `--same-connections` in both batches, choose
+fresh output directories and select `--profile release` when summarizing.
 
 ## Build and run the included connector services
 
 The included Go, Node.js, Bun, Python and JVM services use released
-connectors at 2.3.1. Preparation fetches the versioned packages and
+connectors at 2.5.1. Preparation fetches the versioned packages and
 checks [the input digests](inputs.sha256). Install Go 1.26.3, Node.js
-22, Bun 1.4.2, CPython 3.13 with `venv`, JDK 21 and `unzip`.
+22.23.3, Bun 1.4.2, CPython 3.13 with `venv`, JDK 21 and `unzip`.
 Give the preparation script the paths to the toolchain that it should
 use. Replace a `command -v` substitution with the tool's absolute path
 if it is installed outside `PATH`. Start with the verified native SDK in
@@ -126,21 +152,18 @@ BENCHMARK_BUN="$(command -v bun)" \
 BENCHMARK_PYTHON="$(command -v python3.13)" \
 BENCHMARK_JAVA="$(command -v java)" \
   bash prepare-release-hosts.sh
-bash run-isolated.sh --supplemental-lanes release-hosts/lanes.json \
+bash run-isolated.sh --start-at-most-millicelsius 40000 --supplemental-lanes release-hosts/lanes.json \
   --lane go-coakka --lane node-coakka --lane bun-coakka \
   --lane python-coakka --lane kotlin-coakka --check --out "$PWD/connectors-smoke"
-bash run-isolated.sh --supplemental-lanes release-hosts/lanes.json \
+bash run-isolated.sh --start-at-most-millicelsius 40000 --supplemental-lanes release-hosts/lanes.json \
   --lane go-coakka --lane node-coakka --lane bun-coakka \
   --lane python-coakka --lane kotlin-coakka --out "$PWD/connectors-results"
-python3 -B summarize.py --lane go-coakka --lane node-coakka --lane bun-coakka \
-  --lane python-coakka --lane kotlin-coakka --complete connectors-results \
-  > connectors-results/summary.json
 ```
 
-The JVM service uses its recorded 30-second warm-up. For the dedicated
-JVM warm-up check, use `--same-connections --rounds 1 --warmup-seconds 40`
-and select only `kotlin-coakka`. Keep that check separate from the
-three-run median.
+Go has three release measurements. Node.js, Bun, Python and the JVM each
+need two more rounds. Keep these results for the [additional measurements](#replay-the-additional-coakka-measurements)
+below. The separate JVM framework check uses the same connections for
+warm-up and measurement. It only applies to the framework comparison.
 
 To confirm the C# or Swift release independently, prepare its comparison
 group below and run the connector alone with a separate warm-up.
@@ -148,11 +171,11 @@ group below and run the connector alone with a separate warm-up.
 ```sh
 group=csharp  # or swift
 bash prepare-comparisons.sh "$group"
-bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
+bash run-isolated.sh --start-at-most-millicelsius 40000 --supplemental-lanes "comparison-hosts/$group/lanes.json" \
   --lane "$group-coakka" --check --out "$PWD/$group-release-smoke"
-bash run-isolated.sh --supplemental-lanes "comparison-hosts/$group/lanes.json" \
+bash run-isolated.sh --start-at-most-millicelsius 40000 --supplemental-lanes "comparison-hosts/$group/lanes.json" \
   --lane "$group-coakka" --out "$PWD/$group-release-results"
-python3 -B summarize.py --lane "$group-coakka" --complete "$group-release-results" \
+python3 -B summarize.py --profile release --lane "$group-coakka" --complete "$group-release-results" \
   > "$group-release-results/summary.json"
 ```
 
@@ -162,6 +185,7 @@ Keep the same 64 connections for the warm-up and the measurement. The
 comparison script selects this profile and the recorded warm-up for
 each service. Start with the native SDK prepared above. Prepare the
 release connectors first for Go, JavaScript, Python and JVM comparisons.
+Prepare each group once. Node.js and Bun share the same JavaScript group.
 
 | Compare | Prepare with | Fixture toolchain |
 | --- | --- | --- |
@@ -182,41 +206,174 @@ For C#, `BENCHMARK_DOTNET_RUN` selects the executable from the installed
 ASP.NET Core Runtime 10.0.15. For Swift, dependency compilation can take
 several minutes on the first build. [Swift installation](https://www.swift.org/install/linux/tarball/)
 
-For example, after preparing the Go comparison:
+After preparing the Go comparison, run the following commands.
 
 ```sh
 bash run-comparison.sh go "$PWD/go-smoke" --check
 bash run-comparison.sh go "$PWD/go-results"
-python3 -B summarize.py --lane go-coakka --lane go-chi --lane go-gin go-results \
+python3 -B summarize.py --profile go --complete --lane go-coakka --lane go-chi --lane go-gin go-results \
   > go-results/summary.json
 ```
 
-Select the fixtures you actually ran. Add `--complete` to require three
-admitted runs per selected fixture. A fixture with fewer than three
-admitted runs has no three-turn median. Read its attempt receipts to
-recover the reason for any rejected runs. Keep the one-round warm-up
-diagnostic with its individual receipts.
+Read each attempt receipt to see the reason for any rejection. The other
+profile names are `node`, `bun`, `python`, `jvm`, `csharp` and `swift`. The
+Bun.serve() pair uses `bun-pair`. The CPU-efficiency profile, `js-cpu`, uses
+the middle ten seconds of a continuous 17-second load.
 
-The other profile names are `node`, `bun`, `python`, `jvm`, `csharp`
-and `swift`. Use `bun-pair` for the CoAkka Bun and Bun.serve pair.
-Use `js-cpu` for the Node.js and Bun CPU-efficiency profile. It uses
-the middle ten seconds of a continuous 17-second load, as in the
-published measurement. Use `jvm-warmup` for the separate 40-second check.
-Keep its output separate from the 30-second JVM measurements.
+The JVM framework comparison uses three 30-second warm-ups and a separate
+40-second check per receiver. Run both profiles in separate directories.
+Pass both directories to the reducer as positional arguments. For example,
+to check the CoAkka JVM result after preparing the JVM group, run these
+commands.
 
-Jetty, Undertow, Vert.x and WebFlux are here so their startup and
-measurement attempts can be replayed. The published report records
-which of their runs were excluded and why. A successful smoke checks
-API and workload compatibility. The thermal rules still apply during
-every measured run. [Evidence and exclusions](../evidence-rpi5.md)
+```sh
+bash run-comparison.sh jvm "$PWD/jvm-results"
+bash run-comparison.sh jvm-warmup "$PWD/jvm-check"
+python3 -B summarize.py --profile jvm --lane kotlin-coakka --complete \
+  jvm-results jvm-check
+```
 
-### How the fixtures relate to the published numbers
+The 40-second check must use the same artifacts and fall within 5% of the
+three-run throughput median. Any thermal rejection in either directory
+excludes that receiver, including after a successful retry. The check is
+reported separately and stays outside the three measurements. See the
+[JVM results and exclusions](../jvm-full-runs-rpi5.md).
+
+## Replay the additional CoAkka measurements
+
+The [repeat schedule](repeats.json) lists the receivers with two more
+rounds after the initial three. Entries starting with `recheck-` apply
+to the separate series below. See [metrics and accounting](../benchmark-rpi5.md#metrics-and-accounting)
+for the selection rule. Framework controls keep their three rounds. C and
+C++ use the five rounds described above.
+
+For the `python`, `bun-pair` and `js-cpu` comparisons, run the corresponding
+profile again with `--additional`. Keep the original build and the same
+warm-up mode. This second batch selects only the receivers with five
+recorded rounds. For example, after preparing the JavaScript group, run
+the CPU comparison with the following commands.
+
+```sh
+bash run-comparison.sh js-cpu "$PWD/cpu-results"
+bash run-comparison.sh js-cpu "$PWD/cpu-additional" --additional
+python3 -B summarize.py --complete --profile js-cpu \
+  --lane node-coakka --lane node-fastify --lane bun-coakka --lane bun-direct \
+  cpu-results --additional cpu-additional
+```
+
+The release confirmation uses a separate client for warm-up. After
+running the first connector group above, run the selected receivers
+in the following order.
+
+```sh
+bash run-isolated.sh --supplemental-lanes release-hosts/lanes.json \
+  --start-at-most-millicelsius 40000 --rounds 2 \
+  --lane kotlin-coakka --lane python-coakka --lane bun-coakka --lane node-coakka \
+  --out "$PWD/connectors-additional"
+python3 -B summarize.py --profile release --complete --lane go-coakka \
+  --lane node-coakka --lane bun-coakka --lane python-coakka --lane kotlin-coakka \
+  connectors-results --additional connectors-additional
+```
+
+The reducer treats rounds one and two from the second batch as rounds
+four and five. Include the campaign's `--profile` when checking the full
+schedule. Omitting it checks only three rounds per application. A complete
+selection prints `"complete": true` and exits with status 0. An incomplete
+series has no result in the final table.
+
+### Replay the separate five-round rechecks
+
+The [rechecks](../evidence-rpi5.md#rechecks) use fresh output directories
+and the same 2.5.0 SDK. Keep the first series intact. Each profile below
+runs three rounds followed by two in reverse starting order. The Bun.serve()
+comparison rechecks only CoAkka Bun. The C++ recheck runs alone.
+
+Run this example from the reproduction directory after preparing the
+native fixtures, release connectors and both the C# and Swift groups.
+It uses the same `run-isolated.sh` and `run.py` as the first series.
+The release and C++ profiles use the default separate warm-up client.
+
+```sh
+python3 -B - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+
+output = Path("rechecks")
+output.mkdir()
+schedule = json.loads(Path("repeats.json").read_text())
+lanes = {}
+for directory in ("release-hosts", "comparison-hosts/csharp", "comparison-hosts/swift"):
+    group = json.loads((Path(directory) / "lanes.json").read_text())
+    if lanes.keys() & group.keys():
+        raise ValueError("duplicate receiver in the prepared groups")
+    lanes.update(group)
+manifest = output / "lanes.json"
+manifest.write_text(json.dumps(lanes, indent=2))
+
+modes = {
+    "recheck-release-confirmation": [],
+    "recheck-framework": ["--same-connections"],
+    "recheck-bun-serve": ["--same-connections"],
+    "recheck-node-bun-cpu": ["--middle-10-seconds"],
+    "recheck-native-cpp": [],
+}
+for profile, flags in modes.items():
+    names = schedule[profile]
+    command = ["bash", "run-isolated.sh", "--start-at-most-millicelsius", "40000", *flags]
+    if profile != "recheck-native-cpp":
+        command.extend(["--supplemental-lanes", manifest])
+    first = output / f"{profile}-first"
+    last = output / f"{profile}-last"
+    batches = (
+        (1, names, output / f"{profile}-smoke"),
+        (3, names, first),
+        (2, reversed(names), last),
+    )
+    for rounds, order, target in batches:
+        args = [*command, "--rounds", str(rounds), "--out", target]
+        if rounds == 1:
+            args.append("--check")
+        for name in order:
+            args.extend(["--lane", name])
+        subprocess.run(args, check=True)
+    with (output / f"{profile}.json").open("x") as summary:
+        subprocess.run(
+            [
+                "python3",
+                "-B",
+                "summarize.py",
+                "--profile",
+                profile,
+                "--complete",
+                first,
+                "--additional",
+                last,
+            ],
+            check=True,
+            stdout=summary,
+        )
+PY
+```
+
+The recheck summary's `selection_metric` names the field to compare.
+For each receiver and profile, compare that field's unrounded value
+in the complete first series with its value in the complete recheck.
+Use mean requests per server CPU-second for `recheck-node-bun-cpu` and
+mean requests per second for every other profile. Select the entire
+recheck only if its mean is higher. Keep the first series on a tie.
+Use all rounds in the selected series for every metric. Never combine
+the series or select individual runs. Keep both sets of receipts.
+The Swift recheck used a separately pinned executable with the same
+SDK and loaded Core image.
+
+## How the fixtures relate to the numbers
 
 | Published table | Runner profile |
 | --- | --- |
 | Native C and C++ rows in the overview | `run-isolated.sh` with its default separate warm-up client |
 | Go, Node.js, Bun, Python, C# and Swift sections in the overview | `run-comparison.sh` with the corresponding receiver group, or the same-connection Python-only command above |
-| JVM section in the overview | `run-comparison.sh jvm`, using the recorded 30-second warm-up |
+| JVM section in the overview | `run-comparison.sh jvm`, with the separate `jvm-warmup` check |
 | Bun.serve() paired comparison | `run-comparison.sh bun-pair` |
 | Node.js and Bun CPU-efficiency results | `run-comparison.sh js-cpu` |
 

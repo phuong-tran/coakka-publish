@@ -24,5 +24,5 @@ bun add coakka-http-runtime-bun@2.3.2
 
 [CoAkka Portal](https://coakka.io) ·
 [Node.js and Bun guide](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/javascript/README.md) ·
-[2.3.1 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) ·
+[Current Pi 5 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) ·
 [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md)

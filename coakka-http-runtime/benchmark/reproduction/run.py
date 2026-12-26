@@ -36,14 +36,14 @@ from release_controls import (
     write_json,
 )
 
-NATIVE_SHA = "a3dfd639bf144bbc663928c697af71a977f001e92392e0b47ec254ddf0c0133b"
-CORE_SEAL = "af7116c6"
-SDK_SHA = "0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95"
+NATIVE_SHA = "32e3c3b254d239b1d86c8fa461c1bc1c87857db5bd9bb050286d0ebfd1534fda"
+CORE_SEAL = "ce4a86d5"
+SDK_SHA = "e2b992714a187404498126fc42d0d6d0132925a28deb07c8b76c5b43045d7f48"
 SDK_METADATA = "share/coakka-http-runtime/coakka-http-runtime.artifact.json"
-SOURCE_REVISION = "8a66dce5f1e59daca63185e07fabd2cedab65483"
-BASELINE_SDK_SHA = "de9f021dc0d868a7508d2a472530824917d57a1f8bb5de83e748f6ad3ec943ea"
-BASELINE_NATIVE_SHA = "b2390336057fab867e95d6e3abe50f994a4f85d7c0ee9e91d4fa24a63243b02b"
-BASELINE_SOURCE = "e9276e5ff45ee49c58a2f45e3810647f2fd60a60"
+SOURCE_REVISION = "20ea61afd8284dc257b6ed84b3977bb71b9ea65f"
+BASELINE_SDK_SHA = "0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95"
+BASELINE_NATIVE_SHA = "a3dfd639bf144bbc663928c697af71a977f001e92392e0b47ec254ddf0c0133b"
+BASELINE_SOURCE = "8a66dce5f1e59daca63185e07fabd2cedab65483"
 SERVER_CPUS = {0, 1}
 LOAD_CPUS = {2, 3}
 DURATION = 10
@@ -512,7 +512,7 @@ def main():
     parser.add_argument("--build", type=Path, default=Path("build"))
     parser.add_argument("--sdk", type=Path, default=Path("sdk"))
     parser.add_argument("--baseline-sdk", type=Path,
-                        help="compare the released SDK 2.2.0 with 2.3.0 using the same C fixture")
+                        help="compare the released SDK 2.3.0 with 2.5.0 using the same C fixture")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--supplemental-lanes", type=Path)
     parser.add_argument("--lane", action="append")
@@ -537,14 +537,14 @@ def main():
     if args.baseline_sdk:
         baseline = native_lanes(args.build.resolve(strict=True), args.baseline_sdk.resolve(strict=True),
                                 source_revision=BASELINE_SOURCE, native_sha=BASELINE_NATIVE_SHA)
-        selected["native-c-sdk-2.2.0"] = baseline["native-c"]
-        for name in ("native-c-sdk-2.2.0", "native-c"):
+        selected["native-c-sdk-2.3.0"] = baseline["native-c"]
+        for name in ("native-c-sdk-2.3.0", "native-c"):
             selected[name]["port"] = 18431
     if args.supplemental_lanes:
         additional = json.loads(args.supplemental_lanes.read_text())
         require(not (set(selected) & set(additional)), "supplemental lane redefines a native control")
         selected.update(additional)
-    names = args.lane or (["native-c-sdk-2.2.0", "native-c"] if args.baseline_sdk else list(selected))
+    names = args.lane or (["native-c-sdk-2.3.0", "native-c"] if args.baseline_sdk else list(selected))
     require(len(names) == len(set(names)) and all(name in selected for name in names), "unknown or duplicated lane")
     if args.warmup_seconds:
         require(all(selected[name]["warmup_seconds"] >= 30 for name in names),

@@ -28,26 +28,22 @@
     {
       "id": "kotlin-jetty",
       "receiver": "Kotlin/JVM",
-      "implementation": "Jetty 12.1.13",
-      "published_status": "excluded"
+      "implementation": "Jetty 12.1.13"
     },
     {
       "id": "kotlin-undertow",
       "receiver": "Kotlin/JVM",
-      "implementation": "Undertow 2.3.26.Final",
-      "published_status": "excluded"
+      "implementation": "Undertow 2.3.26.Final"
     },
     {
       "id": "kotlin-vertx",
       "receiver": "Kotlin/JVM",
-      "implementation": "Vert.x Web 4.5.34",
-      "published_status": "excluded"
+      "implementation": "Vert.x Web 4.5.34"
     },
     {
       "id": "kotlin-webflux",
       "receiver": "Kotlin/JVM",
-      "implementation": "Spring WebFlux 6.2.19 + Reactor Netty 1.2.18",
-      "published_status": "excluded"
+      "implementation": "Spring WebFlux 6.2.19 + Reactor Netty 1.2.18"
     },
     {
       "id": "kotlin-mvc-tomcat",

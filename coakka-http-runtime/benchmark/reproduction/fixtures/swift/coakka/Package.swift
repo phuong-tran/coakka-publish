@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "CoAkkaFixedResponse",
     dependencies: [
-        .package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.3.1")
+        .package(url: "https://github.com/phuong-tran/coakka-http-runtime-swift.git", exact: "2.5.1")
     ],
     targets: [
         .executableTarget(name: "Server", dependencies: [

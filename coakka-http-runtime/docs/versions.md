@@ -59,4 +59,4 @@ Core generation `2.2`. The C ABI is 10.
 The coordinated [2.3.2 release](release-2.3.2.md) pins SDK `2.3.0` and C ABI 10.
 The [2.5.1 release](release-2.5.1.md) pins SDK `2.5.0` and C ABI 10.
 
-The [Pi 5 benchmark](../benchmark/README.md) records connector `2.3.1` results.
+The [Pi 5 benchmark](../benchmark/README.md) reports results for the `2.5.1` connectors.

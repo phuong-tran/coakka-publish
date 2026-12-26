@@ -9,15 +9,14 @@ from urllib.request import urlopen
 from release_controls import sha
 
 MAVEN = "https://repo.maven.apache.org/maven2"
-HTTP_JVM = f"{MAVEN}/io/github/phuong-tran/coakka/coakka-http-runtime-jvm/2.3.1"
-PUBLIC_PIN = "11d25e49ac9df27bdb4050887df875b18318217f"
-SDK_RELEASE = f"https://raw.githubusercontent.com/phuong-tran/coakka-publish/{PUBLIC_PIN}/coakka-http-runtime/native/releases/2.3.0"
+HTTP_JVM = f"{MAVEN}/io/github/phuong-tran/coakka/coakka-http-runtime-jvm/2.5.1"
+SDK_RELEASE = "https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.5.1"
 ROOT = Path(__file__).resolve().parent
 
 
 def download_link(name, digest):
     if name.endswith(".whl"):
-        with urlopen("https://pypi.org/pypi/coakka-http-runtime-python/2.3.1/json", timeout=20) as source:
+        with urlopen("https://pypi.org/pypi/coakka-http-runtime-python/2.5.1/json", timeout=20) as source:
             release = json.load(source)
         matching = [item["url"] for item in release["urls"]
                     if item["filename"] == name and item["digests"]["sha256"] == digest]
@@ -25,13 +24,13 @@ def download_link(name, digest):
             raise RuntimeError("published Python wheel differs")
         return matching[0]
     if name.endswith(".tgz"):
-        coordinate = name.removesuffix("-2.3.1.tgz")
+        coordinate = name.removesuffix("-2.5.1.tgz")
         return f"https://registry.npmjs.org/{coordinate}/-/{name}"
     if name == "kotlin-stdlib-2.3.10.jar":
         return f"{MAVEN}/org/jetbrains/kotlin/kotlin-stdlib/2.3.10/{name}"
     if name.startswith("coakka-http-runtime-jvm-"):
         return f"{HTTP_JVM}/{name}"
-    if name == "coakka-http-runtime-native-2.3.0-linux-aarch64.tar.gz":
+    if name == "coakka-http-runtime-native-2.5.0-linux-aarch64.tar.gz":
         return f"{SDK_RELEASE}/{name}"
     raise ValueError(f"unknown package input: {name}")
 

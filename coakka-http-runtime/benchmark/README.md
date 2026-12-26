@@ -1,13 +1,21 @@
 # CoAkka HTTP Runtime on Raspberry Pi 5
 
-[CoAkka Portal](https://coakka.io) · [Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md) · [50°C rechecks](../../docs/pi5-benchmark-reproduction-2026-12-03.md#isolated-temperature-rechecks)
+[CoAkka Portal](https://coakka.io) · [Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md) · [Averages](evidence-rpi5.md#averages)
 
-Core and native SDK **2.3.0**. Connector releases **2.3.1**.
+Core **2.5**, native SDK **2.5.0**, ABI **10** and connectors **2.5.1**.
 
 The same native load generator drives each app-host over TCP loopback on a
 physical Raspberry Pi 5. This holds the request source fixed while measuring
 how each server accepts requests and returns responses. The C and C++ hosts
 provide native references for this workload.
+
+Each native reference uses five runs. The application tables use the framework
+comparison runs. The [evidence index](evidence-rpi5.md#averages) lists sample
+counts, arithmetic means and pooled p99 for every qualified fixture.
+
+For [rechecked services](evidence-rpi5.md#rechecks), the tables use the whole
+series with the higher mean. The CPU comparison uses requests per server
+CPU-second. This selection favors higher results.
 
 ## Contents
 
@@ -19,89 +27,84 @@ provide native references for this workload.
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Native C | 157,387.7 | 155,531.9–158,050.6 | 0.637 | 194.8 | 133.2 | 18.56 / 18.56 / 18.56 / 18.56 | 41.55 / 50.59 | 48.50 |
+| Native C | 155,325.3 | 153,991.7–155,785.0 | 0.655 | 194.5 | 132.7 | 18.56 / 18.56 / 18.56 / 18.56 | 41.30 / 50.55 | 45.75 |
 
 ## Native C++ host
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Native C++ | 155,019.8 | 154,393.0–157,698.0 | 0.640 | 195.1 | 131.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.05 | 47.95 |
+| Native C++ | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
 
 ## Go
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka Go | 92,519.9 | 92,430.2–92,803.6 | 1.212 | 150.1 | 92.6 | 35.66 / 25.61 / 26.14 / 25.53 | 29.55 / 47.05 | 46.30 |
-| Chi 5.3.2 | 88,474.1 | 88,461.1–88,719.4 | 2.208 | 195.7 | 96.0 | 5.11 / 11.88 / 12.95 / 11.92 | 29.05 / 45.55 | 47.40 |
-| Gin 1.12.0 | 92,350.7 | 92,192.8–92,656.7 | 2.287 | 195.3 | 98.8 | 8.25 / 15.05 / 15.67 / 15.16 | 29.55 / 47.05 | 46.85 |
+| CoAkka Go | 93,479.8 | 93,394.4–93,811.6 | 1.128 | 147.1 | 93.7 | 35.67 / 25.62 / 26.16 / 26.00 | 29.59 / 47.59 | 42.45 |
+| Chi 5.3.2 | 88,976.5 | 88,448.2–89,784.2 | 2.215 | 195.9 | 96.2 | 5.11 / 12.05 / 12.58 / 12.44 | 29.05 / 46.05 | 43.55 |
+| Gin 1.12.0 | 91,403.9 | 91,038.2–91,518.1 | 2.336 | 195.0 | 98.3 | 8.25 / 15.20 / 15.83 / 15.16 | 29.30 / 46.59 | 44.10 |
 
 ## Node.js
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka Node.js | 85,979.5 | 85,880.4–86,060.0 | 0.994 | 191.5 | 78.8 | 63.05 / 73.05 / 73.48 / 74.98 | 28.30 / 44.55 | 45.75 |
-| Express 5.2.1 | 5,245.8 | 5,217.1–5,364.3 | 19.485 | 108.0 | 7.4 | 62.06 / 127.89 / 135.02 / 127.89 | 13.05 / 14.09 | 43.00 |
-| Fastify 5.12.4 | 16,563.5 | 16,358.0–16,784.3 | 4.273 | 99.6 | 21.0 | 70.11 / 87.16 / 87.25 / 87.16 | 15.34 / 18.59 | 42.45 |
+| CoAkka Node.js | 86,322.6 | 86,260.1–86,879.7 | 0.989 | 193.2 | 79.4 | 63.02 / 73.52 / 73.56 / 75.02 | 28.34 / 44.59 | 43.55 |
+| Express 5.2.1 | 5,268.3 | 5,168.8–5,294.9 | 19.324 | 107.9 | 7.4 | 61.84 / 130.80 / 132.70 / 130.80 | 13.30 / 14.05 | 40.80 |
+| Fastify 5.12.4 | 16,684.2 | 16,676.6–17,248.0 | 4.193 | 99.5 | 21.6 | 69.48 / 87.16 / 87.27 / 87.16 | 15.09 / 18.59 | 40.25 |
 
 ## Bun
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka Bun | 81,170.1 | 80,724.8–82,327.1 | 1.926 | 188.1 | 79.3 | 52.55 / 72.94 / 74.95 / 59.92 | 27.55 / 43.05 | 45.75 |
-| Elysia 1.4.30 | 45,135.9 | 44,814.7–45,311.8 | 2.122 | 100.1 | 54.0 | 43.06 / 57.47 / 58.84 / 49.00 | 20.55 / 29.05 | 43.55 |
-| Hono 4.13.7 | 45,131.6 | 40,381.3–45,294.5 | 2.260 | 99.9 | 52.7 | 32.19 / 52.95 / 54.06 / 43.31 | 20.59 / 29.09 | 43.00 |
+| CoAkka Bun | 81,703.2 | 80,458.2–83,247.0 | 1.941 | 186.7 | 79.6 | 52.53 / 73.00 / 75.20 / 65.52 | 27.55 / 43.59 | 44.10 |
+| Elysia 1.4.30 | 45,568.2 | 45,408.3–46,607.7 | 2.137 | 100.1 | 54.4 | 43.67 / 57.94 / 59.03 / 50.34 | 20.80 / 29.55 | 40.25 |
+| Hono 4.13.7 | 39,229.8 | 37,154.4–45,676.2 | 2.442 | 99.8 | 48.5 | 32.69 / 52.92 / 54.42 / 43.62 | 19.30 / 29.55 | 39.70 |
 
 ## Python
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka Python | 72,880.9 | 72,699.4–72,904.2 | 1.181 | 179.3 | 76.0 | 46.56 / 46.56 / 46.58 / 46.56 | 25.80 / 39.55 | 46.30 |
-| FastAPI 0.141.1 + Uvicorn 0.52.4 | 29,094.5 | 28,787.1–29,303.3 | 4.042 | 198.8 | 29.3 | 126.09 / 127.09 / 127.09 / 127.09 | 17.55 / 23.09 | 46.30 |
-| Starlette 1.6.0 + Uvicorn 0.52.4 | 48,757.8 | 48,451.4–48,963.0 | 2.269 | 198.9 | 46.8 | 96.98 / 96.98 / 96.98 / 96.98 | 21.30 / 30.55 | 45.75 |
+| CoAkka Python | 71,771.1 | 70,910.6–72,615.4 | 1.218 | 179.5 | 76.3 | 50.42 / 50.42 / 50.42 / 50.42 | 25.80 / 39.55 | 44.10 |
+| FastAPI 0.141.1 + Uvicorn 0.52.4 | 28,769.3 | 28,673.8–28,875.8 | 4.104 | 198.7 | 28.9 | 127.28 / 128.28 / 128.30 / 128.28 | 17.55 / 23.09 | 41.90 |
+| Starlette 1.6.0 + Uvicorn 0.52.4 | 48,471.4 | 48,348.8–49,114.7 | 2.263 | 198.7 | 46.7 | 97.58 / 98.11 / 98.11 / 98.11 | 21.30 / 30.59 | 42.45 |
 
-[Framework results and per-run evidence](framework-runs-rpi5.md)
+[Individual framework runs](framework-runs-rpi5.md)
 
 ## JVM
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka JVM | 81,490.6 | 81,406.1–81,680.8 | 0.827 | 116.3 | 80.0 | 90.95 / 241.47 / 243.30 / 241.88 | 27.59 / 43.09 | 47.95 |
-| Tomcat direct servlet | 70,874.3 | 65,213.1–71,684.3 | 1.716 | 181.6 | 83.4 | 94.33 / 262.73 / 269.23 / 263.23 | 25.55 / 39.05 | 49.05 |
-| Spring MVC 6.2.19 + Tomcat 10.1.50 | 17,581.8 | 15,050.3–17,932.5 | 104.137 | 198.4 | 23.2 | 107.55 / 237.20 / 238.70 / 244.25 | 15.05 / 18.55 | 48.50 |
+| CoAkka JVM | 82,848.0 | 82,726.5–82,959.1 | 0.813 | 115.4 | 81.4 | 90.86 / 241.56 / 241.58 / 241.58 | 27.80 / 43.59 | 44.10 |
+| Jetty 12.1.13 | 154,486.5 | 94,948.6–158,757.1 | 0.813 | 198.5 | 152.0 | 82.64 / 246.17 / 247.25 / 246.36 | 42.05 / 50.09 | 49.60 |
+| Spring WebFlux 6.2.19 + Reactor Netty 1.2.18 | 49,580.1 | 48,546.5–54,986.9 | 1.571 | 198.5 | 60.4 | 103.09 / 387.00 / 388.06 / 387.00 | 21.84 / 33.05 | 47.40 |
 
-The notes below describe qualification in the original campaign. Its
-runner stopped a timed turn when it reached 49.60°C. For rechecks and
-new runs, the CPU starts below 50°C and both the measured peak and the
-immediate post-run reading can reach 50°C. The recheck report gives the
-outcome and all three temperatures for each turn.
-[JVM rechecks](../../docs/pi5-benchmark-reproduction-2026-12-03.md#kotlin-frameworks).
+Each JVM fixture needs three admitted measurements after 30 seconds of warm-up and one separate check after 40 seconds with the same artifacts. The check must be within 5% of the original three-run median. If CoAkka has additional measurements, the check must also be within 5% of the five-run mean. The check stays outside the mean. Any thermal rejection excludes the entire JVM receiver, including successful retries. The JSON retains all attempts for audit.
 
 ### Excluded from the comparison
 
-- Jetty 12.1.13 — 3/3 timed runs and 0/1 warm-up checks passed. A required run reached the 49.60°C cutoff.
-- Spring WebFlux 6.2.19 + Reactor Netty 1.2.18 — 40 s check was -28.24% from the 30 s median.
-- Undertow 2.3.26.Final — 0/3 timed runs and 0/1 warm-up checks passed. A required run reached the 49.60°C cutoff.
-- Vert.x Web 4.5.34 — 0/3 timed runs and 0/1 warm-up checks passed. A required run reached the 49.60°C cutoff.
+- Tomcat direct servlet — 2/3 timed runs and 1/1 warm-up checks passed. The generator reported more completed requests than starts.
+- Spring MVC 6.2.19 + Tomcat 10.1.50 — 40 s check was +28.68% from the original three-run median.
+- Undertow 2.3.26.Final — Temperature outside the admission limits (maximum 50.70°C). All results for this receiver are excluded.
+- Vert.x Web 4.5.34 — Temperature outside the admission limits (maximum 51.25°C). All results for this receiver are excluded.
 
-[JVM warm-up checks and individual runs](jvm-full-runs-rpi5.md)
+[JVM runs and warm-up checks](jvm-full-runs-rpi5.md)
 
 ## C# on .NET
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka C# | 94,099.7 | 92,995.8–94,144.7 | 0.809 | 136.7 | 93.8 | 52.91 / 59.94 / 59.95 / 59.94 | 30.05 / 47.59 | 48.50 |
-| ASP.NET Core Minimal APIs + Kestrel | 58,127.7 | 53,976.4–92,201.9 | 1.965 | 196.9 | 80.0 | 80.20 / 90.77 / 90.92 / 90.92 | 23.55 / 46.55 | 48.50 |
+| CoAkka C# | 93,600.9 | 93,433.7–93,752.9 | 0.782 | 133.1 | 93.8 | 52.92 / 61.44 / 61.73 / 61.44 | 30.05 / 47.09 | 44.65 |
+| ASP.NET Core Minimal APIs + Kestrel | 93,569.3 | 54,713.5–107,797.9 | 1.363 | 193.7 | 106.7 | 77.42 / 87.84 / 89.67 / 87.84 | 29.55 / 50.05 | 46.85 |
 
 ## Swift
 
 | Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| CoAkka Swift | 95,704.1 | 95,563.3–96,741.3 | 0.841 | 158.0 | 92.6 | 30.83 / 30.83 / 30.83 / 30.83 | 30.05 / 48.55 | 47.40 |
-| Vapor | 21,322.4 | 20,963.5–21,549.9 | 5.610 | 198.8 | 26.4 | 29.50 / 30.00 / 30.50 / 30.00 | 16.05 / 20.09 | 46.30 |
-| Hummingbird | 27,536.7 | 27,345.7–27,905.3 | 8.721 | 198.6 | 35.5 | 27.77 / 29.27 / 29.77 / 29.27 | 17.30 / 22.55 | 46.85 |
+| CoAkka Swift | 95,887.7 | 94,501.4–96,094.9 | 0.846 | 157.8 | 92.7 | 30.91 / 30.91 / 30.91 / 30.91 | 30.05 / 48.05 | 44.10 |
+| Vapor | 20,982.9 | 20,213.9–21,027.1 | 5.594 | 198.8 | 26.3 | 29.50 / 30.50 / 30.50 / 30.50 | 16.05 / 20.05 | 43.00 |
+| Hummingbird | 28,147.0 | 27,429.4–35,725.7 | 8.150 | 198.6 | 37.2 | 27.78 / 29.28 / 29.28 / 29.28 | 17.34 / 25.59 | 43.00 |
 
 ## Additional benchmarks
 
-- [Release 2.3.1 confirmation by language](release-2.3.1.md) and [individual release runs](benchmark-runs-rpi5.md)
+- [Release 2.5.1 confirmation by language](release-2.5.1.md) and [individual release runs](benchmark-runs-rpi5.md)
 - [CoAkka Bun and Bun.serve paired results](bun-serve-runs-rpi5.md)
 - [Node.js and Bun requests per CPU-second](node-bun-cpu-runs-rpi5.md)

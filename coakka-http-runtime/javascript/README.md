@@ -520,7 +520,7 @@ MultiProtocol.
 
 - [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) for runnable examples across the ecosystem.
 - [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for releases, checksums and the [native SDK archive](https://github.com/phuong-tran/coakka-publish/tree/main/coakka-http-runtime/native/releases).
-- [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.3.1 Native → app-host benchmark measures a 32 B HTTP response body over 64 persistent HTTP/1.1 connections.
+- [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.5.1 Native → app-host benchmark sends `GET /fixed` over 64 persistent HTTP/1.1 connections. Each response has a 32 B body.
 - [HTTP Runtime documentation](https://github.com/phuong-tran/coakka-samples/tree/main/docs/coakka-http-runtime) and the [JavaScript and TypeScript samples](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/typescript).
 
 Email [support@coakka.io](mailto:support@coakka.io) for technical help and

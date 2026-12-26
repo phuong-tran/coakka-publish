@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build only the published HTTP 2.3.1 app-host fixtures under a campaign root.
+# Build only the published HTTP 2.5.1 app-host fixtures under a campaign root.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -7,7 +7,7 @@ fixture="$root"
 inputs="$root/inputs"
 sdk="$root/sdk"
 python="${BENCHMARK_PYTHON:-/usr/bin/python3.13}"
-wheel=coakka_http_runtime_python-2.3.1-cp311-abi3-manylinux_2_28_aarch64.whl
+wheel=coakka_http_runtime_python-2.5.1-cp311-abi3-manylinux_2_28_aarch64.whl
 
 prepare_python() {
   mkdir "$stage/python"
@@ -50,16 +50,16 @@ for host in node bun; do
   package="coakka-http-runtime-$host"
   native="$stage/$host/node_modules/$package"
   mkdir -p "$native"
-  tar -xzf "$inputs/$package-2.3.1.tgz" -C "$native" --strip-components=1
+  tar -xzf "$inputs/$package-2.5.1.tgz" -C "$native" --strip-components=1
   cp "$fixture/fixtures/$host/server.mjs" "$stage/$host/"
 done
 
 prepare_python
 
 mkdir -p "$stage/jvm/classes"
-unzip -q "$inputs/coakka-http-runtime-jvm-2.3.1-linux-aarch64.zip" -d "$stage/jvm"
+unzip -q "$inputs/coakka-http-runtime-jvm-2.5.1-linux-aarch64.zip" -d "$stage/jvm"
 java_root="$(dirname "$(realpath "$java")")"
-jvm_classpath="$inputs/coakka-http-runtime-jvm-2.3.1.jar:$inputs/kotlin-stdlib-2.3.10.jar"
+jvm_classpath="$inputs/coakka-http-runtime-jvm-2.5.1.jar:$inputs/kotlin-stdlib-2.3.10.jar"
 "$java_root/javac" -Xlint:all -Werror -cp "$jvm_classpath" \
   -d "$stage/jvm/classes" "$fixture/fixtures/jvm/FixedServer.java"
 

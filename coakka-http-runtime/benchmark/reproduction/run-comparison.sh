@@ -4,8 +4,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$root"
-if [[ $# -lt 2 || $# -gt 3 || ( $# -eq 3 && "$3" != --check ) ]]; then
-  echo "usage: bash run-comparison.sh PROFILE OUTPUT [--check]" >&2
+if [[ $# -lt 2 || $# -gt 3 || ( $# -eq 3 && "$3" != --check && "$3" != --additional ) ]]; then
+  echo "usage: bash run-comparison.sh PROFILE OUTPUT [--check | --additional]" >&2
   exit 2
 fi
 
@@ -15,7 +15,7 @@ mode=(--same-connections)
 case "$profile" in
   go) prepared=go; lanes=(go-coakka go-chi go-gin) ;;
   node) prepared=js; lanes=(node-coakka node-express node-fastify) ;;
-  bun) prepared=js; lanes=(bun-coakka bun-elysia bun-hono bun-direct) ;;
+  bun) prepared=js; lanes=(bun-coakka bun-elysia bun-hono) ;;
   bun-pair) prepared=js; lanes=(bun-coakka bun-direct) ;;
   js-cpu)
     prepared=js
@@ -37,6 +37,16 @@ case "$profile" in
   *) echo "unknown comparison profile: $profile" >&2; exit 2 ;;
 esac
 
+if [[ ${3:-} = --additional ]]; then
+  mode+=(--rounds 2)
+  case "$profile" in
+    bun-pair) lanes=(bun-coakka) ;;
+    js-cpu) lanes=(bun-coakka node-coakka) ;;
+    python) lanes=(python-coakka) ;;
+    *) echo "No additional rounds scheduled for $profile" >&2; exit 2 ;;
+  esac
+fi
+
 plan="$(mktemp "$root/comparison-hosts/.plan.XXXXXXXX")"
 trap 'rm -f -- "$plan"' EXIT
 trap 'exit 130' HUP INT TERM
@@ -54,11 +64,11 @@ if group not in ("csharp", "swift"):
     comparison.update(connectors)
 Path(output).write_text(json.dumps(comparison, indent=2) + "\n")
 PY
-arguments=()
+arguments=(--start-at-most-millicelsius 40000)
 for lane in "${lanes[@]}"; do
   arguments+=(--lane "$lane")
 done
-if [[ $# -eq 3 ]]; then
+if [[ ${3:-} = --check ]]; then
   arguments+=(--check)
 fi
 bash run-isolated.sh --supplemental-lanes "$plan" --out "$output" "${mode[@]}" "${arguments[@]}"

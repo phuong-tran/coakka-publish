@@ -77,10 +77,10 @@ case "$group" in
     export DOTNET_CLI_HOME="$stage" NUGET_PACKAGES="$stage/nuget"
     export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_GENERATE_ASPNET_CERTIFICATE=false
     mkdir "$stage/feed"
-    package="$stage/feed/coakka.http.runtime.2.3.1.nupkg"
+    package="$stage/feed/coakka.http.runtime.2.5.1.nupkg"
     curl --fail --silent --show-error --location --proto '=https' --max-time 120 \
-      -o "$package" https://api.nuget.org/v3-flatcontainer/coakka.http.runtime/2.3.1/coakka.http.runtime.2.3.1.nupkg
-    printf '%s  %s\n' e23e13c30b9ea9a92c900ab48831849b1474f5a3879dc04270955f3a3fc0bef4 "$package" |
+      -o "$package" https://api.nuget.org/v3-flatcontainer/coakka.http.runtime/2.5.1/coakka.http.runtime.2.5.1.nupkg
+    printf '%s  %s\n' ed0083e46af88ac18d0810829051c483f6461f5c671ee18a88ac1e3354541de1 "$package" |
       sha256sum --strict --check
     for variant in coakka kestrel; do
       project="$stage/$variant-project"

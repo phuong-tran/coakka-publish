@@ -1,0 +1,45 @@
+{
+  "release": [
+    "kotlin-coakka",
+    "python-coakka",
+    "bun-coakka",
+    "node-coakka"
+  ],
+  "bun-pair": [
+    "bun-coakka"
+  ],
+  "js-cpu": [
+    "bun-coakka",
+    "node-coakka"
+  ],
+  "python": [
+    "python-coakka"
+  ],
+  "native": [
+    "native-cpp",
+    "native-c"
+  ],
+  "recheck-release-confirmation": [
+    "go-coakka",
+    "node-coakka",
+    "python-coakka",
+    "csharp-coakka",
+    "swift-coakka"
+  ],
+  "recheck-framework": [
+    "bun-coakka",
+    "python-coakka",
+    "csharp-coakka",
+    "swift-coakka"
+  ],
+  "recheck-bun-serve": [
+    "bun-coakka"
+  ],
+  "recheck-node-bun-cpu": [
+    "node-coakka",
+    "bun-coakka"
+  ],
+  "recheck-native-cpp": [
+    "native-cpp"
+  ]
+}
