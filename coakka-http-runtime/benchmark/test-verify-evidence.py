@@ -2,6 +2,7 @@
 
 import copy
 import importlib.util
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import Mock
@@ -17,6 +18,29 @@ class EvidenceChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.row = next(row for row in evidence.load_evidence("release-confirmation") if row["admitted"])
+
+    def test_separate_cpp_measurement(self):
+        data = json.loads((ROOT / "release-confirmation-evidence-rpi5.json").read_bytes())
+        row = evidence.verify_cpp_followup(data)
+        self.assertEqual(evidence.format_summary("native-cpp", [row])[1:4],
+                         ["155,001.0", "—", "0.647"])
+        with self.assertRaisesRegex(ValueError, "three or five"):
+            evidence.summary_row("native-cpp", [row])
+        with self.assertRaisesRegex(ValueError, "expected fresh native measurement"):
+            evidence.verify_run(row, "release-confirmation")
+
+    def test_reject_reused_cpp_measurement(self):
+        data = json.loads((ROOT / "release-confirmation-evidence-rpi5.json").read_bytes())
+        prior = data["other_series"]["native-cpp"][0]
+        data["latest_cpp_run"]["request_log_sha256"] = prior["request_log_sha256"]
+        with self.assertRaisesRegex(ValueError, "reused or overlapping"):
+            evidence.verify_cpp_followup(data)
+
+    def test_reject_different_cpp_executable(self):
+        data = json.loads((ROOT / "release-confirmation-evidence-rpi5.json").read_bytes())
+        data["latest_cpp_run"]["loaded"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "different fixture"):
+            evidence.verify_cpp_followup(data)
 
     def test_immediate_post_run_temperature(self):
         row = copy.deepcopy(self.row)

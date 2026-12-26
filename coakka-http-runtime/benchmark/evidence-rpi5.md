@@ -23,13 +23,26 @@ python3 -B test-verify-evidence.py
 
 The [replay guide](reproduction/README.md) covers the 2.5.0 native SDK and the 2.5.1 connectors.
 
+## Latest C++ measurement
+
+On 26 December 2026 the native C++ host returned 1,550,010 HTTP 200 responses
+in ten seconds after a separate five-second warm-up. The client recorded
+zero failures, errors or timeouts. The CPU started at 38.05°C, peaked at
+41.90°C and ended at 41.35°C with no throttling.
+
+The [C++ table](README.md#native-c-host) shows this single run first.
+The `latest_cpp_run` record in the [release evidence](release-confirmation-evidence-rpi5.json)
+contains its latency histogram, resource samples and loaded image hashes.
+It uses the same C++ executable and Core 2.5.0 library as the two five-run
+series. Both series and their statistics remain unchanged.
+
 ## Averages
 
 Each row uses every qualified ten-second window in the indicated campaign.
 Mean req/s equals the total number of responses divided by the total measured
 time. Mean req/CPU-s averages each run's responses per server CPU-second.
-Pooled p99 uses the combined response latency frequencies. The primary tables
-report median runs. The 40-second JVM checks are separate.
+Pooled p99 uses the combined response latency frequencies. The multi-run tables
+report medians. The 40-second JVM checks are separate.
 
 | Campaign | Fixture | Runs | Mean req/s | Mean req/CPU-s | Pooled p99 (ms) |
 | --- | --- | --- | --- | ---: | ---: |

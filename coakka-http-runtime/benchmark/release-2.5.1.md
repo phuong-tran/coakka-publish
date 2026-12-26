@@ -16,9 +16,12 @@ Release confirmation for native SDK 2.5.0 and connectors 2.5.1.
 
 ## Native C++ host
 
-| Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
+| Fixture | Req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Native C++ | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
+| Native C++ (latest run) | 155,001.0 | — | 0.647 | 194.4 | 132.8 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.05 | 41.90 |
+| Native C++ (five-run median) | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
+
+[Latest C++ measurement](evidence-rpi5.md#latest-c-measurement) · [Replay one run](reproduction/README.md#replay-one-c-run)
 
 ## Go
 

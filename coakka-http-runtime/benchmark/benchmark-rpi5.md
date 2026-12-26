@@ -53,11 +53,17 @@ Individual rows show the start and measured peak. The evidence records the immed
 Record valid completed responses, p50/p95/p99 and response/error accounting.
 CPU is measured separately for the server process tree and generator, with 100%
 equal to one CPU. RSS columns report idle, timed steady, sampled peak and recovery.
-The primary tables report median throughput, the full range and p99 from the
+The multi-run summaries report median throughput, the full range and p99 from the
 median-throughput run. The CPU comparison takes throughput and p99 from the
 run with median requests per server CPU-second. CPU, idle, steady and recovered
 RSS are medians of their own observations. Peak RSS is the highest timed sample
-on each side. C and C++ each use five measurements. Framework controls use three.
+on each side. The C and C++ medians each use five measurements. Framework
+controls use three.
+
+The [latest C++ run](evidence-rpi5.md#latest-c-measurement) uses the same
+release workload and admission checks. Every metric in that row comes from
+one run. The dash indicates that a single run has no observed range. It
+does not enter series selection, medians, averages or pooled p99.
 
 For connectors, we reviewed variability after three rounds. Before running additional load, we selected a CoAkka application profile if its throughput range divided by its mean reached 2%, its mean throughput differed from the archived three-run mean by at least 2% in either direction, or its per-run p99 range divided by its mean reached 20%. These are repeat criteria. They do not discard valid observations or establish statistical significance. The selected profiles have five rounds. The other connector profiles have three. The [averages](evidence-rpi5.md#averages) list the sample sizes.
 
@@ -85,7 +91,7 @@ whole-series mean wins.
 
 ## Acceptance and reproduction
 
-Require the stated three or five matching runs, verified loaded artifacts, clean
+For campaign summaries, require three or five matching runs as specified, verified loaded artifacts, clean
 shutdown and generator headroom. The benchmark compares this fixed response
 workload on one Pi 5.
 

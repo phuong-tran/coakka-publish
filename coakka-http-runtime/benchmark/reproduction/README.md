@@ -367,6 +367,20 @@ the series or select individual runs. Keep both sets of receipts.
 The Swift recheck used a separately pinned executable with the same
 SDK and loaded Core image.
 
+## Replay one C++ run
+
+To reproduce the [latest C++ measurement](../evidence-rpi5.md#latest-c-measurement),
+prepare the native fixtures as above. Use a fresh output directory for the
+single run and keep it separate from both five-run series.
+
+```sh
+bash run-isolated.sh --start-at-most-millicelsius 40000 --lane native-cpp --rounds 1 --out "$PWD/cpp-single"
+```
+
+Read the admitted `receipt.json` under `cpp-single/`. Compare `metrics.req_s`
+and `metrics.p99_ms` with the first C++ row. Use the five-run median row
+when comparing a full series.
+
 ## How the fixtures relate to the numbers
 
 | Published table | Runner profile |

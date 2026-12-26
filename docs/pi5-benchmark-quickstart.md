@@ -186,9 +186,10 @@ installed outside your shell's `PATH`.
 
 Runtime writes a Markdown table to `first-results/summary.md`. HTTP Runtime
 writes `native-last/summary.json` with `complete: true` when both native
-fixtures have five accepted runs. For native C and C++, compare
-`median_requests_per_second` and `p99_ms` with the HTTP overview tables.
-Both values come from the median-throughput run. The [supplementary results](../coakka-http-runtime/benchmark/evidence-rpi5.md#averages)
+fixtures have five accepted runs. Compare `median_requests_per_second`
+and `p99_ms` with the five-run medians for C and C++ in the HTTP overview.
+The [latest C++ run](../coakka-http-runtime/benchmark/reproduction/README.md#replay-one-c-run)
+has its own row and replay command. The [supplementary results](../coakka-http-runtime/benchmark/evidence-rpi5.md#averages)
 show `mean_requests_per_second` and `pooled_p99_ms` across the accepted runs.
 
 | Column | What it tells you |

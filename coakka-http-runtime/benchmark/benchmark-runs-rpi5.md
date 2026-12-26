@@ -26,11 +26,14 @@
 
 ### Native C++ host release confirmation
 
-| Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
+| Fixture | Req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Native C++ | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
+| Native C++ (latest run) | 155,001.0 | — | 0.647 | 194.4 | 132.8 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.05 | 41.90 |
+| Native C++ (five-run median) | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
 
-#### Individual runs
+[Latest C++ measurement](evidence-rpi5.md#latest-c-measurement) · [Replay one run](reproduction/README.md#replay-one-c-run)
+
+#### Individual runs in the five-run series
 
 | Fixture | Attempt | Warm-up (s) | Req/s | p99 (ms) | Server CPU (s) | Start / peak °C | Status | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: |

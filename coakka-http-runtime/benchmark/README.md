@@ -9,11 +9,12 @@ physical Raspberry Pi 5. This holds the request source fixed while measuring
 how each server accepts requests and returns responses. The C and C++ hosts
 provide native references for this workload.
 
-Each native reference uses five runs. The application tables use the framework
-comparison runs. The [evidence index](evidence-rpi5.md#averages) lists sample
+The native tables show five-run medians. The first C++ row shows the latest
+single run separately. The application tables use the framework comparison
+runs. The [evidence index](evidence-rpi5.md#averages) lists sample
 counts, arithmetic means and pooled p99 for every qualified fixture.
 
-For [rechecked services](evidence-rpi5.md#rechecks), the tables use the whole
+For [rechecked services](evidence-rpi5.md#rechecks), the medians use the whole
 series with the higher mean. The CPU comparison uses requests per server
 CPU-second. This selection favors higher results.
 
@@ -31,9 +32,12 @@ CPU-second. This selection favors higher results.
 
 ## Native C++ host
 
-| Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
+| Fixture | Req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Native C++ | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
+| Native C++ (latest run) | 155,001.0 | — | 0.647 | 194.4 | 132.8 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.05 | 41.90 |
+| Native C++ (five-run median) | 154,607.7 | 149,217.6–155,332.3 | 0.645 | 194.6 | 132.9 | 20.06 / 20.06 / 20.06 / 20.06 | 41.05 / 50.55 | 45.20 |
+
+[Latest C++ measurement](evidence-rpi5.md#latest-c-measurement) · [Replay one run](reproduction/README.md#replay-one-c-run)
 
 ## Go
 

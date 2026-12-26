@@ -236,7 +236,7 @@ def attempt_row(row):
 
 
 def verify_run(row, campaign):
-    _, fixtures, warmup_mode = CAMPAIGNS[campaign]
+    fixtures = CAMPAIGNS[campaign][1]
     lane = row["lane"]
     key = f"{campaign}/{row['attempt']}"
     require(lane in fixtures and re.fullmatch(rf"(?:0[1-5])-{re.escape(lane)}-[1-9][0-9]*", row["attempt"]),
@@ -253,6 +253,14 @@ def verify_run(row, campaign):
     if extra:
         expected = f"{round_number(row)-3:02d}"+row["attempt"][2:]
         require(row["source_attempt"] == expected, f"{key}: original attempt")
+    verify_measurement(row, campaign)
+
+
+def verify_measurement(row, campaign):
+    """Apply the same admission rules to scheduled and standalone measurements."""
+    lane = row["lane"]
+    key = f"{campaign}/{row['attempt']}"
+    warmup_mode = CAMPAIGNS[campaign][2]
     warmup = row["warmup_seconds"]
     expected_warmup = (30, 40) if campaign == "jvm" else (
         (30,) if lane in ("kotlin-coakka", "csharp-coakka", "csharp-kestrel") else (5,)
@@ -307,6 +315,28 @@ def verify_run(row, campaign):
     require(math.isclose(use["server_cpu_s_per_million_responses"],
                          cpu_seconds * 1_000_000 / row["metrics"]["requests"]),
             f"{key}: server CPU efficiency denominator")
+
+
+def verify_cpp_followup(data):
+    """Keep the independent C++ load outside both five-run series."""
+    row = data["latest_cpp_run"]
+    require(row["lane"] == "native-cpp" and row["cohort"] == "cpp-single"
+            and row["attempt"] == "01-native-cpp-1" and row["admitted"] is True
+            and "series" not in row, "C++ follow-up: expected one admitted run")
+    verify_measurement(row, "release-confirmation")
+    previous = [r for r in data["runs"] if r["lane"] == "native-cpp"]
+    previous.extend(data["other_series"]["native-cpp"])
+    for prior in previous:
+        if not prior["admitted"]:
+            continue
+        require(all(row[field] == prior[field] for field in
+                    ("loaded", "observed_configuration", "runner_sha256")),
+                "C++ follow-up: different fixture or runner")
+        require(row["request_log_sha256"] != prior["request_log_sha256"]
+                and row["metrics"]["request_window_unix_us"][0]
+                > prior["metrics"]["request_window_unix_us"][1],
+                "C++ follow-up: reused or overlapping run")
+    return row
 
 
 def load_evidence(campaign, root=ROOT):
@@ -408,13 +438,17 @@ def pooled_p99(rows):
 
 def summary_row(lane, rows, *, cpu_efficiency=False):
     """Keep latency and throughput from the same representative run."""
+    require(len(rows) in (3, 5), f"{lane}: expected three or five qualified runs")
+    return format_summary(lane, rows, cpu_efficiency=cpu_efficiency)
+
+
+def format_summary(lane, rows, *, cpu_efficiency=False):
     def usage(field):
         return median(row["resource_use"][field] for row in rows)
 
     def peak(side):
         return max(row["resource_use"][f"{side}_rss_sampled_peak_kib"] for row in rows) / 1024
 
-    require(len(rows) in (3, 5), f"{lane}: expected three or five qualified runs")
     if cpu_efficiency:
         ordered = sorted(rows, key=lambda row: row["resource_use"]["server_cpu_s_per_million_responses"])
         middle = ordered[len(ordered) // 2]
@@ -425,7 +459,9 @@ def summary_row(lane, rows, *, cpu_efficiency=False):
     else:
         ordered = sorted(rows, key=lambda row: row["metrics"]["req_s"])
         middle = ordered[len(ordered) // 2]
-        secondary = f"{ordered[0]['metrics']['req_s']:,.1f}–{ordered[-1]['metrics']['req_s']:,.1f}"
+        secondary = "—"
+        if len(ordered) > 1:
+            secondary = f"{ordered[0]['metrics']['req_s']:,.1f}–{ordered[-1]['metrics']['req_s']:,.1f}"
         idle = median(row["server_rss_idle_kib"] for row in rows) / 1024
         recovered = median(row["server_rss_recovered_kib"] for row in rows) / 1024
         server_rss = (f"{idle:.2f} / {usage('server_rss_median_kib') / 1024:.2f} / "
@@ -455,12 +491,17 @@ def verify_summary_tables(page, expected, excluded=None):
     rows = []
     for index, heading in enumerate(lines):
         if not heading.startswith(("| Fixture | Median req/s |", "| Fixture | Req/s | Median req/CPU-s |",
+                                   "| Fixture | Req/s | Req/s range |",
                                    "| Campaign | Fixture | Runs | Mean req/s |")):
             continue
         for line in lines[index + 2:]:
             if not line.startswith("|"):
                 break
-            rows.append([cell.strip() for cell in line.strip("|").split("|")])
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if cells[0] == "Native C++ (latest run)":
+                require(heading.startswith("| Fixture | Req/s | Req/s range |"),
+                        f"{page.name}: standalone C++ result labeled as a median")
+            rows.append(cells)
     require(rows == expected, f"{page.name}: summary table drift")
     if excluded is not None:
         notes = [f"- {LABELS[lane]} — {reason}." for lane, reason in excluded.items()]
@@ -526,10 +567,15 @@ def verify(root):
                 for lane in lanes]
 
     confirmations = tables("release-confirmation", RELEASE)
+    data = json.loads((root / "release-confirmation-evidence-rpi5.json").read_bytes())
+    latest = verify_cpp_followup(data)
+    cpp = RELEASE.index("native-cpp")
+    confirmations[cpp][0] = "Native C++ (five-run median)"
+    confirmations.insert(cpp, ["Native C++ (latest run)", *format_summary("native-cpp", [latest])[1:]])
     frameworks = tables("framework", FRAMEWORKS)
     managed = tables("framework", MANAGED)
     jvm = tables("jvm", qualified["jvm"])
-    verify_summary_tables(root / "README.md", confirmations[:2] + frameworks + jvm + managed, jvm_excluded)
+    verify_summary_tables(root / "README.md", confirmations[:3] + frameworks + jvm + managed, jvm_excluded)
     verify_summary_tables(root / "benchmark-runs-rpi5.md", confirmations + managed)
     verify_summary_tables(root / "release-2.5.1.md", confirmations)
     verify_summary_tables(root / "framework-runs-rpi5.md", frameworks)
@@ -542,7 +588,7 @@ def verify(root):
                 for lane, rows in qualified[name].items()]
     verify_summary_tables(root / "evidence-rpi5.md", averages)
     verify_detail_tables(root, runs)
-    return sum(row["admitted"] for rows in runs.values() for row in rows)
+    return int(latest["admitted"]) + sum(row["admitted"] for rows in runs.values() for row in rows)
 
 
 def main():
