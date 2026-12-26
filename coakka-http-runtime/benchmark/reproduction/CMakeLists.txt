@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(CoAkkaHttpFixedResponseBenchmarks LANGUAGES C CXX)
 
-find_package(CoAkkaHttpHost 2.3.0 EXACT REQUIRED CONFIG)
+find_package(CoAkkaHttpHost 2.5.0 EXACT REQUIRED CONFIG)
 
 add_executable(http-fixed-c fixed.c)
 add_executable(http-fixed-cpp fixed.cpp)

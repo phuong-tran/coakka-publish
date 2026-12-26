@@ -2,10 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-sdk_name=coakka-http-runtime-native-2.3.0-linux-aarch64.tar.gz
-sdk_sha=0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95
-commit=11d25e49ac9df27bdb4050887df875b18318217f
-url="https://raw.githubusercontent.com/phuong-tran/coakka-publish/${commit}/coakka-http-runtime/native/releases/2.3.0/${sdk_name}"
+sdk_name=coakka-http-runtime-native-2.5.0-linux-aarch64.tar.gz
+sdk_sha=e2b992714a187404498126fc42d0d6d0132925a28deb07c8b76c5b43045d7f48
+url="https://github.com/phuong-tran/coakka-http-runtime-go/releases/download/v2.5.1/${sdk_name}"
 [[ $# -le 1 ]] || { echo "usage: bash prepare.sh [SDK-archive]" >&2; exit 2; }
 [[ ! -e sdk && ! -e build ]] || { echo "use a fresh reproduction directory" >&2; exit 2; }
 stage="$(mktemp -d "$PWD/.sdk-intake.XXXXXXXX")"

@@ -30,8 +30,8 @@ cat /proc/sys/kernel/sched_schedstats
 ```
 
 Look for Raspberry Pi 5, `aarch64`, a temperature below 50°C,
-`throttled=0x0`, and fan state `4`. The default cooldown ceiling before warm-up is
-46°C for Runtime and 43°C for HTTP Runtime.
+`throttled=0x0`, and fan state `4`. The commands below use a cooldown ceiling of
+46°C for Runtime and 40°C for HTTP Runtime before warm-up.
 These ceilings support repeatable starts. The temperature
 immediately before measurement must be **below 50°C**. A sample
 **above 50°C** during measurement or immediately after it excludes
@@ -111,14 +111,15 @@ The smoke run checks a short request/reply exchange at each concurrency.
 The benchmark then runs each concurrency three times for C and C++.
 [Runtime fixture guide](../coakka-runtime/benchmark/reproduction/README.md)
 
-### HTTP Runtime 2.3.1
+### HTTP Runtime 2.5.1
 
 The generator sends `GET /fixed` over 64 persistent HTTP/1.1 connections
 and counts valid 200 responses with a 32-byte body. Install the pinned
 arm64 `nghttp2-client` package from the HTTP fixture guide for `h2load`.
 
-Run this block from the checkout root. These commands report just the
-two native fixtures selected by this walkthrough.
+Run this block from the checkout root with fresh output directories.
+The runner prepares native SDK 2.5.0 and measures C and C++ five times
+each. Start the second batch with C++ to keep alternating the order.
 
 ```sh
 (
@@ -126,17 +127,20 @@ two native fixtures selected by this walkthrough.
   cd coakka-http-runtime/benchmark/reproduction
   sha256sum --strict --check source.sha256
   bash prepare.sh
-  bash run-isolated.sh --check --out "$PWD/first-smoke"
-  bash run-isolated.sh --out "$PWD/first-results"
-  python3 -B summarize.py --lane native-c --lane native-cpp --complete first-results \
-    > first-results/summary.json
-  cat first-results/summary.json
+  bash run-isolated.sh --start-at-most-millicelsius 40000 --check --out "$PWD/native-smoke"
+  bash run-isolated.sh --start-at-most-millicelsius 40000 --rounds 3 \
+    --lane native-c --lane native-cpp --out "$PWD/native-first"
+  bash run-isolated.sh --start-at-most-millicelsius 40000 --rounds 2 \
+    --lane native-cpp --lane native-c --out "$PWD/native-last"
+  python3 -B summarize.py --profile native --lane native-c --lane native-cpp \
+    --complete native-first --additional native-last > native-last/summary.json
+  cat native-last/summary.json
 )
 ```
 
 The smoke run checks startup, the returned body, persistent connections,
-and shutdown. The benchmark takes three measurements for each native
-fixture. [HTTP Runtime fixture guide](../coakka-http-runtime/benchmark/reproduction/README.md)
+and shutdown. Each native run uses a separate five-second warm-up client
+before the ten-second measurement. [HTTP Runtime fixture guide](../coakka-http-runtime/benchmark/reproduction/README.md)
 [Debian h2load package](https://packages.debian.org/trixie/nghttp2-client)
 
 ### Native → Python
@@ -152,11 +156,11 @@ Pi to themselves.
   `python-results/summary.md` under the reproduction directory.
   [Runtime Python fixture](../coakka-runtime/benchmark/reproduction/README.md#run-the-included-app-hosts)
 - HTTP Runtime uses h2load against Python over 64 HTTP/1.1 connections.
-  To match the Python row in the published overview, warm up and measure
-  on the same connections with `--same-connections`. The release-confirmation
-  campaign used a separate warm-up client. Open `python-results/summary.json`
-  under the reproduction directory.
-  [HTTP Runtime Python fixture](../coakka-http-runtime/benchmark/reproduction/README.md#run-python-by-itself)
+  The [Python-only example](../coakka-http-runtime/benchmark/reproduction/README.md#run-python-by-itself)
+  uses `--same-connections` for warm-up and measurement. Open
+  `python-results/summary.json` for the first three runs. To reproduce the
+  five-run overview, follow the [Python comparison and two additional runs](../coakka-http-runtime/benchmark/reproduction/README.md#replay-the-additional-coakka-measurements).
+  Keep the separate warm-up client for the release confirmation.
 
 ### Other receivers and HTTP frameworks
 
@@ -170,22 +174,27 @@ installed outside your shell's `PATH`.
   [C#, JVM and Swift](../coakka-runtime/benchmark/reproduction/README.md#run-c-jvm-and-swift) ·
   [Rust, Zig, Mojo, Electron and Tauri](../coakka-runtime/benchmark/reproduction/README.md#run-rust-zig-mojo-electron-or-tauri)
 - HTTP Runtime offers connector confirmation and framework comparison
-  profiles using 64 HTTP/1.1 connections. Keep the profiles in separate
-  result directories so their warm-up and measurement receipts stay together.
+  profiles using 64 HTTP/1.1 connections. Use separate output directories.
+  Start with three runs per receiver. Add two runs only for the
+  [selected CoAkka receivers](../coakka-http-runtime/benchmark/reproduction/repeats.json).
+  Frameworks keep three runs. Keep the 40-second JVM warm-up check separate.
+  A thermal rejection excludes that JVM receiver even after a successful retry.
   [Connector services](../coakka-http-runtime/benchmark/reproduction/README.md#build-and-run-the-included-connector-services) ·
   [Framework comparisons](../coakka-http-runtime/benchmark/reproduction/README.md#run-a-framework-comparison)
 
 ## 4. Read your results
 
 Runtime writes a Markdown table to `first-results/summary.md`. HTTP Runtime
-writes `first-results/summary.json` with `complete: true` when both native
-fixtures have three accepted runs. The JSON uses `requests_per_second`
-for throughput and `p99_ms` for p99.
+writes `native-last/summary.json` with `complete: true` when both native
+fixtures have five accepted runs. For native C and C++, compare
+`median_requests_per_second` and `p99_ms` with the HTTP overview tables.
+Both values come from the median-throughput run. The [supplementary results](../coakka-http-runtime/benchmark/evidence-rpi5.md#averages)
+show `mean_requests_per_second` and `pooled_p99_ms` across the accepted runs.
 
 | Column | What it tells you |
 | --- | --- |
 | Round-trips/s or requests/s | How many valid exchanges finished per second. Compare results within the same workload, fixture and concurrency. |
-| Median throughput | The middle rate of the three accepted runs. Review the individual runs to see how much the rate varied. |
+| Median throughput | The middle rate after sorting the accepted runs by throughput. Review the individual runs to see how much the rate varied. |
 | p99 latency | About 99% of completed exchanges took this much time or less. Runtime reports microseconds, and HTTP Runtime reports milliseconds. |
 | CPU % | CPU time consumed per side. 100% is one fully used CPU, and 200% is two. |
 | Steady and peak RSS | RAM resident in the measured process or process group during the run. Steady RSS uses a median sample, and peak RSS is the largest sample. |

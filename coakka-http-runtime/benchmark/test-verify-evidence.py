@@ -18,10 +18,12 @@ class EvidenceChecks(unittest.TestCase):
     def setUpClass(cls):
         cls.row = next(row for row in evidence.load_evidence("release-confirmation") if row["admitted"])
 
-    def test_reject_run_at_protective_temperature_limit(self):
+    def test_immediate_post_run_temperature(self):
         row = copy.deepcopy(self.row)
-        row["thermal"].append({"phase": "timed", "temp_mC": 49600,
-                               "throttled": "throttled=0x0", "fan_state": 4})
+        post, = [item for item in row["thermal"] if item["phase"] == "timed-end"]
+        post["temp_mC"] = row["thermal_window"]["post_run_mC"] = 50000
+        evidence.verify_run(row, "release-confirmation")
+        post["temp_mC"] = row["thermal_window"]["post_run_mC"] = 50001
         with self.assertRaisesRegex(ValueError, "thermal admission"):
             evidence.verify_run(row, "release-confirmation")
 
@@ -51,13 +53,13 @@ class EvidenceChecks(unittest.TestCase):
             evidence.verify_run(row, "release-confirmation")
 
     def test_keep_jvm_warmup_failure_excluded(self):
-        rows = evidence.load_evidence("jvm")
+        rows = copy.deepcopy(evidence.load_evidence("jvm"))
+        control = next(r for r in rows if r["lane"] == "kotlin-coakka"
+                       and r["admitted"] and r["warmup_seconds"] == 40)
+        control["metrics"]["req_s"] = 1
         qualified, excluded = evidence.qualified_fixtures(rows, "jvm")
-        self.assertIn("kotlin-coakka", qualified)
-        self.assertEqual({
-            "kotlin-jetty", "kotlin-webflux", "kotlin-undertow", "kotlin-vertx",
-        }, set(excluded))
-        self.assertIn("-28.24%", excluded["kotlin-webflux"])
+        self.assertNotIn("kotlin-coakka", qualified)
+        self.assertIn("40 s check", excluded["kotlin-coakka"])
 
     def test_reject_hand_edited_table(self):
         page = Mock()
@@ -65,6 +67,99 @@ class EvidenceChecks(unittest.TestCase):
         page.read_text.return_value = "| Fixture | Median req/s |\n| --- | --- |\n| Service | 2 |\n"
         with self.assertRaisesRegex(ValueError, "summary table drift"):
             evidence.verify_summary_tables(page, [["Service", "1"]])
+
+    def test_mean_equal_windows_and_pooled_latency(self):
+        rows = [copy.deepcopy(self.row) for _ in range(5)]
+        for row, n in zip(rows, (500, 510, 530, 550, 1000), strict=True):
+            row["metrics"].update(req_s=n / 10, requests=n,
+                                  latency_us_counts=[[600, n - 12], [1100, 12]])
+        self.assertEqual(evidence.pooled_p99(rows), 1.1)
+        self.assertEqual(evidence.summary_row("native-c", rows)[1], "53.0")
+        self.assertEqual(evidence.average_row("release-confirmation", "native-c", rows)[3], "61.80")
+
+    def test_reject_four_round_comparison(self):
+        rows = evidence.load_evidence("release-confirmation")
+        incomplete = [r for r in rows if r["lane"] != "bun-coakka" or evidence.round_number(r) != 5]
+        with self.assertRaisesRegex(ValueError, "incomplete qualified campaign"):
+            evidence.qualified_fixtures(incomplete, "release-confirmation")
+
+    def test_reject_mixed_fifth_image(self):
+        rows = copy.deepcopy(evidence.load_evidence("release-confirmation"))
+        last = next(r for r in rows if r["lane"] == "bun-coakka"
+                    and r["admitted"] and evidence.round_number(r) == 5)
+        last["loaded"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "mixed loaded identities"):
+            evidence.qualified_fixtures(rows, "release-confirmation")
+
+    def test_reject_extra_control(self):
+        row = copy.deepcopy(self.row)
+        row.update(lane="go-chi", cohort="more-go", attempt="04-go-chi-1", source_attempt="01-go-chi-1")
+        with self.assertRaisesRegex(ValueError, "unscheduled extra measurement"):
+            evidence.verify_run(row, "framework")
+
+    def test_jvm_thermal_rejection_excludes_receiver_after_retry(self):
+        rows = evidence.load_evidence("jvm")
+        other = copy.deepcopy(next(r for r in rows if r["lane"] == "kotlin-coakka"))
+        other.update(admitted=False, outcome="thermal-rejected",
+                     thermal=[{"phase": "timed", "temp_mC": 50700}])
+        qualified, excluded = evidence.qualified_fixtures(rows + [other], "jvm")
+        self.assertNotIn("kotlin-coakka", qualified)
+        self.assertIn("50.70°C", excluded["kotlin-coakka"])
+
+    def test_require_five_new_native_rounds(self):
+        rows = evidence.load_evidence("release-confirmation")
+        for lane in ("native-c", "native-cpp"):
+            with self.subTest(lane=lane):
+                selected = [r for r in rows if r["lane"] == lane and r["admitted"]]
+                self.assertEqual(sorted(evidence.round_number(r) for r in selected), [1, 2, 3, 4, 5])
+                old = copy.deepcopy(next(r for r in selected if evidence.round_number(r) == 1))
+                old["cohort"] = "native"
+                with self.assertRaisesRegex(ValueError, "expected fresh native measurement"):
+                    evidence.verify_run(old, "release-confirmation")
+                missing = [r for r in rows if r["lane"] != lane or evidence.round_number(r) != 5]
+                with self.assertRaisesRegex(ValueError, "incomplete qualified campaign"):
+                    evidence.qualified_fixtures(missing, "release-confirmation")
+
+    def test_median_throughput_selects_its_own_latency(self):
+        results = evidence.load_evidence("release-confirmation")
+        rows = [r for r in results if r["lane"] == "native-c" and r["admitted"]]
+        report = evidence.summary_row("native-c", rows)
+        self.assertEqual(report[1:4], ["155,325.3", "153,991.7–155,785.0", "0.655"])
+        self.assertEqual(evidence.average_row("release-confirmation", "native-c", rows)[3], "155,018.18")
+        with self.assertRaisesRegex(ValueError, "three or five"):
+            evidence.summary_row("native-c", rows[:4])
+
+    def test_cpu_profile_orders_by_efficiency(self):
+        results = evidence.load_evidence("node-bun-cpu")
+        rows = [r for r in results if r["lane"] == "node-coakka" and r["admitted"]]
+        report = evidence.summary_row("node-coakka", rows, cpu_efficiency=True)
+        middle = sorted(rows, key=lambda r: r["resource_use"]["server_cpu_s_per_million_responses"])[2]
+        self.assertEqual(report[1], f"{middle['metrics']['req_s']:,.1f}")
+        self.assertEqual(report[2], f"{1e6 / middle['resource_use']['server_cpu_s_per_million_responses']:,.1f}")
+        self.assertEqual(report[3], f"{middle['metrics']['p99_ms']:.3f}")
+
+    def test_recheck_keeps_one_whole_series(self):
+        campaign = "release-confirmation"
+        data = evidence.json.loads((ROOT / "release-confirmation-evidence-rpi5.json").read_bytes())
+        lane = "native-cpp"
+        data["selected_series"][lane] = "initial" if data["selected_series"][lane] == "recheck" else "recheck"
+        with self.assertRaisesRegex(ValueError, "series membership"):
+            evidence.check_selection(data, campaign)
+
+    def test_recheck_rejects_missing_round(self):
+        campaign = "framework"
+        data = evidence.json.loads((ROOT / "framework-evidence-rpi5.json").read_bytes())
+        data["other_series"]["bun-coakka"].pop()
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            evidence.check_selection(data, campaign)
+
+    def test_recheck_rejects_duplicate_request_log(self):
+        campaign = "release-confirmation"
+        data = evidence.json.loads((ROOT / "release-confirmation-evidence-rpi5.json").read_bytes())
+        alternate = data["other_series"]["go-coakka"]
+        alternate[-1]["request_log_sha256"] = alternate[0]["request_log_sha256"]
+        with self.assertRaisesRegex(ValueError, "duplicate load"):
+            evidence.check_selection(data, campaign)
 
     def test_verify_public_report(self):
         self.assertGreater(evidence.verify(ROOT), 0)

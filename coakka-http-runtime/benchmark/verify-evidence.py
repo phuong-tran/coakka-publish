@@ -1,21 +1,40 @@
 #!/usr/bin/env python3
-"""Verify the HTTP Runtime 2.3.1 Pi 5 evidence and published result tables."""
+"""Verify the HTTP Runtime 2.5.1 Pi 5 evidence and published result tables."""
 
 import argparse
-from collections import defaultdict
+from collections import defaultdict, Counter
 import json
 import math
 from pathlib import Path
 import re
-from statistics import median
+from statistics import median, mean
 
 
 ROOT = Path(__file__).resolve().parent
-CORE_SOURCE = "8a66dce5f1e59daca63185e07fabd2cedab65483"
-CORE_IMAGE = "a3dfd639bf144bbc663928c697af71a977f001e92392e0b47ec254ddf0c0133b"
-CORE_ARCHIVE = "coakka-http-runtime-native-2.3.0-linux-aarch64.tar.gz"
-ARCHIVE_SHA = "0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95"
+CORE_SOURCE = "20ea61afd8284dc257b6ed84b3977bb71b9ea65f"
+CORE_IMAGE = "32e3c3b254d239b1d86c8fa461c1bc1c87857db5bd9bb050286d0ebfd1534fda"
+CORE_ARCHIVE = "coakka-http-runtime-native-2.5.0-linux-aarch64.tar.gz"
+ARCHIVE_SHA = "e2b992714a187404498126fc42d0d6d0132925a28deb07c8b76c5b43045d7f48"
 GENERATOR_SHA = "5090ade148c09fd5b692cefabbfb1b6e219066c5e14b190205ab15f22c507720"
+EXTENDED = {
+    "release-confirmation": [
+        "bun-coakka",
+        "kotlin-coakka",
+        "node-coakka",
+        "python-coakka"
+    ],
+    "framework": [
+        "python-coakka"
+    ],
+    "bun-serve": [
+        "bun-coakka"
+    ],
+    "node-bun-cpu": [
+        "bun-coakka",
+        "node-coakka"
+    ],
+    "jvm": []
+}
 WORKLOAD = {
     "protocol": "HTTP/1.1", "path": "/fixed", "response_bytes": 32, "connections": 64,
     "duration_seconds": 10, "server_cpus": [0, 1], "generator_cpus": [2, 3],
@@ -109,12 +128,131 @@ def verify_response_counts(row, campaign, key):
                 f"{key}: native terminal accounting")
 
 
+def required_runs(campaign, lane):
+    if lane in ("native-c", "native-cpp"):
+        return 5
+    return 5 if lane in EXTENDED[campaign] else 3
+
+
+RECHECKS = {
+    "release-confirmation": ("native-cpp", "go-coakka", "node-coakka", "python-coakka",
+                             "csharp-coakka", "swift-coakka"),
+    "framework": ("bun-coakka", "python-coakka", "csharp-coakka", "swift-coakka"),
+    "bun-serve": ("bun-coakka",),
+    "node-bun-cpu": ("node-coakka", "bun-coakka"),
+    "jvm": (),
+}
+SWIFT_HOSTS = (
+    "02104278643ef8c43e437f3cb6240d56951091166ca743c89142860f658d9eda",
+    "0d834e5fb41f8c8e1eec09c775bcceb0fe1ada6706055015927a87418f03c59b",
+)
+
+
+def series_rate(campaign, rows):
+    if campaign == "node-bun-cpu":
+        return mean(1_000_000 / row["resource_use"]["server_cpu_s_per_million_responses"]
+                    for row in rows)
+    return sum(row["metrics"]["requests"] for row in rows) / (WORKLOAD["duration_seconds"] * len(rows))
+
+
+def compare_series(campaign, lane, initial, repeat):
+    """Validate both complete series before comparing their unrounded means."""
+    label = f"{campaign}/{lane}"
+    for cohort, observations, size in (("initial", initial, required_runs(campaign, lane)),
+                                       ("recheck", repeat, 5)):
+        require(sorted(map(round_number, observations)) == list(range(1, size + 1)),
+                f"{label}: incomplete {cohort} series")
+        require(all(row["lane"] == lane and row["admitted"] and row.get("series", "initial") == cohort
+                    for row in observations), f"{label}: series membership")
+        require(all(row["loaded"] == observations[0]["loaded"] for row in observations),
+                f"{label}: mixed loaded identities")
+    both = initial + repeat
+    require(len({row["request_log_sha256"] for row in both}) == len(both), f"{label}: duplicate load")
+    require(max(row["metrics"]["request_window_unix_us"][1] for row in initial) <
+            min(row["metrics"]["request_window_unix_us"][0] for row in repeat),
+            f"{label}: overlapping series")
+    require(all(row["observed_configuration"] == initial[0]["observed_configuration"] for row in both),
+            f"{label}: different observed configuration")
+    expected = initial[0]["loaded"].copy()
+    if lane == "swift-coakka":
+        require(expected["sha256"] == SWIFT_HOSTS[0], f"{label}: initial Swift host")
+        expected["sha256"] = SWIFT_HOSTS[1]
+    require(repeat[0]["loaded"] == expected, f"{label}: different mapped identities")
+    first, second = (series_rate(campaign, observations) for observations in (initial, repeat))
+    return "recheck" if second > first else "initial"
+
+
+def check_selection(data, campaign):
+    choices = data["selected_series"]
+    alternate = data["other_series"]
+    require(set(choices) == set(RECHECKS[campaign]) == set(alternate), f"{campaign}: recheck scope")
+    for lane in RECHECKS[campaign]:
+        selected = [row for row in data["runs"] if row["lane"] == lane]
+        other = alternate[lane]
+        for row in other:
+            verify_run(row, campaign)
+        initial, repeat = (selected, other) if choices[lane] == "initial" else (other, selected)
+        require(compare_series(campaign, lane, initial, repeat) == choices[lane],
+                f"{campaign}/{lane}: wrong series selected")
+
+
+def selection_table(root):
+    output = []
+    for campaign, lanes in RECHECKS.items():
+        if not lanes:
+            continue
+        data = json.loads((root / f"{campaign}-evidence-rpi5.json").read_bytes())
+        for lane in lanes:
+            choice = data["selected_series"][lane]
+            selected = [row for row in data["runs"] if row["lane"] == lane]
+            other = data["other_series"][lane]
+            series = (selected, other) if choice == "initial" else (other, selected)
+            row = [CAMPAIGNS[campaign][0], LABELS[lane],
+                   "req/CPU-s" if campaign == "node-bun-cpu" else "req/s"]
+            for observations in series:
+                temps = [max(r["thermal_window"][field] for r in observations) / 1000
+                         for field in ("start_temp_mC", "measured_peak_mC", "post_run_mC")]
+                row.extend([f"{series_rate(campaign, observations):,.2f} ({len(observations)})",
+                            " / ".join(f"{t:.2f}" for t in temps)])
+            output.append([*row, choice.capitalize()])
+    return output
+
+
+def attempt_row(row):
+    window = row.get("thermal_window")
+    temperature = " / ".join(f"{window[k] / 1000:.2f}" for k in ("start_temp_mC", "measured_peak_mC")) if window else "—"
+    metrics = row.get("metrics")
+    use = row.get("resource_use")
+    values = [LABELS[row["lane"]], row["attempt"], str(row["warmup_seconds"]),
+              f"{metrics['req_s']:,.1f}" if metrics else "—", f"{metrics['p99_ms']:.3f}" if metrics else "—",
+              f"{use['server_cpu_user_s'] + use['server_cpu_system_s']:.2f}" if use else "—",
+              temperature, "Admitted" if row["admitted"] else row["reason"]]
+    for side in ("server", "client"):
+        values.append(f"{use[side + '_cpu_percent']:.1f}" if use else "—")
+    for side in ("server", "client"):
+        values.append(" / ".join(f"{use[side + '_rss_' + key + '_kib'] / 1024:.2f}"
+                                 for key in ("median", "sampled_peak")) if use else "—")
+    return values
+
+
 def verify_run(row, campaign):
     _, fixtures, warmup_mode = CAMPAIGNS[campaign]
     lane = row["lane"]
     key = f"{campaign}/{row['attempt']}"
-    require(lane in fixtures and re.fullmatch(rf"(?:0[1-3])-{re.escape(lane)}-[1-9][0-9]*", row["attempt"]),
+    require(lane in fixtures and re.fullmatch(rf"(?:0[1-5])-{re.escape(lane)}-[1-9][0-9]*", row["attempt"]),
             f"{key}: fixture or round")
+    extra = row["cohort"].startswith("more-")
+    require(extra == (round_number(row)>3), f"{key}: round and cohort mismatch")
+    if lane in ("native-c", "native-cpp"):
+        cohort = "more-native-five" if extra else "native-five"
+        require(row["cohort"] == cohort, f"{key}: expected fresh native measurement")
+    elif extra:
+        scheduled = RECHECKS[campaign] if row.get("series") == "recheck" else EXTENDED[campaign]
+        require(lane.endswith("-coakka") and lane in scheduled,
+                f"{key}: unscheduled extra measurement")
+    if extra:
+        expected = f"{round_number(row)-3:02d}"+row["attempt"][2:]
+        require(row["source_attempt"] == expected, f"{key}: original attempt")
     warmup = row["warmup_seconds"]
     expected_warmup = (30, 40) if campaign == "jvm" else (
         (30,) if lane in ("kotlin-coakka", "csharp-coakka", "csharp-kestrel") else (5,)
@@ -127,10 +265,20 @@ def verify_run(row, campaign):
         require(isinstance(row["reason"], str) and bool(row["reason"].strip()), f"{key}: exclusion reason")
         return
 
-    samples = [sample for sample in row["thermal"] if sample["phase"] != "cooldown"]
-    require(bool(samples) and all(0 < sample["temp_mC"] < 49600
-            and sample["throttled"] == "throttled=0x0" and sample["fan_state"] == 4 for sample in samples),
-            f"{key}: thermal admission")
+    samples = row["thermal"]
+    require(bool(samples) and all(sample["throttled"] == "throttled=0x0" and sample["fan_state"] == 4
+                                  for sample in samples), f"{key}: fan or throttling")
+    timed = [s for s in samples if s["phase"] == "timed"]
+    start, end = row["resource_use"].get("resource_window_unix_us", row["metrics"]["request_window_unix_us"])
+    before = [s for s in samples if s["phase"] in ("timed-start", "timed") and s["unix_us"] < start]
+    active = [s["temp_mC"] for s in timed if start <= s["unix_us"] <= end]
+    post = [s["temp_mC"] for s in samples if s["phase"] == "timed-end"]
+    require(before and active and len(post) == 1, f"{key}: thermal sampling")
+    window = row["thermal_window"]
+    require(window == {"start_temp_mC": before[-1]["temp_mC"], "measured_peak_mC": max(active),
+                       "post_run_mC": post[0]}, f"{key}: thermal window")
+    require(0 < window["start_temp_mC"] < 50000 and 0 < max(active) <= 50000
+            and 0 < post[0] <= 50000, f"{key}: thermal admission")
     use = row["resource_use"]
     intervals = use["generator_busy_intervals"]
     require(bool(intervals) and all(set(sample) == {"cpu2", "cpu3"}
@@ -166,7 +314,7 @@ def load_evidence(campaign, root=ROOT):
     data = json.loads((root / f"{campaign}-evidence-rpi5.json").read_text())
     require((data["schema"], data["campaign"], data["connector_version"], data["core_sdk_version"],
              data["core_release_seal"], data["core_source_revision"], data["c_abi"])
-            == (4, title, "2.3.1", "2.3.0", "af7116c6", CORE_SOURCE, 10),
+            == (4, title, "2.5.1", "2.5.0", "ce4a86d5", CORE_SOURCE, 10),
             f"{campaign}: release identity")
     host = data["host"]
     require("Raspberry Pi 5" in host["board"] and bool(host["kernel"].strip())
@@ -179,12 +327,17 @@ def load_evidence(campaign, root=ROOT):
     require(packages[CORE_ARCHIVE] == ARCHIVE_SHA
             and all(Path(name).name == name and sha256(digest) for name, digest in packages.items()),
             f"{campaign}: package input digests")
+    require(data["extended_receivers"] == EXTENDED[campaign], f"{campaign}: repeat group mismatch")
+    require(data["go_module"]["version"] == "v2.5.1"
+            and data["go_module"]["module_sum"] == "h1:cxURUwbIAqUemkzkNkR6BliLpsoQaJ0uNq4Iux7+BlU=",
+            f"{campaign}: Go module identity")
     rows = data["runs"]
     require({row["lane"] for row in rows} == set(fixtures), f"{campaign}: absent fixture evidence")
     keys = [(row["cohort"], row["attempt"]) for row in rows]
     require(len(keys) == len(set(keys)), f"{campaign}: duplicate attempt")
     for row in rows:
         verify_run(row, campaign)
+    check_selection(data, campaign)
     return rows
 
 
@@ -203,19 +356,36 @@ def qualified_fixtures(rows, campaign):
             require(all(row["loaded"] == baseline[0]["loaded"] for row in baseline),
                     f"{campaign}/{lane}: mixed loaded identities")
         reason = None
-        if sorted(rounds) != [1, 2, 3] or (campaign == "jvm" and not checks):
-            reason = f"{len(baseline)}/3 timed runs and {len(checks)}/1 warm-up checks passed"
-            warmup = len(baseline) == 3
+        needed = required_runs(campaign, lane)
+        if baseline and baseline[0].get("series") == "recheck":
+            needed = 5
+        if sorted(rounds) != list(range(1,needed+1)) or (campaign == "jvm" and not checks):
+            reason = f"{len(baseline)}/{needed} timed runs and {len(checks)}/1 warm-up checks passed"
+            if any(r["lane"] == lane and r["outcome"] == "client-limited" for r in rows):
+                reason += ". The generator reached the 90% per-core limit"
+            if any(r["lane"] == lane and r.get("generator_counts") for r in rows):
+                reason += ". The generator reported more completed requests than starts"
+            warmup = len(baseline) == needed
             if any(row["lane"] == lane and (row["warmup_seconds"] == 40) == warmup
                    and row["outcome"] == "thermal-rejected"
                    and any(sample["phase"] != "cooldown" for sample in row["thermal"]) for row in rows):
-                reason += ". A required run reached the 49.60°C cutoff"
+                reason += ". A required run did not meet the temperature requirements"
         elif campaign == "jvm":
-            ratio = checks[0]["metrics"]["req_s"] / median(row["metrics"]["req_s"] for row in baseline)
+            original = median(row["metrics"]["req_s"] for row in baseline if round_number(row) <= 3)
+            ratio = checks[0]["metrics"]["req_s"] / original
+            extended = checks[0]["metrics"]["req_s"] / mean(row["metrics"]["req_s"] for row in baseline)
             if checks[0]["loaded"] != baseline[0]["loaded"]:
                 reason = "warm-up check loaded different artifacts"
             elif abs(ratio - 1) > 0.05:
-                reason = f"40 s check was {(ratio - 1) * 100:+.2f}% from the 30 s median"
+                reason = f"40 s check was {(ratio - 1) * 100:+.2f}% from the original three-run median"
+            elif needed == 5 and abs(extended - 1) > 0.05:
+                reason = f"40 s check was {(extended - 1) * 100:+.2f}% from the five-run mean"
+        if campaign == "jvm":
+            thermal_rejections = [row for row in rows
+                                  if row["lane"] == lane and row["outcome"] == "thermal-rejected"]
+            if thermal_rejections:
+                highest = max(s["temp_mC"] for row in thermal_rejections for s in row["thermal"])
+                reason = f"Temperature outside the admission limits (maximum {highest / 1000:.2f}°C). All results for this receiver are excluded"
         if reason is None:
             qualified[lane] = baseline
         else:
@@ -224,30 +394,59 @@ def qualified_fixtures(rows, campaign):
     return qualified, excluded
 
 
-def summary_row(lane, rows, *, cpu_efficiency=False):
-    def usage(name):
-        return median(row["resource_use"][name] for row in rows)
+def pooled_p99(rows):
+    counts = Counter()
+    for row in rows:
+        counts.update(dict(row["metrics"]["latency_us_counts"]))
+    target = (sum(counts.values()) * 99 + 99) // 100
+    for value in sorted(counts):
+        target -= counts[value]
+        if target <= 0:
+            return value / 1000
+    raise ValueError("missing response observations")
 
-    def peak_rss(side):
+
+def summary_row(lane, rows, *, cpu_efficiency=False):
+    """Keep latency and throughput from the same representative run."""
+    def usage(field):
+        return median(row["resource_use"][field] for row in rows)
+
+    def peak(side):
         return max(row["resource_use"][f"{side}_rss_sampled_peak_kib"] for row in rows) / 1024
 
+    require(len(rows) in (3, 5), f"{lane}: expected three or five qualified runs")
     if cpu_efficiency:
-        middle = sorted(rows, key=lambda row: row["resource_use"]["server_cpu_s_per_million_responses"])[1]
-        secondary = f"{1_000_000 / middle['resource_use']['server_cpu_s_per_million_responses']:,.1f}"
-        server_rss, client_rss = f"{peak_rss('server'):.2f}", f"{peak_rss('client'):.2f}"
+        ordered = sorted(rows, key=lambda row: row["resource_use"]["server_cpu_s_per_million_responses"])
+        middle = ordered[len(ordered) // 2]
+        efficiency = 1_000_000 / middle["resource_use"]["server_cpu_s_per_million_responses"]
+        secondary = f"{efficiency:,.1f}"
+        server_rss = f"{peak('server'):.2f}"
+        client_rss = f"{peak('client'):.2f}"
     else:
         ordered = sorted(rows, key=lambda row: row["metrics"]["req_s"])
-        middle = ordered[1]
-        secondary = f"{ordered[0]['metrics']['req_s']:,.1f}–{ordered[2]['metrics']['req_s']:,.1f}"
+        middle = ordered[len(ordered) // 2]
+        secondary = f"{ordered[0]['metrics']['req_s']:,.1f}–{ordered[-1]['metrics']['req_s']:,.1f}"
         idle = median(row["server_rss_idle_kib"] for row in rows) / 1024
         recovered = median(row["server_rss_recovered_kib"] for row in rows) / 1024
-        server_rss = f"{idle:.2f} / {usage('server_rss_median_kib') / 1024:.2f} / {peak_rss('server'):.2f} / {recovered:.2f}"
-        client_rss = f"{usage('client_rss_median_kib') / 1024:.2f} / {peak_rss('client'):.2f}"
-    peak_temperature = max(sample["temp_mC"] for row in rows for sample in row["thermal"]) / 1000
+        server_rss = (f"{idle:.2f} / {usage('server_rss_median_kib') / 1024:.2f} / "
+                      f"{peak('server'):.2f} / {recovered:.2f}")
+        client_rss = f"{usage('client_rss_median_kib') / 1024:.2f} / {peak('client'):.2f}"
+    temperature = max(sample["temp_mC"] for row in rows for sample in row["thermal"]) / 1000
     return [
         LABELS[lane], f"{middle['metrics']['req_s']:,.1f}", secondary, f"{middle['metrics']['p99_ms']:.3f}",
         f"{usage('server_cpu_percent'):.1f}", f"{usage('client_cpu_percent'):.1f}",
-        server_rss, client_rss, f"{peak_temperature:.2f}",
+        server_rss, client_rss, f"{temperature:.2f}",
+    ]
+
+
+def average_row(campaign, lane, rows):
+    seconds = WORKLOAD["duration_seconds"] * len(rows)
+    rate = sum(row["metrics"]["requests"] for row in rows) / seconds
+    efficiency = mean(1_000_000 / row["resource_use"]["server_cpu_s_per_million_responses"]
+                      for row in rows)
+    return [
+        CAMPAIGNS[campaign][0], LABELS[lane], str(len(rows)),
+        f"{rate:,.2f}", f"{efficiency:,.2f}", f"{pooled_p99(rows):.3f}",
     ]
 
 
@@ -255,8 +454,8 @@ def verify_summary_tables(page, expected, excluded=None):
     lines = page.read_text().splitlines()
     rows = []
     for index, heading in enumerate(lines):
-        if not (heading.startswith("| Fixture | Median req/s |") or
-                heading.startswith("| Fixture | Req/s | Median req/CPU-s |")):
+        if not heading.startswith(("| Fixture | Median req/s |", "| Fixture | Req/s | Median req/CPU-s |",
+                                   "| Campaign | Fixture | Runs | Mean req/s |")):
             continue
         for line in lines[index + 2:]:
             if not line.startswith("|"):
@@ -273,6 +472,45 @@ def verify_summary_tables(page, expected, excluded=None):
                         break
                     actual.append(line)
         require(actual == notes, f"{page.name}: JVM exclusions drift")
+
+
+def detail_rows(page, prefix):
+    rows = []
+    lines = page.read_text().splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith(prefix):
+            for line in lines[i+2:]:
+                if not line.startswith("|"):
+                    break
+                rows.append([cell.strip() for cell in line.strip("|").split("|")])
+    return rows
+
+
+def verify_detail_tables(root, runs):
+    """Check every displayed attempt against the same series as its summary."""
+    selected = selection_table(root)
+    evidence = root / "evidence-rpi5.md"
+    require(detail_rows(evidence, "| Campaign | Fixture | Unit |") == selected, "series comparison drift")
+
+    def attempts(campaign, names):
+        return [attempt_row(row) for name in names for row in runs[campaign] if row["lane"] == name]
+
+    native = attempts("release-confirmation", RELEASE)
+    app_hosts = attempts("framework", MANAGED)
+    # Excluded thermal receivers remain in the JSON with all of their original readings.
+    thermal = {r["lane"] for r in runs["jvm"] if r["outcome"] == "thermal-rejected"}
+    jvm = attempts("jvm", [lane for lane in JVM if lane not in thermal])
+    pages = {
+        "benchmark-runs-rpi5.md": native + app_hosts,
+        "framework-runs-rpi5.md": attempts("framework", FRAMEWORKS),
+        "bun-serve-runs-rpi5.md": attempts("bun-serve", BUN_PAIR),
+        "node-bun-cpu-runs-rpi5.md": attempts("node-bun-cpu", CPU),
+        "jvm-framework-runs-rpi5.md": jvm,
+        "jvm-full-runs-rpi5.md": jvm,
+    }
+    for name, expected in pages.items():
+        displayed = detail_rows(root / name, "| Fixture | Attempt |")
+        require(displayed == expected, f"{name}: attempt table drift")
 
 
 def verify(root):
@@ -293,12 +531,17 @@ def verify(root):
     jvm = tables("jvm", qualified["jvm"])
     verify_summary_tables(root / "README.md", confirmations[:2] + frameworks + jvm + managed, jvm_excluded)
     verify_summary_tables(root / "benchmark-runs-rpi5.md", confirmations + managed)
-    verify_summary_tables(root / "release-2.3.1.md", confirmations)
+    verify_summary_tables(root / "release-2.5.1.md", confirmations)
     verify_summary_tables(root / "framework-runs-rpi5.md", frameworks)
     verify_summary_tables(root / "bun-serve-runs-rpi5.md", tables("bun-serve", BUN_PAIR))
     verify_summary_tables(root / "node-bun-cpu-runs-rpi5.md", tables("node-bun-cpu", CPU))
     for page in ("jvm-full-runs-rpi5.md", "jvm-framework-runs-rpi5.md"):
         verify_summary_tables(root / page, jvm, jvm_excluded)
+    averages = [average_row(name, lane, rows)
+                for name in CAMPAIGNS
+                for lane, rows in qualified[name].items()]
+    verify_summary_tables(root / "evidence-rpi5.md", averages)
+    verify_detail_tables(root, runs)
     return sum(row["admitted"] for rows in runs.values() for row in rows)
 
 

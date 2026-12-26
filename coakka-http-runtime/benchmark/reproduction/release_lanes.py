@@ -37,7 +37,7 @@ def connector(argv, libraries, modules, *, warmup=5, env=None, exit_codes=None, 
 def python_lane(stage):
     python = stage / "python"
     package, = (python / "venv/lib").glob("python*/site-packages/coakka_http")
-    core = package / "native/libcoakka_http_host.so.2.3.0"
+    core = package / "native/libcoakka_http_host.so.2.5.0"
     adapter, = (package / "native").glob("*.abi3.so")
     source = python / "server.py"
     return connector(
@@ -84,15 +84,15 @@ def main():
     go = stage / "go-fixed"
     lanes["go-coakka"] = connector(
         [go, "coakka", "{port}"],
-        native(root / "sdk/lib/libcoakka_http_host.so.2.3.0"),
+        native(root / "sdk/lib/libcoakka_http_host.so.2.5.0"),
         files(go),
         env={"COAKKA_BENCH_CPU_POLICY": "auto", "GOMAXPROCS": "2"},
-        startup=["identity-module-version=v2.3.1"],
+        startup=["identity-module-version=v2.5.1"],
     )
     jvm = stage / "jvm"
     core = jvm / "native/libcoakka_http_host.so"
     adapter = jvm / "native/libcoakka_http_jvm.so"
-    jar = inputs / "coakka-http-runtime-jvm-2.3.1.jar"
+    jar = inputs / "coakka-http-runtime-jvm-2.5.1.jar"
     stdlib = inputs / "kotlin-stdlib-2.3.10.jar"
     classes = jvm / "classes"
     lanes["kotlin-coakka"] = connector(

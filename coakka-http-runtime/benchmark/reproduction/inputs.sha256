@@ -1,7 +1,7 @@
-0a80c7b43af2220d6cfaeae73e334df93baa70c299d57232b3a476df556b4a95  coakka-http-runtime-native-2.3.0-linux-aarch64.tar.gz
-3366795990870c3071435dca3b092aa7f896ee2a3943a5a55ad2c506ddd5eaeb  coakka-http-runtime-jvm-2.3.1.jar
+e2b992714a187404498126fc42d0d6d0132925a28deb07c8b76c5b43045d7f48  coakka-http-runtime-native-2.5.0-linux-aarch64.tar.gz
+2d198490ef579cb25ed291227d494e73e5a7fe4e2392183cefb12529efe2ba14  coakka-http-runtime-jvm-2.5.1.jar
 f61662c6d3a2f8ef5bd34362a02d877772c39f393cd394feb259dfaf7f4d8437  kotlin-stdlib-2.3.10.jar
-5a0e7ef22fd61925294040969e5a173d47912e36784d6e302466125dac998232  coakka_http_runtime_python-2.3.1-cp311-abi3-manylinux_2_28_aarch64.whl
-d668d2e0af6d5b7e8102187f9d901503ab1bc14f9e8bdb5ac2c04ca7e0ffab58  coakka-http-runtime-bun-2.3.1.tgz
-a6853e73ab11ccb913f712c410e0b22d8dd278f6dd3318a76d52f25a4bcace28  coakka-http-runtime-node-2.3.1.tgz
-a23057ddc53ffcf702ccf79872e86eceb3fe813ecd2887825073a28afa9ca15a  coakka-http-runtime-jvm-2.3.1-linux-aarch64.zip
+2d6d581bc594c63926cfacd0eb9d1c26b6aef5f114b5857611d8d30dd682ce1d  coakka_http_runtime_python-2.5.1-cp311-abi3-manylinux_2_28_aarch64.whl
+a4f5dc3d4a10c9f7e9c08f5f475a96ebb635dad48b5f844192fe33400c7b8eff  coakka-http-runtime-bun-2.5.1.tgz
+831fa3fcb73ab35fe80f86fff0144897fdf8477c520dc691ad3bd43de7bace0c  coakka-http-runtime-node-2.5.1.tgz
+361af8c49d57e0b5e43f84e9c8370aa056f6d3f9a0926fafde04e7c04815ab45  coakka-http-runtime-jvm-2.5.1-linux-aarch64.zip
