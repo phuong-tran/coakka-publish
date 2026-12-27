@@ -18,6 +18,10 @@ For [rechecked services](evidence-rpi5.md#rechecks), the medians use the whole
 series with the higher mean. The CPU comparison uses requests per server
 CPU-second. This selection favors higher results.
 
+The [Rust 2.5.2 crate](https://crates.io/crates/coakka-http-runtime-rust/2.5.2)
+has no result in this comparison. The [Rust quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
+checks a single HTTP request.
+
 ## Contents
 
 [C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift)

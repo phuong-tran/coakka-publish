@@ -22,13 +22,21 @@ contract instead of inventing language-specific runtime semantics.
 
 ## Current Runtime Artifact Train
 
-The promoted native artifact pointer remains on its explicitly listed 2.4
-generation. Native `2.5.1`, Maven Central Runtime `2.5.3`,
-and the checksum-pinned connector archives use Core
-`2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be`. Runtime tools retain their
-listed `2.4.0+c2f53117` generation. The current Runtime
-package train contains five libraries: Linux ARM64/x86-64 `.so`, macOS ARM64
-`.dylib`, and Windows ARM64/x86-64 `.dll`.
+[Core 3.4](../../../coakka-runtime/native/README.md) uses ABI 1 and ships
+libraries for Linux ARM64 and x86-64, macOS ARM64 and Windows ARM64
+and x86-64. [Current Packages](../../common/current-packages.md) lists
+the separate versions of tools and archives.
+
+[Rust Runtime 3.4.2](../releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.2.md) requires Rust
+1.77.2 or newer and includes the Core 3.4 library. The supported targets
+are Linux ARM64 and x86-64 with glibc 2.36 or newer, macOS 13 or newer
+on Apple silicon, Windows 10 LTSC 2021 or newer on x64 and Windows 11
+on ARM64. Windows ARM64 checks covered correctness and DLL selection
+under emulation. Shared Windows behavior was verified on native x64.
+
+[Tauri Intents 3.4.1](https://github.com/phuong-tran/coakka-runtime-tauri)
+uses its own paired Rust path package and requires the external Core 3.4 SDK.
+A Tauri application can require a newer compiler than the adapter.
 
 NuGet C# `3.4.1` includes Core `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1, for five native RIDs.
 Use .NET 8 or later. See the [C# release](../releases/2026-12-14-nuget-csharp-runtime-3.4.1.md).
@@ -48,16 +56,17 @@ request does not implement ALL semantics.
 
 | Surface | Public artifact or coordinate | Public generation | Native generation |
 | --- | --- | --- | --- |
-| Native C ABI | `runtime/native/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be/coakka-runtime-native-v2-2.5.1.tar.gz` | `2.5.1` | `2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be` |
+| Native C ABI | [Core 3.4 SDK and checksums](../../../coakka-runtime/native/README.md) | `3.4` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | JVM runtime | `io.github.phuong-tran.coakka:runtime` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | Spring Boot adapter | `io.github.phuong-tran.coakka:spring-boot-starter` | `3.4.1` | Runtime `3.4.1` / Core `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | Quarkus adapter | `io.github.phuong-tran.coakka:quarkus-extension` | `3.4.1` | Runtime `3.4.1` / Core `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | JVM signed public tree | `https://repo1.maven.org/maven2/io/github/phuong-tran/coakka/runtime/3.4.1/` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
-| Connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` | `2.5.3` | `2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be` |
+| Historical connector archives | `runtime/<lane>/releases/2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be-0ba485e/` | `2.5.3` | `2.5.1+26f7944de4a4e0598845a54e4775f9463a9e33be` |
 | npm (Node.js and Bun) | `coakka-runtime-{node,bun}@3.4.1` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | npm (Electron) | `coakka-runtime-electron@3.4.1` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` via Node `3.4.1` |
 | PyPI | `coakka-runtime-python==3.4.1` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | NuGet | `CoAkka.Runtime==3.4.1` | `3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
+| crates.io | [`coakka-runtime-rust`](https://crates.io/crates/coakka-runtime-rust/3.4.2) | `3.4.2` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` through the target-specific Cargo package |
 | Go module | `github.com/phuong-tran/coakka-runtime-go/v3` | `v3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 | SwiftPM | `github.com/phuong-tran/coakka-runtime-swift` | `v3.4.1` | `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8` |
 
@@ -126,6 +135,7 @@ All logger connector lanes below align to logger native generation
 | --- | --- | --- |
 | npm | Node.js, Bun, and Electron coakka-runtime/logger packages | Runtime Node.js, Bun and Electron `3.4.1`, Logger `1.2.7` |
 | PyPI | Python coakka-runtime/logger wheels | runtime `coakka-runtime-python==3.4.1` and logger `coakka-logger==1.2.2`; registry verified |
+| crates.io | Rust Runtime and HTTP Runtime | [Runtime 3.4.2](../releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.2.md) with Core 3.4 ABI 1 and [HTTP Runtime 2.5.2](../../coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.2.md) with SDK 2.5.0 ABI 10. Both use Rust 1.77.2 or newer and install native libraries through Cargo. |
 | Go modules | Go coakka-runtime/logger packages | runtime `github.com/phuong-tran/coakka-runtime-go/v3@v3.4.1`, logger `github.com/phuong-tran/coakka-logger-go@v1.2.6` |
 | SwiftPM | Swift coakka-runtime/logger source packages | runtime `github.com/phuong-tran/coakka-runtime-swift@3.4.1`, logger `github.com/phuong-tran/coakka-logger-swift@1.2.2` |
 | NuGet | C# coakka-runtime/logger packages | runtime `CoAkka.Runtime==3.4.1` (`net8.0` minimum; fresh registry consumer verified on .NET 8), logger `CoAkka.Logger==1.2.3` (verified on .NET 8/9/10) |

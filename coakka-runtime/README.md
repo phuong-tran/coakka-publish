@@ -23,8 +23,7 @@ Python, Java, Kotlin, C#, Go, Swift and Rust**, with **Spring Boot** and **Quark
 framework adapters and **Electron** desktop support. The language table below
 leads to published first-run examples with their pinned versions.
 
-Install the Rust connector with Cargo and deploy the Core 3.4 library
-separately. **Tauri**, C/C++ and Zig have version-specific source or SDK
+Cargo installs the Rust 3.4.2 connector and its matching Core 3.4 library. **Tauri**, C/C++ and Zig have version-specific source or SDK
 guides. Android and Mojo remain previews.
 
 ## Start in your language
@@ -43,7 +42,7 @@ command, expected output and the application source, including how to close it.
 | Java | [Java first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md#java) |
 | Go | [Go 3.4.1 install](../docs/coakka-runtime/releases/2026-12-14-go-swift-runtime-3.4.1-github.md#go) |
 | Swift | [Swift first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/swift/registry-basic/README.md) |
-| Rust | [Rust 3.4.1 on crates.io](../docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.1.md#first-run) |
+| Rust | [Rust 3.4.2 on crates.io](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-runtime/rust/registry-basic) |
 | Spring Boot | [Spring Boot first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#spring-boot) |
 | Quarkus | [Quarkus first example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/customer-crud/framework-registry/README.md#quarkus) |
 
@@ -54,7 +53,7 @@ coordinates, or the catalogs below when choosing an archive.
 ## Published packages
 
 The [published package ledger](../docs/common/current-packages.md) lists the
-3.4.1 registry and Git-backed connectors built on Core 3.4.
+registry and Git-backed connectors built on Core 3.4.
 The package ledger records the available version for each language and tool.
 
 | Application | Distribution and installation reference |
@@ -64,8 +63,8 @@ The package ledger records the available version for each language and tool.
 | C# | [NuGet coordinate and version](../docs/common/current-packages.md) |
 | Kotlin / Java, Spring Boot, Quarkus | [JVM installation and package guide](jvm/README.md) · [Maven Central 3.4.1](../docs/coakka-runtime/releases/2026-12-14-jvm-spring-quarkus-runtime-3.4.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
-| Rust | [crates.io 3.4.1](../docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.1.md) · [Legacy 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) |
-| Tauri Intents | [Tauri 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) |
+| Rust | [crates.io 3.4.2](../docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.2.md) · [Legacy 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) |
+| Tauri Intents | [3.4.1 source checkout](https://github.com/phuong-tran/coakka-runtime-tauri) · [Tauri 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) |
 | Mojo, Zig | [3.3.1 source archives](../docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md) |
 | C/C++ or source/archive consumers | [Native SDK](native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
 | Android | [Standalone AAR releases](android/README.md) |

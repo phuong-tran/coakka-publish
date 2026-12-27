@@ -11,7 +11,7 @@ HTTP delivery, limits and shutdown.
 tests against the SDK you install. See how the tests check that requests
 stay with the right service, resources are released, and failures are handled.
 
-[Run your first HTTP request with 2.5.1](../docs/coakka-http-runtime/getting-started.md) ·
+[Run your first HTTP request](../docs/coakka-http-runtime/getting-started.md) ·
 [2.5.1 upgrades and checksums](docs/release-2.5.1.md) ·
 [Standalone C and C++ SDK 2.3.0](native/releases/2.3.0/) ·
 [Package licensing guide](../docs/common/package-licensing.md)
@@ -28,11 +28,10 @@ stay with the right service, resources are released, and failures are handled.
 Both packages include the native libraries for the supported platforms.
 Run HTTP/1.1, HTTP/2 or HTTP/3 separately, or serve all 3 on one TLS port.
 
-## Rust 2.5.1 on crates.io
+## Rust 2.5.2 on crates.io
 
-[Install the Rust crate and run a local server](../docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.1.md#first-run).
-Set `COAKKA_HTTP_SDK` to SDK 2.5.0 before building and keep the matching
-native library on the loader path when running the server.
+[Run the Rust server](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic) using the [bundled native library](../docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.2.md#first-run).
+Run `cargo run --locked` in the example project. Cargo selects the platform library.
 
 ## Node.js and Bun 2.5.1 on npm
 

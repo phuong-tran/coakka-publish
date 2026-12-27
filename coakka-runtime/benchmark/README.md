@@ -135,6 +135,9 @@ Native C → Swift using `coakka-runtime-swift v3.4.1 at 90a5d591a959d9d4fcdbff8
 ## Rust
 
 Native C → Rust using `coakka-runtime-rs-3.4.1.tar.gz` (locked source candidate).
+The [replay manifest](reproduction/apps/extended/rust/input.json) identifies the measured archive.
+The [crates.io package](https://crates.io/crates/coakka-runtime-rust/3.4.1)
+shares the version number and has a separate distribution and checksum.
 
 | Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
