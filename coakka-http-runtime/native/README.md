@@ -1,20 +1,19 @@
 # CoAkka HTTP Runtime native SDK
 
-SDK 2.3.0 exposes the focused public C contract:
+SDK 2.5.0 exposes the public C interface through
 `<coakka/http/host.h>`, CMake package `CoAkkaHttpHost`, and link target
 `CoAkkaHttp::host`. C11, C++20 and language adapters consume the same closed
 shared library. Native application business dispatch stays application-owned;
 HTTP I/O, route matching, admission, deadlines and authoritative state stay
 inside CoAkka HTTP Runtime.
 
-[Download SDK 2.3.0 and its checksums](releases/2.3.0/README.md) for your
-target. SDK 2.3.0 implements Core generation 2.3 and C ABI 10.
-[Original publication and target evidence](../../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md#verified-publication).
+The [C and C++ listener samples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#c-and-c)
+require SDK 2.5.0, Core 2.5 and C ABI 10. Download the archive for your
+platform and `SHA256SUMS` from the [Go v2.5.1 release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
+C, C++ and Go use the same SDK. Rust 2.5.2 selects its library through Cargo.
 
-CoAkka HTTP Runtime is the embeddable HTTP server and client in the
-CoAkka ecosystem. The standalone C and C++ examples here use SDK 2.3.0.
-[Connector 2.5.1](../docs/release-2.5.1.md) uses SDK 2.5.0.
-For Go, take the headers and library from the [Go v2.5.1 release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
+For projects pinned to Core 2.3, keep the [SDK 2.3.0 archive and checksums](releases/2.3.0/README.md)
+with the [original target evidence](../../docs/coakka-http-runtime/releases/2026-11-17-go-2.3.1-github.md#verified-publication).
 
 [CoAkka ecosystem](https://github.com/phuong-tran/coakka-publish#choose-your-product) · [Raspberry Pi 5 benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md)
 
@@ -23,7 +22,7 @@ For Go, take the headers and library from the [Go v2.5.1 release](https://github
 Verify and extract the complete archive for the host, then use:
 
 ```cmake
-find_package(CoAkkaHttpHost 2.3.0 EXACT REQUIRED CONFIG)
+find_package(CoAkkaHttpHost 2.5.0 EXACT REQUIRED CONFIG)
 add_executable(example main.c)
 target_link_libraries(example PRIVATE CoAkkaHttp::host)
 ```

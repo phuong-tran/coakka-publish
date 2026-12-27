@@ -65,10 +65,11 @@ provider silently appear.
 | Go | `NewBuilder()` | Functions, structs, errors and context-aware application flow |
 | C# | `HttpListenerOptions` and `HttpService` | The application takes events, responds and disposes the service. |
 | Swift | `HttpListener` and `HttpService` | The application takes events, responds and closes the service. |
+| Rust | `Service::builder()` | The owner thread calls `serve_once` to dispatch requests and `close` to release the service. |
 | Python | `Builder` | Python values and explicit service lifetime |
 | Node.js/Bun | `Builder` | Value or Promise-returning buffered handlers; synchronous stream chunk callbacks, asynchronous producers and close |
 
-The standalone [SDK 2.3.0](../../../coakka-http-runtime/native/README.md) uses CMake package `CoAkkaHttpHost` and link
+The [native SDK 2.5.0](../../../coakka-http-runtime/native/README.md) uses CMake package `CoAkkaHttpHost` and link
 target `CoAkkaHttp::host`. Use the installed header and library from the
 same package. The native SDK guide covers setup and the event lifetime rules.
 

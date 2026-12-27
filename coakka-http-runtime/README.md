@@ -13,7 +13,7 @@ stay with the right service, resources are released, and failures are handled.
 
 [Run your first HTTP request](../docs/coakka-http-runtime/getting-started.md) ·
 [2.5.1 upgrades and checksums](docs/release-2.5.1.md) ·
-[Standalone C and C++ SDK 2.3.0](native/releases/2.3.0/) ·
+[C and C++ SDK 2.5.0](native/README.md) ·
 [Package licensing guide](../docs/common/package-licensing.md)
 
 <a id="new-c-and-swift-231"></a>

@@ -21,11 +21,10 @@ private key, and, for mutual TLS, client trust roots.
 ## Install The Repository Package
 
 Use the [first request guide](../getting-started.md#choose-your-language)
-to install connector 2.5.1 for your application host. These packages use
-Core 2.5, SDK 2.5.0 and C ABI 10. For Go, install the headers and library
-from the [matching release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
-The [standalone C and C++ examples](../../../coakka-http-runtime/native/README.md)
-use SDK 2.3.0.
+to install Rust 2.5.2 or the 2.5.1 connector for another host. These packages
+use Core 2.5, SDK 2.5.0 and C ABI 10. Cargo selects the library for Rust.
+For Go, C and C++, install the headers and library from the
+[SDK 2.5.0 release](https://github.com/phuong-tran/coakka-http-runtime-go/releases/tag/v2.5.1).
 
 Match the artifact to the operating system and architecture. Package presence
 alone is not protocol evidence; check the packaged capability bits and run a

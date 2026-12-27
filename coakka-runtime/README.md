@@ -66,7 +66,7 @@ The package ledger records the available version for each language and tool.
 | Kotlin / Java, Spring Boot, Quarkus | [JVM installation and package guide](jvm/README.md) · [Maven Central 3.4.1](../docs/coakka-runtime/releases/2026-12-14-jvm-spring-quarkus-runtime-3.4.1-maven-central.md) |
 | Go / Swift | [Go modules and SwiftPM](../docs/common/current-packages.md) |
 | Rust | [crates.io 3.4.2](../docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.2.md) · [Legacy 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-03-rust-runtime-3.3.2-source.md) |
-| Tauri (legacy) | [3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) |
+| Tauri | [crates.io 3.4.2](../docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-tauri-3.4.2.md) · [Legacy 3.3.2 source archive](../docs/coakka-runtime/releases/2026-12-04-tauri-runtime-3.3.2-source.md) |
 | Mojo, Zig | [3.3.1 source archives](../docs/coakka-runtime/releases/2026-12-02-tauri-mojo-zig-runtime-3.3.1-source.md) |
 | C/C++ or source/archive consumers | [Native SDK](native/README.md) and [connector coordinates](../docs/common/current-packages.md) |
 | Android | [Standalone AAR releases](android/README.md) |
