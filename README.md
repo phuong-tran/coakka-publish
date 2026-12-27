@@ -14,9 +14,10 @@ and [Tauri](docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-tau
 release records for installation steps and checksums.
 
 [Using an AI assistant?](docs/common/ai-assistants.md) Choose the right package,
-start from a runnable example and check the result. Try the
-[Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
-to use HTTP Runtime, Runtime and Logger in one Node.js process.
+start from a runnable example and check the result. Try the Stock API in
+[Python](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md) or
+[Node.js](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
+to use HTTP Runtime, Runtime and Logger in one process.
 
 **Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)** · **[Run your first benchmark](docs/pi5-benchmark-quickstart.md)**
 

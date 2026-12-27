@@ -4,6 +4,16 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Python Stock API and PyPI examples — 2026-12-27
+
+The [Python Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md)
+matches the [Node.js example](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
+on four replies and three accepted records. An optional comparison checks
+the response IDs, event order and counters. The
+[Python Runtime examples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/python/README.md)
+use PyPI 3.4.1 by default. The [Logger pressure check](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-logger/python/pressure/README.md)
+counts only `QUEUE_FULL` as a queue refusal.
+
 ## Node.js Stock API and Checkout shutdown — 2026-12-27
 
 The [Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
