@@ -1,7 +1,7 @@
 # CoAkka HTTP Runtime Packages
 
 CoAkka HTTP Runtime runs HTTP services and sends outbound requests from C, C++, Go,
-Kotlin, Java, Python, Node.js, Bun, C# and Swift. Each service runs its own instance.
+Kotlin, Java, Python, Node.js, Bun, C#, Swift and Rust. Each service runs its own instance.
 Application handlers use their language API while the native runtime handles
 HTTP delivery, limits and shutdown.
 
@@ -27,6 +27,12 @@ stay with the right service, resources are released, and failures are handled.
 
 Both packages include the native libraries for the supported platforms.
 Run HTTP/1.1, HTTP/2 or HTTP/3 separately, or serve all 3 on one TLS port.
+
+## Rust 2.5.1 on crates.io
+
+[Install the Rust crate and run a local server](../docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.1.md#first-run).
+Set `COAKKA_HTTP_SDK` to SDK 2.5.0 before building and keep the matching
+native library on the loader path when running the server.
 
 ## Node.js and Bun 2.5.1 on npm
 

@@ -4,6 +4,13 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Rust packages on crates.io — 2026-12-27
+
+Install [HTTP Runtime 2.5.1](docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.1.md)
+and [Runtime 3.4.1](docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-rust-3.4.1.md)
+with Cargo. Each record links the matching native SDK, its checksum
+instructions and a tested Rust example.
+
 ## HTTP Runtime Inspect and native tests 2.5.0 — 2026-12-22
 
 - [Download Inspect 2.5.0](coakka-http-runtime/inspect/releases/2.5.0/README.md)
