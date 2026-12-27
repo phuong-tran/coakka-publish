@@ -64,14 +64,39 @@ Excluded servers have no stability check.
 
 ## HTTP and terminal accounting
 
-All timed requests for the two qualified servers completed with HTTP 200.
-In CoAkka's three main runs, the server counted one terminal event per
-handled request in aggregate. During the separate check, h2load recorded
-1,410,030 starts, completions and HTTP 200 responses in the timed window.
+All timed requests for both qualified servers returned HTTP 200. In the
+CoAkka AUTO check after 40 seconds of warm-up, h2load started and completed
+**1,410,030 requests** in the 10-second measurement window.
 
-The server counters span startup probes, warm-up, measurement and shutdown.
-For the check they recorded 7,032,121 handled requests and 7,032,144 terminal
-events. Core allows an exchange to end before the application receives its
-request. These aggregate counters cannot identify the cause of the 23-event
-difference. The host check requires at least as many terminal events as
-handled requests, zero other events and a clean shutdown.
+### Why the server counted 23 extra terminal events
+
+The server counts events from startup through shutdown, including probes
+and warm-up. The counts matched in all three main runs. In the
+[separate check](rust-evidence-rpi5.json), Rust handled **7,032,121 requests**
+and Core reported **7,032,144 terminal events**.
+
+**Client shutdown is the most likely explanation.** A terminal event marks
+the end of an exchange. If a client disconnects while its request is queued,
+Core can end the exchange before Rust receives the request. Rust then sees
+the terminal event without a corresponding request.
+
+Five diagnostic traces used the same Pi 5, Rust AUTO binary and Core library.
+They were separate from the performance measurements.
+
+- Keeping all 64 connections open produced no extra events. Closing the
+  send side of 23 connections after Core accepted all 64 requests but
+  before Rust received them produced exactly 23 extra events. The other
+  41 clients all received HTTP 200.
+- The counts matched when h2load waited for all 64,000 responses and when
+  we repeated the 40-second warm-up and 10-second check.
+- In a one-second run, all 10 extra events arrived within 17 microseconds
+  after h2load shut down the send side of its last connection.
+
+Each of the 6,917,402 requests delivered to Rust across those traces had
+exactly one matching terminal event. Within each trace, every extra event
+had a distinct exchange ID and none matched a request delivered to Rust.
+We found no duplicate terminal events. The original check logged only totals,
+so we cannot confirm the cause of each of the original 23 events.
+
+The host check requires at least as many terminal events as handled
+requests, zero other events and a clean shutdown.
