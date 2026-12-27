@@ -4,6 +4,12 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Tauri on crates.io — 2026-12-27
+
+[Tauri 3.4.2](docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-tauri-3.4.2.md)
+uses the Rust 3.4.2 connector to install Core 3.4 through Cargo. The
+[GitHub Release](https://github.com/phuong-tran/coakka-runtime-tauri/releases/tag/v3.4.2) includes the adapter and checksum.
+
 ## Rust packages with native libraries — 2026-12-27
 
 [HTTP Runtime 2.5.2](docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.2.md)

@@ -34,8 +34,8 @@ on Apple silicon, Windows 10 LTSC 2021 or newer on x64 and Windows 11
 on ARM64. Windows ARM64 checks covered correctness and DLL selection
 under emulation. Shared Windows behavior was verified on native x64.
 
-[Tauri Intents 3.4.1](https://github.com/phuong-tran/coakka-runtime-tauri)
-uses its own paired Rust path package and requires the external Core 3.4 SDK.
+[Tauri 3.4.2](../releases/2026-12-27-crates-io-coakka-runtime-tauri-3.4.2.md)
+uses the Rust 3.4.2 connector and the same Core 3.4 library through Cargo.
 A Tauri application can require a newer compiler than the adapter.
 
 NuGet C# `3.4.1` includes Core `3.4+2af7d7bbff82400ef7a4193ea74e764c67c8e5e8`, ABI 1, for five native RIDs.
