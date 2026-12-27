@@ -1,6 +1,9 @@
 # CoAkka on NuGet
 
-Use the .NET 8 SDK or later. Add the package to your project or run the linked sample to see its first request or log record.
+Install the .NET 8 runtime and SDK 8 or later for the linked `net8.0`
+samples. Check `dotnet --list-runtimes` for `Microsoft.NETCore.App 8.0.x`.
+Try the [C# Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-csharp/README.md)
+for all three packages in one application.
 
 <!-- package-catalog -->
 
@@ -27,6 +30,7 @@ Use the .NET 8 SDK or later. Add the package to your project or run the linked s
 [Current packages across all channels](../../docs/common/current-packages.md)
  · [HTTP Runtime 2.5.1 and checksums](../../coakka-http-runtime/docs/release-2.5.1.md#download-checksums)
  · [Runtime release and platform evidence](../../docs/coakka-runtime/releases/2026-12-14-nuget-csharp-runtime-3.4.1.md)
+ · [Logger 1.2.3 registry checksum and execution evidence](../../docs/coakka-runtime/releases/2026-08-17-dotnet-nuget-app-host-baseline.md)
  · [Machine-readable package record](current.json)
 
 For earlier versions and migration instructions, use the

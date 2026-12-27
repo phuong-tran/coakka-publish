@@ -71,7 +71,8 @@
         "linux-x64",
         "win-arm64",
         "win-x64"
-      ]
+      ],
+      "release_record": "../../docs/coakka-runtime/releases/2026-08-17-dotnet-nuget-app-host-baseline.md"
     }
   ]
 }

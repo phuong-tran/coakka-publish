@@ -4,6 +4,15 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## C# Stock API and NuGet first run — 2026-12-27
+
+The [C# Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-csharp/README.md)
+uses the three NuGet packages in one process. [Compare all three languages](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-csharp/README.md#compare-all-three-languages)
+to check log pressure, body rejection, a missing worker route and recovery.
+The [Runtime launcher](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/csharp/registry-basic/README.md)
+now starts the public NuGet example with `bash run.sh coakka-runtime csharp`.
+The private feed remains a separate, explicit choice.
+
 ## Python Stock API and PyPI examples — 2026-12-27
 
 The [Python Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md)

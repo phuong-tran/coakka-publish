@@ -15,6 +15,7 @@ release records for installation steps and checksums.
 
 [Using an AI assistant?](docs/common/ai-assistants.md) Choose the right package,
 start from a runnable example and check the result. Try the Stock API in
+[C#](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-csharp/README.md),
 [Python](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md) or
 [Node.js](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
 to use HTTP Runtime, Runtime and Logger in one process.
