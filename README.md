@@ -15,6 +15,7 @@ release records for installation steps and checksums.
 
 [Using an AI assistant?](docs/common/ai-assistants.md) Choose the right package,
 start from a runnable example and check the result. Try the Stock API in
+[Go](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md),
 [Java](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-java/README.md),
 [Kotlin](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-kotlin/README.md),
 [C#](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-csharp/README.md),

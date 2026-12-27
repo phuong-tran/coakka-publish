@@ -43,6 +43,12 @@ product can run on its own. [Ecosystem overview](https://github.com/phuong-tran/
 
 Check the supported tools and native target in [Compatibility and versions](#compatibility-and-versions).
 
+From a Samples checkout, the [Go listener](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#go)
+provides a checksum-verified SDK installer and a launcher. To combine the
+listener with a named worker and Logger, try the [Go Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md).
+[Package the application](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md#package-for-another-machine)
+to run it away from the SDK and module cache.
+
 ### Install v2.5.1
 
 Download `coakka-http-runtime-native-2.5.0-<suffix>.tar.gz` and

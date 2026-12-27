@@ -4,6 +4,18 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Go Stock API and deployment — 2026-12-27
+
+The [Go Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md)
+combines Runtime v3.4.1, HTTP Runtime v2.5.1 with SDK 2.5.0 and Logger
+v1.2.6. The [six-language check](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md#compare-all-six-languages)
+includes Go alongside Java, Kotlin, Python, Node.js and C#. Public Go
+launchers use the current modules. The SDK installer verifies the archive
+checksum. Logger checks a full queue and an oversized record separately.
+[Package the sample](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md#package-for-another-machine)
+to run it away from the build machine's SDK and Go cache.
+[Go assistant guide](docs/common/ai-assistants.md#go-stock-api).
+
 ## Java and Kotlin Stock API — 2026-12-27
 
 Run the [Java](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-java/README.md)
