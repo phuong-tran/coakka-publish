@@ -4,6 +4,18 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Rust benchmarks on Raspberry Pi 5 — 2026-12-27
+
+- [HTTP Runtime](coakka-http-runtime/benchmark/rust-full-runs-rpi5.md)
+  compares Rust 2.5.2 in AUTO mode with other Rust servers. The report
+  lists exclusions and explains the [23 extra terminal events](coakka-http-runtime/benchmark/rust-full-runs-rpi5.md#http-and-terminal-accounting)
+  in the separate warm-up check.
+- [Runtime](coakka-runtime/benchmark/README.md#rust) reports native C to
+  Rust round trips at 8 and 16 concurrent requests. The pre-release 3.4.1
+  crate had higher pooled throughput at both levels than the 3.4.2 recheck
+  on the same Core 3.4 library. The [measurement notes](coakka-runtime/benchmark/benchmark-rpi5.md#rust)
+  explain which inputs are available for replay.
+
 ## Tauri on crates.io — 2026-12-27
 
 [Tauri 3.4.2](docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-tauri-3.4.2.md)

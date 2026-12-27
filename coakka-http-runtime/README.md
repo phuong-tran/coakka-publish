@@ -119,9 +119,10 @@ Read `2.0.1` as Core generation `2.0` and connector revision `1`. A connector fi
 
 ## Connectors on Core 2.5
 
-Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.5.1 use SDK 2.5.0 and ABI 10.
-The [published Pi 5 benchmark](benchmark/README.md)
-reports measurements for these connectors and the native C and C++ services.
+Rust 2.5.2 and the Go, Node.js, Bun, Python, Java/Kotlin, C# and Swift 2.5.1
+connectors use SDK 2.5.0 and ABI 10. The [Pi 5 benchmark](benchmark/README.md)
+covers these connectors and the native C and C++ services. The
+[Rust comparison](benchmark/rust-full-runs-rpi5.md) uses explicit `CpuPolicy::AUTO`.
 See the [release notes](docs/release-2.5.1.md),
 [the protocol examples](https://github.com/phuong-tran/coakka-samples/blob/main/docs/coakka-http-runtime/guides/http-versions/multi.md) and
 [how to read the version](docs/versions.md).

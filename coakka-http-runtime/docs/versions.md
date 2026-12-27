@@ -37,7 +37,10 @@ Published package versions and checksums stay fixed. Documentation on
 
 [Connector 2.5.1](release-2.5.1.md) uses SDK 2.5.0 and C ABI 10 for Go,
 C#, Java and Kotlin, Python, Node.js, Bun and Swift.
+[Rust 2.5.2](../../docs/coakka-http-runtime/releases/2026-12-27-crates-io-coakka-http-runtime-rust-2.5.2.md)
+uses the same SDK and ABI.
 
+- Cargo selects the matching native library when you install the Rust connector.
 - Node.js, Bun, and Python install the native files packaged with the
   connector. Install the connector version for your application.
 - Java and Kotlin use a managed JAR and a native ZIP classifier. Select
@@ -59,4 +62,5 @@ Core generation `2.2`. The C ABI is 10.
 The coordinated [2.3.2 release](release-2.3.2.md) pins SDK `2.3.0` and C ABI 10.
 The [2.5.1 release](release-2.5.1.md) pins SDK `2.5.0` and C ABI 10.
 
-The [Pi 5 benchmark](../benchmark/README.md) reports results for the `2.5.1` connectors.
+The [Pi 5 benchmark](../benchmark/README.md) uses Rust `2.5.2` with
+[explicit AUTO](../benchmark/benchmark-rpi5.md#rust) and `2.5.1` for the other connectors.
