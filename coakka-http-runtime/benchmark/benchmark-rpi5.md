@@ -2,7 +2,7 @@
 
 ## Artifact scope
 
-The servers use Core SDK 2.5.0 and connectors 2.5.1. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts. The [replay guide](reproduction/README.md) links to the fixture source and build commands.
+The release comparison uses Core SDK 2.5.0 and connectors 2.5.1. The [Rust measurement](#rust) uses a separate candidate on the same Core. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts. The [replay guide](reproduction/README.md) links to the fixture source and build commands.
 
 ## Comparison scope
 
@@ -65,7 +65,7 @@ release workload and admission checks. Every metric in that row comes from
 one run. The dash indicates that a single run has no observed range. It
 does not enter series selection, medians, averages or pooled p99.
 
-For connectors, we reviewed variability after three rounds. Before running additional load, we selected a CoAkka application profile if its throughput range divided by its mean reached 2%, its mean throughput differed from the archived three-run mean by at least 2% in either direction, or its per-run p99 range divided by its mean reached 20%. These are repeat criteria. They do not discard valid observations or establish statistical significance. The selected profiles have five rounds. The other connector profiles have three. The [averages](evidence-rpi5.md#averages) list the sample sizes.
+For connectors in the original comparison, we reviewed variability after three rounds. Before running additional load, we selected a CoAkka application profile if its throughput range divided by its mean reached 2%, its mean throughput differed from the archived three-run mean by at least 2% in either direction, or its per-run p99 range divided by its mean reached 20%. These are repeat criteria. They do not discard valid observations or establish statistical significance. The selected profiles have five rounds. The other connector profiles have three. The [averages](evidence-rpi5.md#averages) list the sample sizes.
 
 Rounds one to three alternate the lane order. For native C, native C++ and the selected connector entries, a second pass runs the same fixtures in reverse and then forward order. The records for that pass retain their source attempt IDs and appear as rounds four and five. An independent JVM check after a 40-second warm-up must be within 5% of the original three-run median and, where applicable, the five-run mean. Its responses never enter the benchmark average.
 
@@ -88,6 +88,31 @@ or, for the CPU comparison, the higher mean requests per server CPU-second.
 The initial series wins a tie. We kept all observations from both series.
 A recheck changes the sample used for the displayed median only when its
 whole-series mean wins.
+
+## Rust
+
+The Rust server uses one I/O loop, notification batches of eight and the
+ordinary `GET /fixed` handler with an owned request and one dynamic response
+header. Core `io_uring` is off. The 32-byte response body takes 148 bytes
+with headers. The two h2load workers share 64 persistent connections with
+one request in flight per connection. The server runs on CPUs 0–1 and the
+client on CPUs 2–3.
+
+Each run starts after cooldown to 39°C or below. The generator issues a
+fixed 3,200,000 requests. Starting from the first request timestamp, count
+completions from second 5 inclusive to second 15 exclusive. Validate the
+entire load and the four probes separately. The [Rust table](README.md#rust)
+uses pooled p99 from both windows and the median of each CPU and steady RSS
+metric. Peak RSS and temperature use the highest measured samples.
+
+We compared complete series on the same loaded Core image and selected the
+higher pooled request rate. This favors higher results. It does not establish
+a performance difference between connector revisions.
+
+The pre-release crate is unavailable on crates.io. The public runner covers
+the original campaigns. The [Rust quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
+checks the current installation but cannot reproduce these exact
+[benchmark inputs](evidence-rpi5.md#rust).
 
 ## Acceptance and reproduction
 

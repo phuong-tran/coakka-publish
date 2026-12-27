@@ -53,7 +53,7 @@ and C16 allow 8 and 16 concurrent logical requests respectively.
 
 ## Warm-up and cooldown
 
-Each receiver runs three pairs in this order.
+Each receiver in the original comparison runs three pairs in this order. The [separate Rust measurement](#rust) uses the first two pairs.
 
 | Pair | First run | Second run |
 | ---: | --- | --- |
@@ -92,3 +92,27 @@ measured peak and the immediate post-run reading separately. Require
 Desktop RSS sums the owned process tree and may count shared pages more
 than once. Peak RSS is a sampled value. The campaign records p50 and p99
 and does not collect idle or post-load recovery RSS.
+
+## Rust
+
+The [December 26 measurement](benchmark-runs-rpi5.md#rust) uses the same
+native C generator, loaded Core 3.4 library, CPU split and 32-byte payload
+in each direction as the original comparison. The Rust package and the
+number of runs differ. After cooling to 42°C or below before each run, we
+measured C8, C16, C16 and C8 in order. Each timed window follows a five-second
+warm-up and includes the drain after ten seconds of submissions.
+
+For each concurrency, divide total validated replies by total elapsed
+seconds. We compared that rate with the complete 3.4.2 series, including
+the extra C8 run, and retained the series with higher pooled throughput.
+This favors higher results. All metrics in the selected row come from
+the same two runs. We report the median p99, CPU and steady RSS, and the
+highest sampled RSS and measured temperature. The comparison cannot isolate
+the effect of the connector revision.
+
+The [Rust replay commands](reproduction/README.md#run-rust-zig-mojo-electron-or-tauri)
+target the [original three-pair comparison](benchmark-runs-rpi5.md#original-three-pair-comparison).
+The two-pair measurement used the same [receiver source](reproduction/apps/extended/rust/main.rs)
+with a pre-release crate unavailable on crates.io. The replay archive and
+the registry packages have different checksums, so they cannot reproduce
+those exact inputs.

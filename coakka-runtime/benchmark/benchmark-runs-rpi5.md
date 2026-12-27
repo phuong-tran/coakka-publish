@@ -2,7 +2,7 @@
 
 [Benchmark overview](README.md) · [Methodology](benchmark-rpi5.md)
 
-Three pairs per receiver run in the order shown. Each fresh receiver has five seconds of serial warm-up. The generator submits for ten seconds and drains the admitted requests. Each row includes only requests with one validated reply. `io_uring` was off.
+The original comparison uses three pairs per receiver. The separate [Rust measurement](#rust) uses two pairs. Each fresh receiver has five seconds of serial warm-up. The generator submits for ten seconds and drains the admitted requests. Each row includes only requests with one validated reply. `io_uring` was off.
 
 ## Contents
 
@@ -144,6 +144,30 @@ Cooldown ceiling before each timed turn was 44.5°C.
 | 3 | C16 | 114,857 | 825,680 | 10.000289 | 82,565.6 | 0.196 / 0.318 | 116.2 | 110.1 | 26.53 / 26.53 | 26.19 / 26.19 | 45.75 / 49.60 / 47.40 |
 
 ## Rust
+
+### Native C → Rust on Core 3.4
+
+The December 26, 2026 run used Rust 1.92.0 and a pre-release 3.4.1 crate.
+All 3,373,739 measured requests received a validated reply. There were
+zero deadletters and zero connection failures. All four runs passed at
+`throttled=0x0`, with a 42°C cooldown ceiling before warm-up.
+
+| Pair | Concurrency | Warm-up replies | Measured replies | Elapsed (s) | Round-trips/s | p50 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / post °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | C8 | 118,921 | 836,119 | 10.000174 | 83,610.4 | 0.097 / 0.153 | 125.2 | 112.7 | 22.80 / 22.80 | 25.81 / 25.81 | 40.80 / 43.55 / 42.45 |
+| 1 | C16 | 119,341 | 864,154 | 10.000278 | 86,413.0 | 0.192 / 0.293 | 128.1 | 117.7 | 22.80 / 22.80 | 26.20 / 26.20 | 40.25 / 44.65 / 43.55 |
+| 2 | C16 | 118,412 | 825,205 | 10.000287 | 82,518.1 | 0.197 / 0.300 | 122.5 | 111.7 | 22.80 / 22.80 | 26.20 / 26.20 | 39.15 / 44.10 / 43.00 |
+| 2 | C8 | 119,946 | 848,261 | 10.000172 | 84,824.6 | 0.097 / 0.128 | 125.6 | 113.1 | 22.80 / 22.80 | 25.81 / 25.81 | 40.80 / 44.10 / 41.90 |
+
+| Measured input | SHA-256 |
+| --- | --- |
+| Rust 3.4.1 candidate crate | `69ffa0b462a7642696c63bdf50ee2c1855d098706891fbafde146360e2238caa` |
+| Rust receiver executable | `fa6e14916bd131ec5ed8eaf80374500ec986fc47d5e4c36aa891db85d92222b3` |
+| Loaded Core 3.4 library | `4f428b1dcae65c789cd0af46b9c953e405b0073230aa782811b4f9685b70096e` |
+
+[Summary](README.md#rust) · [C generator, measurement rules and replay limits](benchmark-rpi5.md#rust)
+
+### Original three-pair comparison
 
 Native C → Rust using `coakka-runtime-rs-3.4.1.tar.gz` (locked source candidate). Package or lock SHA-256 `3a86b3911d1129cc5ff8d8a0cf36ad4a66b07e7b178397372565927a050ad40d`.
 

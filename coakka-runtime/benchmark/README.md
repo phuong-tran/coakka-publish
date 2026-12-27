@@ -12,7 +12,10 @@ Core supports opt-in `io_uring` on Linux. **Core `io_uring` was off for every ru
 
 ## Results at a glance
 
-84 timed runs across 14 receivers passed with 61,503,113 validated replies, zero deadletters and zero connection failures. The highest admitted temperature was 49.60°C. Every admitted run reported `throttled=0x0`.
+In the original comparison, 84 timed runs across 14 receivers passed with 61,503,113 validated replies, zero deadletters and zero connection failures. The highest admitted temperature was 49.60°C. Every admitted run reported `throttled=0x0`.
+
+The separate [Rust measurement](#rust) adds four runs on Core 3.4 with
+3,373,739 validated replies. These runs are outside the original totals.
 
 ## Start with C8 for small requests
 
@@ -134,6 +137,21 @@ Native C → Swift using `coakka-runtime-swift v3.4.1 at 90a5d591a959d9d4fcdbff8
 
 ## Rust
 
+### Native C → Rust on Core 3.4
+
+The December 26, 2026 series used a pre-release **3.4.1 crate**. Both C8
+and C16 had higher pooled throughput than the 3.4.2 recheck on the same
+Core library. Each row includes both runs at that concurrency.
+
+| Concurrency | Median round-trips/s | Range round-trips/s | Pooled round-trips/s | Median p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C8 | 84,217.5 | 83,610.4–84,824.6 | 84,217.5 | 0.141 | 125.4 | 112.9 | 22.80 / 22.80 | 25.81 / 25.81 | 44.10 |
+| C16 | 84,465.6 | 82,518.1–86,413.0 | 84,465.6 | 0.297 | 125.3 | 114.7 | 22.80 / 22.80 | 26.20 / 26.20 | 44.65 |
+
+[Individual runs and measured crate](benchmark-runs-rpi5.md#rust) · [Selection method](benchmark-rpi5.md#rust) · [Rust 3.4.2 on crates.io](https://crates.io/crates/coakka-runtime-rust/3.4.2)
+
+### Original three-pair comparison
+
 Native C → Rust using `coakka-runtime-rs-3.4.1.tar.gz` (locked source candidate).
 The [replay manifest](reproduction/apps/extended/rust/input.json) identifies the measured archive.
 The [crates.io package](https://crates.io/crates/coakka-runtime-rust/3.4.1)
@@ -144,7 +162,7 @@ shares the version number and has a separate distribution and checksum.
 | C8 | 82,735.4 | 82,722.0–83,825.9 | 83,094.4 | 0.135 | 123.4 | 112.6 | 22.83 / 22.83 | 25.81 / 25.81 | 49.60 |
 | C16 | 83,578.5 | 80,695.1–84,817.9 | 83,030.5 | 0.301 | 121.4 | 114.2 | 22.80 / 22.83 | 26.20 / 26.20 | 49.05 |
 
-[Individual Rust runs](benchmark-runs-rpi5.md#rust)
+[Original Rust runs](benchmark-runs-rpi5.md#original-three-pair-comparison)
 
 ## Zig
 

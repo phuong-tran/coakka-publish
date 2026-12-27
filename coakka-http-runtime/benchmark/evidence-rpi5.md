@@ -5,6 +5,7 @@
 | Campaign | Results | Evidence |
 | --- | --- | --- |
 | Release confirmation | [Runs](benchmark-runs-rpi5.md) | [JSON](release-confirmation-evidence-rpi5.json) |
+| Native h2load → Rust | [Runs](benchmark-runs-rpi5.md#rust) | [Inputs and totals](#rust) |
 | Framework comparison | [Go, Node.js, Bun and Python](framework-runs-rpi5.md) · [C# and Swift](benchmark-runs-rpi5.md#c-and-swift-framework-comparison) | [JSON](framework-evidence-rpi5.json) |
 | Bun.serve() paired comparison | [Runs](bun-serve-runs-rpi5.md) | [JSON](bun-serve-evidence-rpi5.json) |
 | CPU efficiency | [Runs](node-bun-cpu-runs-rpi5.md) | [JSON](node-bun-cpu-evidence-rpi5.json) |
@@ -12,9 +13,9 @@
 
 All valid runs use an unthrottled Pi. The first native series used five rounds per host. Both native programs used a separate warm-up client. The first three rounds start with C, C++, then C. The final two start with C++, then C. The JVM control series resumed with the next scheduled receiver after the generator reported inconsistent counts in the second Tomcat turn. The rejected turn remains in the evidence. Two additional Bun measurements using a separate warm-up client were set aside before aggregation. Their replacements used the measured connections as required by the paired comparison.
 
-Each evidence file records release inputs, mapped image hashes, verified module identities, HTTP 200 counts, latency frequencies in microseconds, CPU and memory samples and temperature readings. The Go fixture uses the verified v2.5.1 module and checksum.
+Each original JSON evidence file records release inputs, mapped image hashes, verified module identities, HTTP 200 counts, latency frequencies in microseconds, CPU and memory samples and temperature readings. The Go fixture uses the verified v2.5.1 module and checksum.
 
-From this directory, verify the evidence and run the regression tests.
+From this directory, verify the original JSON campaigns and run their regression tests. The separate [Rust results](#rust) have a two-run record below.
 
 ```sh
 python3 -B verify-evidence.py
@@ -22,6 +23,24 @@ python3 -B test-verify-evidence.py
 ```
 
 The [replay guide](reproduction/README.md) covers the 2.5.0 native SDK and the 2.5.1 connectors.
+
+## Rust
+
+The December 26, 2026 [native h2load → Rust runs](benchmark-runs-rpi5.md#rust)
+used Rust 1.92.0 on Linux ARM64. The 2.5.1 candidate predates the registry
+package. Its archive has a distinct checksum. The 2.5.2 recheck loaded the
+same Core 2.5 library and used the same Rust handler source and generator.
+The [overview](README.md#rust) retains the higher-throughput series in full.
+
+| Measured input | SHA-256 |
+| --- | --- |
+| Rust 2.5.1 candidate crate | `4708fb760c4c585f65a0a98b32c2b3714c8e25d496076801feff14e8eec1405b` |
+| Rust server source | `247099a95030ad067c85a6df708d15ecf6a5d8decb808b2508acd98bf394381a` |
+| Rust server executable | `93a1a826a98e41385307cd5ed4dc9ea700cea71b1a4f2f4d32688fffa9175c3e` |
+| Loaded Core 2.5 library | `32e3c3b254d239b1d86c8fa461c1bc1c87857db5bd9bb050286d0ebfd1534fda` |
+| Native h2load generator | `5090ade148c09fd5b692cefabbfb1b6e219066c5e14b190205ab15f22c507720` |
+
+[Window, admission rules and replay limits](benchmark-rpi5.md#rust)
 
 ## Latest C++ measurement
 
@@ -37,6 +56,10 @@ It uses the same C++ executable and Core 2.5.0 library as the two five-run
 series. Both series and their statistics remain unchanged.
 
 ## Averages
+
+The [Rust candidate](#rust) averaged **96,245.00 req/s** and **76,008.00
+requests per server CPU-second** across two windows. Pooled p99 was
+**0.752 ms**. The table below covers the original campaigns.
 
 Each row uses every qualified ten-second window in the indicated campaign.
 Mean req/s equals the total number of responses divided by the total measured

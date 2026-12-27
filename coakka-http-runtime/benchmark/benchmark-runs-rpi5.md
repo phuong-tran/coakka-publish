@@ -3,6 +3,7 @@
 ## Contents
 
 - Release confirmation · [C](#native-c-release-confirmation) · [C++](#native-c-host-release-confirmation) · [Go](#go-release-confirmation) · [Node.js](#nodejs-release-confirmation) · [Bun](#bun-release-confirmation) · [Python](#python-release-confirmation) · [JVM](#jvm-release-confirmation) · [C#](#c-on-net-release-confirmation) · [Swift](#swift-release-confirmation)
+- [Native h2load → Rust](#rust)
 - Framework comparison · [C#](#c-on-net-framework-comparison) · [Swift](#swift-framework-comparison)
 - [JVM](#jvm-framework-comparison) · [Go, Node.js, Bun and Python](#go-nodejs-bun-and-python-framework-comparison) · [Bun.serve](#bunserve-paired-comparison)
 
@@ -150,6 +151,23 @@
 | CoAkka Swift | 03-swift-coakka-1 | 5 | 96,188.1 | 0.882 | 15.93 | 42.45 / 44.10 | Admitted | 158.1 | 92.8 | 30.89 / 30.89 | 30.05 / 48.05 |
 | CoAkka Swift | 04-swift-coakka-1 | 5 | 96,089.0 | 0.823 | 15.85 | 41.90 / 43.55 | Admitted | 157.3 | 92.9 | 30.91 / 30.91 | 30.05 / 48.05 |
 | CoAkka Swift | 05-swift-coakka-1 | 5 | 96,721.6 | 0.911 | 16.52 | 41.35 / 44.10 | Admitted | 164.0 | 91.8 | 30.91 / 30.91 | 30.09 / 48.09 |
+
+## Rust
+
+Native h2load → Rust with the [2.5.1 candidate](evidence-rpi5.md#rust) on Core 2.5.
+Each row counts responses in a ten-second window after five seconds of
+warm-up on the same 64 connections. Both runs returned HTTP 200 for all
+3,200,000 load requests. Including four probes per run, the server recorded
+3,200,004 requests and exactly as many terminal events each time.
+
+| Run | Window responses | Req/s | p50 / p95 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / post °C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 964,853 | 96,485.3 | 0.658 / 0.688 / 0.746 | 126.5 | 94.7 | 15.56 / 15.56 | 48.55 / 50.55 | 39.15 / 41.35 / 41.90 |
+| 2 | 960,047 | 96,004.7 | 0.661 / 0.697 / 0.756 | 126.8 | 94.5 | 15.56 / 15.56 | 48.55 / 50.05 | 40.25 / 41.90 / 41.90 |
+
+The two windows contain **1,924,900 responses in 20 seconds**. The combined
+latency histogram gives a p99 of **0.752 ms**. Both runs passed the thermal
+and generator checks with `throttled=0x0`. [Measurement method](benchmark-rpi5.md#rust)
 
 ## C# and Swift framework comparison
 

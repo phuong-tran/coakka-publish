@@ -11,20 +11,16 @@ provide native references for this workload.
 
 The native tables show five-run medians. The first C++ row shows the latest
 single run separately. The application tables use the framework comparison
-runs. The [evidence index](evidence-rpi5.md#averages) lists sample
+runs except for the separate [Rust measurement](#rust). The [evidence index](evidence-rpi5.md#averages) lists sample
 counts, arithmetic means and pooled p99 for every qualified fixture.
 
 For [rechecked services](evidence-rpi5.md#rechecks), the medians use the whole
 series with the higher mean. The CPU comparison uses requests per server
 CPU-second. This selection favors higher results.
 
-The [Rust 2.5.2 crate](https://crates.io/crates/coakka-http-runtime-rust/2.5.2)
-has no result in this comparison. The [Rust quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
-checks a single HTTP request.
-
 ## Contents
 
-[C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift)
+[C](#native-c) · [C++](#native-c-host) · [Go](#go) · [Node.js](#nodejs) · [Bun](#bun) · [Python](#python) · [JVM](#jvm) · [C#](#c-on-net) · [Swift](#swift) · [Rust](#rust)
 
 [Additional benchmarks](#additional-benchmarks)
 
@@ -110,6 +106,19 @@ Each JVM fixture needs three admitted measurements after 30 seconds of warm-up a
 | CoAkka Swift | 95,887.7 | 94,501.4–96,094.9 | 0.846 | 157.8 | 92.7 | 30.91 / 30.91 / 30.91 / 30.91 | 30.05 / 48.05 | 44.10 |
 | Vapor | 20,982.9 | 20,213.9–21,027.1 | 5.594 | 198.8 | 26.3 | 29.50 / 30.50 / 30.50 / 30.50 | 16.05 / 20.05 | 43.00 |
 | Hummingbird | 28,147.0 | 27,429.4–35,725.7 | 8.150 | 198.6 | 37.2 | 27.78 / 29.28 / 29.28 / 29.28 | 17.34 / 25.59 | 43.00 |
+
+## Rust
+
+Native h2load → Rust on **Core 2.5**. The December 26 series used a pre-release
+2.5.1 crate with one I/O loop. The 2.5.2 recheck loaded the same Core
+library. The table keeps both December 26 runs because that series
+achieved the higher pooled request rate.
+
+| Receiver | Median req/s | Req/s range | Pooled p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CoAkka Rust | 96,245.0 | 96,004.7–96,485.3 | 0.752 | 126.6 | 94.6 | 15.56 / 15.56 / 15.56 / 15.56 | 48.55 / 50.55 | 41.90 |
+
+[Individual Rust runs](benchmark-runs-rpi5.md#rust) · [Package and library hashes](evidence-rpi5.md#rust) · [Rust 2.5.2 quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
 
 ## Additional benchmarks
 
