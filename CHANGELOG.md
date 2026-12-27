@@ -4,6 +4,13 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## AI-assisted logging and native Runtime checks — 2026-12-27
+
+The [Logger guide](docs/coakka-logger/guides/ai-assisted-integration.md)
+shows how to verify a record, reproduce queue pressure and check shutdown
+with Node.js or Python. The [Runtime checklist](docs/coakka-runtime/guides/ai-assisted-integration.md#language-and-host-boundaries)
+now points to the installed Core 3.4 regression tests.
+
 ## AI assistants and HTTP services — 2026-12-27
 
 The [assistant guide](docs/common/ai-assistants.md) distinguishes HTTP calls,
