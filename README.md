@@ -13,6 +13,9 @@ uses the same Runtime connector. See the [HTTP](docs/coakka-http-runtime/release
 and [Tauri](docs/coakka-runtime/releases/2026-12-27-crates-io-coakka-runtime-tauri-3.4.2.md)
 release records for installation steps and checksums.
 
+[Using an AI assistant?](docs/common/ai-assistants.md) Choose the right package,
+start from a runnable example and check the result.
+
 **Raspberry Pi 5 benchmarks** · **[CoAkka Runtime](coakka-runtime/benchmark/README.md)** · **[CoAkka HTTP Runtime](coakka-http-runtime/benchmark/README.md)** · **[Run your first benchmark](docs/pi5-benchmark-quickstart.md)**
 
 ## Choose your product

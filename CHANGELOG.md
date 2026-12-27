@@ -4,6 +4,13 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## AI assistants and HTTP services — 2026-12-27
+
+The [assistant guide](docs/common/ai-assistants.md) distinguishes HTTP calls,
+named Runtime work and logging. The [HTTP walkthrough](docs/coakka-http-runtime/guides/ai-assisted-integration.md)
+covers a first request, a failed outbound call and recovery after connection
+pressure. Repository instructions now point to the guide for each product.
+
 ## Rust benchmarks on Raspberry Pi 5 — 2026-12-27
 
 - [HTTP Runtime](coakka-http-runtime/benchmark/rust-full-runs-rpi5.md)
