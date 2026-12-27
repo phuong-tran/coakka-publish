@@ -541,6 +541,13 @@ the supported control path.
 
 ## Samples, benchmarks and support
 
+From a Samples checkout with JDK 17 and Maven, start one HTTP/1.1 server
+with `bash run.sh coakka-http-runtime java` or `bash run.sh coakka-http-runtime kotlin`.
+Request `http://127.0.0.1:8080/hello`, check for `hello` and press Ctrl+C.
+The [listener guide](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md#java-and-kotlin)
+includes the Windows PowerShell commands and HTTPS modes.
+
+- [Java Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-java/README.md) and [Kotlin Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-kotlin/README.md) trace an HTTP request through a local Runtime worker and a bounded Logger queue.
 - [CoAkka Samples](https://github.com/phuong-tran/coakka-samples) and the [HTTP listener examples](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-http-runtime/protocol-listeners/README.md).
 - [CoAkka Publish](https://github.com/phuong-tran/coakka-publish) for native SDKs, package manifests and checksums.
 - [HTTP Runtime benchmarks](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-http-runtime/benchmark/README.md) and the [Pi 5 replay guide](https://github.com/phuong-tran/coakka-publish/blob/main/docs/pi5-benchmark-quickstart.md). The 2.5.1 Native → app-host benchmark sends `GET /fixed` over 64 persistent HTTP/1.1 connections. Each response has a 32 B body.

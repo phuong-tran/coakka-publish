@@ -115,7 +115,7 @@ does not require replacing a working logging stack or collector.
 - [Ecosystem overview](../docs/common/ecosystem-overview.md)
 - [Logger samples and operating guidance](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-logger/README.md)
 - [Published native Logger catalog](../logger/native/README.md)
-- [Published JVM Logger catalog](../logger/jvm/README.md)
+- [Logger for Java and Kotlin on Maven Central](jvm/README.md)
 - [Published Node.js Logger catalog](../logger/node/README.md)
 
 Use the selected language guide for its runtime, OS, package and sink support.

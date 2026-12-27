@@ -80,8 +80,8 @@ implementation("io.github.phuong-tran.coakka:runtime:3.4.1")
 Run the Java or Kotlin first-run example from a CoAkka Samples checkout with JDK 17.
 
 ~~~sh
-./gradlew -p coakka-runtime/jvm/registry-basic runJava
-./gradlew -p coakka-runtime/jvm/registry-basic run
+bash run.sh coakka-runtime java
+bash run.sh coakka-runtime kotlin
 ~~~
 
 Java prints `coakka_runtime_response payload=hello-runtime-java` and Kotlin prints
@@ -89,7 +89,12 @@ Java prints `coakka_runtime_response payload=hello-runtime-java` and Kotlin prin
 handler, send a request, check the reply and close their runtime.
 [First-run guide](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md)
 
-On Windows, run the same task with the Gradle wrapper `gradlew.bat` in PowerShell.
+The launcher uses the Gradle wrapper. In Windows PowerShell, run the tasks directly.
+
+~~~powershell
+.\gradlew.bat -p coakka-runtime/jvm/registry-basic runJava
+.\gradlew.bat -p coakka-runtime/jvm/registry-basic run
+~~~
 
 ## Compatibility and versions
 
@@ -175,6 +180,7 @@ absolute cache path for native Windows x64 on Java 8.
 
 ## Samples, benchmarks and support
 
+- [Java Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-java/README.md) and [Kotlin Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-kotlin/README.md) trace an HTTP request through a local Runtime worker and a bounded Logger queue.
 - [JVM first run](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/jvm/registry-basic/README.md)
 - [CoAkka Samples](https://github.com/phuong-tran/coakka-samples)
 - [Runtime benchmark](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/README.md) · [Reproduce the benchmark](https://github.com/phuong-tran/coakka-publish/blob/main/coakka-runtime/benchmark/reproduction/README.md)
