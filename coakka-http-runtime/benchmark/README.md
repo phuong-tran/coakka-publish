@@ -2,7 +2,7 @@
 
 [CoAkka Portal](https://coakka.io) · [Methodology](benchmark-rpi5.md) · [Evidence](evidence-rpi5.md) · [Start on a Pi 5](../../docs/pi5-benchmark-quickstart.md) · [Pi 5 source and run commands](reproduction/README.md) · [Averages](evidence-rpi5.md#averages)
 
-Core **2.5**, native SDK **2.5.0**, ABI **10** and connectors **2.5.1**.
+Core **2.5**, native SDK **2.5.0**, ABI **10**. The Rust comparison uses **2.5.2**. The other connectors use **2.5.1**.
 
 The same native load generator drives each app-host over TCP loopback on a
 physical Raspberry Pi 5. This holds the request source fixed while measuring
@@ -11,7 +11,7 @@ provide native references for this workload.
 
 The native tables show five-run medians. The first C++ row shows the latest
 single run separately. The application tables use the framework comparison
-runs except for the separate [Rust measurement](#rust). The [evidence index](evidence-rpi5.md#averages) lists sample
+runs. The [evidence index](evidence-rpi5.md#averages) lists sample
 counts, arithmetic means and pooled p99 for every qualified fixture.
 
 For [rechecked services](evidence-rpi5.md#rechecks), the medians use the whole
@@ -109,16 +109,31 @@ Each JVM fixture needs three admitted measurements after 30 seconds of warm-up a
 
 ## Rust
 
-Native h2load → Rust on **Core 2.5**. The December 26 series used a pre-release
-2.5.1 crate with one I/O loop. The 2.5.2 recheck loaded the same Core
-library. The table keeps both December 26 runs because that series
-achieved the higher pooled request rate.
+Native h2load → Rust on Core 2.5. The CoAkka server explicitly selected
+`CpuPolicy::AUTO`. Core reported two active I/O loops on the two server CPUs.
 
-| Receiver | Median req/s | Req/s range | Pooled p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| CoAkka Rust | 96,245.0 | 96,004.7–96,485.3 | 0.752 | 126.6 | 94.6 | 15.56 / 15.56 / 15.56 / 15.56 | 48.55 / 50.55 | 41.90 |
+| Fixture | Median req/s | Req/s range | p99 (ms) | Server CPU % | Client CPU % | Server RSS idle / steady / peak / recovered (MiB) | Client RSS steady / peak (MiB) | Peak °C / status |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| CoAkka Rust 2.5.2 (AUTO) | 140,125.9 | 138,901.3–140,160.6 | 0.819 | 192.5 | 124.9 | 19.05 / 19.05 / 19.09 / 19.05 | 38.30 / 50.05 | 49.05 |
+| Rocket 0.5.4 | 88,233.1 | 87,790.4–88,655.8 | 1.101 | 198.3 | 98.0 | 3.55 / 5.05 / 5.05 / 5.05 | 28.55 / 45.05 | 49.60 |
 
-[Individual Rust runs](benchmark-runs-rpi5.md#rust) · [Package and library hashes](evidence-rpi5.md#rust) · [Rust 2.5.2 quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
+Each server needs three valid 10-second measurements after 30 seconds of warm-up.
+A separate measurement after 40 seconds of warm-up must be within 5% of the
+three-run median. The timed window must start below 50°C and stay at or
+below 50°C through the post-run reading. Each generator core must stay
+below 90% busy. Any thermal rejection excludes the entire server.
+
+### Excluded from the comparison
+
+- Hyper 1.13.1 — Timed start 50.70°C, measured peak 51.80°C. One generator core reached 100.00%. The server exited with status 1 (IncompleteMessage).
+- Actix Web 4.25.0 — Measured peak 51.80°C. One generator core reached 100.00%.
+- Axum 0.8.9 — Measured peak 50.70°C. One generator core reached 94.95%.
+
+All three excluded servers completed more requests in their first window than
+CoAkka did in its first window. The table compares only servers that passed
+the same temperature, generator and stability checks.
+
+[Rust runs and warm-up checks](rust-full-runs-rpi5.md) · [Evidence and hashes](evidence-rpi5.md#rust) · [Rust 2.5.2 quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
 
 ## Additional benchmarks
 

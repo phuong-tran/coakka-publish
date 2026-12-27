@@ -5,7 +5,7 @@
 | Campaign | Results | Evidence |
 | --- | --- | --- |
 | Release confirmation | [Runs](benchmark-runs-rpi5.md) | [JSON](release-confirmation-evidence-rpi5.json) |
-| Native h2load → Rust | [Runs](benchmark-runs-rpi5.md#rust) | [Inputs and totals](#rust) |
+| Rust framework comparison | [Runs](rust-full-runs-rpi5.md) | [JSON](rust-evidence-rpi5.json) · [Inputs](#rust) |
 | Framework comparison | [Go, Node.js, Bun and Python](framework-runs-rpi5.md) · [C# and Swift](benchmark-runs-rpi5.md#c-and-swift-framework-comparison) | [JSON](framework-evidence-rpi5.json) |
 | Bun.serve() paired comparison | [Runs](bun-serve-runs-rpi5.md) | [JSON](bun-serve-evidence-rpi5.json) |
 | CPU efficiency | [Runs](node-bun-cpu-runs-rpi5.md) | [JSON](node-bun-cpu-evidence-rpi5.json) |
@@ -15,32 +15,41 @@ All valid runs use an unthrottled Pi. The first native series used five rounds p
 
 Each original JSON evidence file records release inputs, mapped image hashes, verified module identities, HTTP 200 counts, latency frequencies in microseconds, CPU and memory samples and temperature readings. The Go fixture uses the verified v2.5.1 module and checksum.
 
-From this directory, verify the original JSON campaigns and run their regression tests. The separate [Rust results](#rust) have a two-run record below.
+From this directory, verify the JSON campaigns, including Rust AUTO, and run the regression tests.
 
 ```sh
 python3 -B verify-evidence.py
 python3 -B test-verify-evidence.py
 ```
 
-The [replay guide](reproduction/README.md) covers the 2.5.0 native SDK and the 2.5.1 connectors.
+The [replay guide](reproduction/README.md) covers the original 2.5.1 campaign. See the [Rust method](benchmark-rpi5.md#rust) for 2.5.2.
 
 ## Rust
 
-The December 26, 2026 [native h2load → Rust runs](benchmark-runs-rpi5.md#rust)
-used Rust 1.92.0 on Linux ARM64. The 2.5.1 candidate predates the registry
-package. Its archive has a distinct checksum. The 2.5.2 recheck loaded the
-same Core 2.5 library and used the same Rust handler source and generator.
-The [overview](README.md#rust) retains the higher-throughput series in full.
+The [December 27, 2026 comparison](rust-full-runs-rpi5.md) uses
+[coakka-http-runtime-rust 2.5.2](https://crates.io/crates/coakka-http-runtime-rust/2.5.2)
+with AUTO on Linux ARM64. The [JSON](rust-evidence-rpi5.json) retains all
+11 attempts for the five servers, including the three rejected attempts.
+It records the toolchain, crate and executable hashes, observed configuration,
+thermal readings, per-core generator load, HTTP counts and latency histograms.
 
 | Measured input | SHA-256 |
 | --- | --- |
-| Rust 2.5.1 candidate crate | `4708fb760c4c585f65a0a98b32c2b3714c8e25d496076801feff14e8eec1405b` |
+| Rust 2.5.2 crate | `6f621c6d9805f911dc4b24b62d4c092a308de9aab7d3f3b455181707e2d77578` |
+| Linux ARM64 native 2.5.2 crate | `c6c42ad38cc358251b5f5c21307ff3c40b5d6ccc7375d89f070e778bdd1e2992` |
 | Rust server source | `247099a95030ad067c85a6df708d15ecf6a5d8decb808b2508acd98bf394381a` |
-| Rust server executable | `93a1a826a98e41385307cd5ed4dc9ea700cea71b1a4f2f4d32688fffa9175c3e` |
+| Rust server executable | `87cfe9b357b1b679f225bd16f33fba4d2b5d7a64045bde7f6cf03e90e47bfc41` |
 | Loaded Core 2.5 library | `32e3c3b254d239b1d86c8fa461c1bc1c87857db5bd9bb050286d0ebfd1534fda` |
 | Native h2load generator | `5090ade148c09fd5b692cefabbfb1b6e219066c5e14b190205ab15f22c507720` |
 
-[Window, admission rules and replay limits](benchmark-rpi5.md#rust)
+The runner checked executable identity and mapped Core hashes before load
+and again after each admitted run. Thermal rejections ended before the
+second check. Their CPU and RSS samples cover the process lifetime,
+including warm-up. Only admitted runs have resource summaries aligned to
+the request log. The [method](benchmark-rpi5.md#rust) and
+[generator commands](benchmark-rpi5.md#acceptance-and-reproduction) describe
+the workload. The published replay scripts do not build these Rust servers.
+The JSON supports independent verification of the reported tables.
 
 ## Latest C++ measurement
 
@@ -57,15 +66,11 @@ series. Both series and their statistics remain unchanged.
 
 ## Averages
 
-The [Rust candidate](#rust) averaged **96,245.00 req/s** and **76,008.00
-requests per server CPU-second** across two windows. Pooled p99 was
-**0.752 ms**. The table below covers the original campaigns.
-
 Each row uses every qualified ten-second window in the indicated campaign.
 Mean req/s equals the total number of responses divided by the total measured
 time. Mean req/CPU-s averages each run's responses per server CPU-second.
 Pooled p99 uses the combined response latency frequencies. The multi-run tables
-report medians. The 40-second JVM checks are separate.
+report medians. The 40-second JVM and Rust checks are separate.
 
 | Campaign | Fixture | Runs | Mean req/s | Mean req/CPU-s | Pooled p99 (ms) |
 | --- | --- | --- | --- | ---: | ---: |
@@ -104,6 +109,8 @@ report medians. The 40-second JVM checks are separate.
 | CPU efficiency | Fastify 5.12.4 | 3 | 17,152.50 | 17,131.55 | 4.120 |
 | CPU efficiency | CoAkka Bun | 5 | 80,992.68 | 43,424.25 | 1.956 |
 | CPU efficiency | Bun.serve() | 3 | 43,410.33 | 43,238.53 | 2.413 |
+| Rust framework comparison | CoAkka Rust 2.5.2 (AUTO) | 3 | 139,729.27 | 72,601.06 | 0.820 |
+| Rust framework comparison | Rocket 0.5.4 | 3 | 88,226.43 | 44,479.97 | 1.104 |
 
 ## Rechecks
 

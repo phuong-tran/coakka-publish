@@ -154,20 +154,11 @@
 
 ## Rust
 
-Native h2load → Rust with the [2.5.1 candidate](evidence-rpi5.md#rust) on Core 2.5.
-Each row counts responses in a ten-second window after five seconds of
-warm-up on the same 64 connections. Both runs returned HTTP 200 for all
-3,200,000 load requests. Including four probes per run, the server recorded
-3,200,004 requests and exactly as many terminal events each time.
+[Rust framework comparison, individual runs and exclusions](rust-full-runs-rpi5.md)
 
-| Run | Window responses | Req/s | p50 / p95 / p99 (ms) | Server CPU % | Client CPU % | Server RSS steady / peak (MiB) | Client RSS steady / peak (MiB) | Start / peak / post °C |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 964,853 | 96,485.3 | 0.658 / 0.688 / 0.746 | 126.5 | 94.7 | 15.56 / 15.56 | 48.55 / 50.55 | 39.15 / 41.35 / 41.90 |
-| 2 | 960,047 | 96,004.7 | 0.661 / 0.697 / 0.756 | 126.8 | 94.5 | 15.56 / 15.56 | 48.55 / 50.05 | 40.25 / 41.90 / 41.90 |
-
-The two windows contain **1,924,900 responses in 20 seconds**. The combined
-latency histogram gives a p99 of **0.752 ms**. Both runs passed the thermal
-and generator checks with `throttled=0x0`. [Measurement method](benchmark-rpi5.md#rust)
+Native h2load → Rust 2.5.2 uses AUTO with two active I/O loops. The
+[separate stability check](rust-full-runs-rpi5.md#warm-up-checks) uses
+the same server binaries and a longer warm-up.
 
 ## C# and Swift framework comparison
 

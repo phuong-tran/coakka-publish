@@ -2,13 +2,13 @@
 
 ## Artifact scope
 
-The release comparison uses Core SDK 2.5.0 and connectors 2.5.1. The [Rust measurement](#rust) uses a separate candidate on the same Core. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts. The [replay guide](reproduction/README.md) links to the fixture source and build commands.
+The release comparison uses Core SDK 2.5.0 and connectors 2.5.1. The [Rust comparison](#rust) uses the published 2.5.2 crate on the same Core. See the [evidence index](evidence-rpi5.md) for pinned inputs and individual attempts. The [replay guide](reproduction/README.md) links to the fixture source and build commands.
 
 ## Comparison scope
 
 The release confirmation covers native C and C++, Go, Node.js, Bun, Python, JVM, C# and Swift.
 The framework comparison includes Kestrel, Vapor and Hummingbird.
-The comparison tables list qualified results. The JVM reports record exclusions
+The comparison tables list qualified results. The JVM and Rust reports record exclusions
 and individual attempts.
 
 ## Machine record
@@ -35,15 +35,15 @@ C++ hosts each run two I/O loops with the same public SDK and request reader.
 
 ## Warm-up and cooldown
 
-Release confirmation warms up with a separate client. Frameworks, Bun.serve and the
-JVM comparison warm up on the measured connections. A five-second warm-up applies to the native hosts, Go, Node.js, Bun, Python and Swift. C# and the JVM use 30 seconds. The JVM comparison uses three 30-second
+Release confirmation warms up with a separate client. Framework comparisons and
+Bun.serve warm up on the measured connections. A five-second warm-up applies to the native hosts, Go, Node.js, Bun, Python and Swift. C#, Rust and the JVM use 30 seconds. The JVM and Rust comparisons use three 30-second
 warm-ups plus a distinct 40-second check. The Node/Bun CPU campaign uses seconds
 5 through 15 of a 17-second load, anchored to the first request log entry. Every
 measured window is 10 seconds. Servers cool for at least 30 seconds before each attempt. The initial ceiling is 40°C, with up to 5% busy time on each core for three consecutive samples.
 
 ### Temperature admission for new runs
 
-The CPU must start below 50°C. The original runner automatically retries a thermal rejection from a lower cooldown ceiling. Both attempts remain in the log. Each planned slot contributes at most one result. The measured peak and immediate post-run reading can reach 50°C. The fan stays at state 4 and the firmware must report zero throttling. Each generator core must remain below 90% busy in every recorded interval. All admitted runs use these controls.
+The CPU must start below 50°C. The original runner automatically retries a thermal rejection from a lower cooldown ceiling. The Rust comparison stops that server after a thermal rejection. Both attempts remain in the log. Each planned slot contributes at most one result. The measured peak and immediate post-run reading can reach 50°C. The fan stays at state 4 and the firmware must report zero throttling. Each generator core must remain below 90% busy in every recorded interval. All admitted runs use these controls.
 
 The Go framework comparison used the preceding runner with a protective stop at 49.60°C. Its temperature and CPU samples were taken consecutively inside each observer iteration. The exported measurement window pairs those samples by acquisition order after checking that the two series have equal lengths. Other groups use the published replay runner with a shared timestamp. The summary tables show the highest observed temperature, including warm-up.
 Individual rows show the start and measured peak. The evidence records the immediate post-run reading separately.
@@ -72,7 +72,7 @@ Rounds one to three alternate the lane order. For native C, native C++ and the s
 The evidence index also reports mean requests per second, mean requests per
 server CPU-second and pooled p99. The ten-second windows have equal weight.
 Pooled p99 is the first latency bucket to reach 99% of the combined responses.
-A thermal rejection during any JVM round or its warm-up check excludes that receiver from all JVM result tables, even if a retry passes. A JVM receiver missing a valid round or its warm-up check also has no summary. All other averages require every scheduled run to pass.
+In the JVM and Rust comparisons, any thermal rejection excludes that receiver, even if a retry passes. Both comparisons require all three rounds and the longer warm-up check. All other averages require every scheduled run to pass.
 
 The Go comparison uses Go 1.26.3 with GOMAXPROCS set to two. Only the CoAkka server loads Core. Chi and Gin use their own Go servers. Their executables match the previous measurements. The Go results compare complete release pairs. They cannot isolate a change in Core from a change in its connector.
 
@@ -91,28 +91,32 @@ whole-series mean wins.
 
 ## Rust
 
-The Rust server uses one I/O loop, notification batches of eight and the
-ordinary `GET /fixed` handler with an owned request and one dynamic response
-header. Core `io_uring` is off. The 32-byte response body takes 148 bytes
-with headers. The two h2load workers share 64 persistent connections with
-one request in flight per connection. The server runs on CPUs 0–1 and the
-client on CPUs 2–3.
+The [Rust comparison](rust-full-runs-rpi5.md) used Rust 1.92.0 release
+builds on Linux ARM64. The server used `coakka-http-runtime-rust = "=2.5.2"`
+with `Builder::cpu_policy(CpuPolicy::AUTO)`. Core 2.5 reported two active I/O
+loops, request and terminal notification batches of eight each, and
+`io_uring` off. The ordinary `get` handler receives an owned request and
+returns the fixed body with one `content-type` header via `with_header`.
 
-Each run starts after cooldown to 39°C or below. The generator issues a
-fixed 3,200,000 requests. Starting from the first request timestamp, count
-completions from second 5 inclusive to second 15 exclusive. Validate the
-entire load and the four probes separately. The [Rust table](README.md#rust)
-uses pooled p99 from both windows and the median of each CPU and steady RSS
-metric. Peak RSS and temperature use the highest measured samples.
+Hyper, Actix Web, Axum and Rocket used two workers each. Every server had
+the same two-CPU budget and served the same 32-byte body. Default response
+headers varied. The generator recorded 148 HTTP bytes per response for
+CoAkka and 266 for Rocket. The comparison measures complete servers on
+this workload. It does not isolate framework overhead or test overload
+handling.
 
-We compared complete series on the same loaded Core image and selected the
-higher pooled request rate. This favors higher results. It does not establish
-a performance difference between connector revisions.
+Keep the 64 connections open across warm-up and measurement. Alternate
+the server order across three rounds, then run the longer warm-up check.
+Start each attempt after cooling to at most 40°C. Immediately before
+the timed window the temperature must be below 50°C. The measured peak
+and post-run reading must be at most 50°C. Every sample on each generator
+core must stay below 90% busy, including warm-up.
 
-The pre-release crate is unavailable on crates.io. The public runner covers
-the original campaigns. The [Rust quickstart](https://github.com/phuong-tran/coakka-samples/tree/main/coakka-http-runtime/rust/registry-basic)
-checks the current installation but cannot reproduce these exact
-[benchmark inputs](evidence-rpi5.md#rust).
+Use all three admitted rounds for the median, range and averages. The
+40-second check contributes to none of these figures. The previous
+one-loop series used a fixed request count and a different time window.
+It stays separate from this comparison. The [evidence index](evidence-rpi5.md#rust)
+identifies the measured inputs and replay limits.
 
 ## Acceptance and reproduction
 

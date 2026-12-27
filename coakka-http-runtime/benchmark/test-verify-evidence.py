@@ -185,6 +185,57 @@ class EvidenceChecks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate load"):
             evidence.check_selection(data, campaign)
 
+    def test_rust_auto_uses_the_three_measurements(self):
+        rows = evidence.load_evidence("rust")
+        qualified, excluded = evidence.qualified_fixtures(rows, "rust")
+        self.assertEqual(set(qualified), {"rust-coakka", "rust-rocket"})
+        self.assertEqual(set(excluded), {"rust-hyper", "rust-actix", "rust-axum"})
+        self.assertIn("IncompleteMessage", excluded["rust-hyper"])
+        self.assertIn("51.80°C", excluded["rust-actix"])
+        self.assertIn("94.95%", excluded["rust-axum"])
+        series = qualified["rust-coakka"]
+        self.assertEqual(len(series), 3)
+        self.assertEqual(evidence.summary_row("rust-coakka", series)[1:4],
+                         ["140,125.9", "138,901.3–140,160.6", "0.819"])
+        self.assertEqual(evidence.pooled_p99(series), 0.820)
+
+    def test_rust_stability_and_identity(self):
+        rows = evidence.load_evidence("rust")
+        check, = [row for row in rows if row["lane"] == "rust-coakka" and row["cohort"] == "check"]
+        for issue in ("missing", "unstable", "binary"):
+            with self.subTest(issue=issue):
+                replacement = copy.deepcopy(check)
+                if issue == "unstable":
+                    replacement["metrics"]["req_s"] *= 1.06
+                if issue == "binary":
+                    replacement["loaded"]["sha256"] = "0" * 64
+                attempts = [row for row in rows if row is not check]
+                if issue != "missing":
+                    attempts.append(replacement)
+                qualified, excluded = evidence.qualified_fixtures(attempts, "rust")
+                self.assertNotIn("rust-coakka", qualified)
+                self.assertIn("rust-coakka", excluded)
+
+    def test_rust_requires_auto_and_matching_counters(self):
+        data = json.loads((ROOT / "rust-evidence-rpi5.json").read_bytes())
+        row = next(row for row in data["runs"] if row["lane"] == "rust-coakka")
+        fixture = data["fixtures"]["rust-coakka"]
+        for field, key, value in (("observed_configuration", "active_loops", 1),
+                                  ("native_totals", "terminals", 0),
+                                  ("http_counts", "status_200_log_rows", 0)):
+            with self.subTest(key=key):
+                changed = copy.deepcopy(row)
+                changed[field][key] = value
+                with self.assertRaises(ValueError):
+                    evidence.verify_rust_attempt(changed, fixture)
+
+    def test_rust_rejection_needs_measured_evidence(self):
+        data = json.loads((ROOT / "rust-evidence-rpi5.json").read_bytes())
+        rejected = next(row for row in data["runs"] if row["lane"] == "rust-hyper")
+        rejected["resource_use"]["generator_cpu_peak_percent"] = 89.9
+        with self.assertRaisesRegex(ValueError, "Rust exclusion"):
+            evidence.load_rust_evidence(data)
+
     def test_verify_public_report(self):
         self.assertGreater(evidence.verify(ROOT), 0)
 

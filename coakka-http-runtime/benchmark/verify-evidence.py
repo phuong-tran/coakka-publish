@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the HTTP Runtime 2.5.1 Pi 5 evidence and published result tables."""
+"""Verify HTTP Runtime Pi 5 evidence and published result tables."""
 
 import argparse
 from collections import defaultdict, Counter
@@ -33,6 +33,7 @@ EXTENDED = {
         "bun-coakka",
         "node-coakka"
     ],
+    "rust": [],
     "jvm": []
 }
 WORKLOAD = {
@@ -52,6 +53,8 @@ JVM = (
     "kotlin-coakka", "jvm-tomcat-direct", "kotlin-jetty", "kotlin-webflux",
     "kotlin-mvc-tomcat", "kotlin-undertow", "kotlin-vertx",
 )
+RUST = ("rust-coakka", "rust-rocket", "rust-hyper", "rust-actix", "rust-axum")
+STABILITY_CHECKS = ("jvm", "rust")
 BUN_PAIR = ("bun-coakka", "bun-direct")
 CPU = ("node-coakka", "node-fastify", *BUN_PAIR)
 CAMPAIGNS = {
@@ -60,12 +63,15 @@ CAMPAIGNS = {
     "bun-serve": ("Bun.serve() paired comparison", BUN_PAIR, "same-connections"),
     "jvm": ("JVM framework comparison", JVM, "same-connections"),
     "node-bun-cpu": ("CPU efficiency", CPU, "middle-10-seconds"),
+    "rust": ("Rust framework comparison", RUST, "same-connections"),
 }
 LABELS = dict(zip(RELEASE, (
     "Native C", "Native C++", "CoAkka Go", "CoAkka Node.js", "CoAkka Bun", "CoAkka Python",
     "CoAkka JVM", "CoAkka C#", "CoAkka Swift",
 ), strict=True))
 LABELS.update({
+    "rust-coakka": "CoAkka Rust 2.5.2 (AUTO)", "rust-rocket": "Rocket 0.5.4",
+    "rust-hyper": "Hyper 1.13.1", "rust-actix": "Actix Web 4.25.0", "rust-axum": "Axum 0.8.9",
     "go-chi": "Chi 5.3.2", "go-gin": "Gin 1.12.0", "node-express": "Express 5.2.1",
     "node-fastify": "Fastify 5.12.4", "bun-direct": "Bun.serve()", "bun-elysia": "Elysia 1.4.30",
     "bun-hono": "Hono 4.13.7", "python-fastapi": "FastAPI 0.141.1 + Uvicorn 0.52.4",
@@ -97,7 +103,7 @@ def verify_identity(row, key):
     require(all(Path(name).name == name and sha256(digest) for name, digest in native.items()),
             f"{key}: native identities")
     core = [digest for name, digest in native.items() if name.startswith("libcoakka_http_host.so")]
-    expected = [CORE_IMAGE] if row["lane"] in RELEASE else []
+    expected = [CORE_IMAGE] if row["lane"] in (*RELEASE, "rust-coakka") else []
     require(core == expected, f"{key}: mapped Core image")
 
 
@@ -262,7 +268,7 @@ def verify_measurement(row, campaign):
     key = f"{campaign}/{row['attempt']}"
     warmup_mode = CAMPAIGNS[campaign][2]
     warmup = row["warmup_seconds"]
-    expected_warmup = (30, 40) if campaign == "jvm" else (
+    expected_warmup = (30, 40) if campaign in STABILITY_CHECKS else (
         (30,) if lane in ("kotlin-coakka", "csharp-coakka", "csharp-kestrel") else (5,)
     )
     require(row["warmup_mode"] == warmup_mode and warmup in expected_warmup, f"{key}: warm-up profile")
@@ -271,7 +277,8 @@ def verify_measurement(row, campaign):
             and row["admitted"] is (row["outcome"] == "admitted"), f"{key}: admission status")
     if not row["admitted"]:
         require(isinstance(row["reason"], str) and bool(row["reason"].strip()), f"{key}: exclusion reason")
-        return
+        if campaign != "rust":
+            return
 
     samples = row["thermal"]
     require(bool(samples) and all(sample["throttled"] == "throttled=0x0" and sample["fan_state"] == 4
@@ -285,6 +292,8 @@ def verify_measurement(row, campaign):
     window = row["thermal_window"]
     require(window == {"start_temp_mC": before[-1]["temp_mC"], "measured_peak_mC": max(active),
                        "post_run_mC": post[0]}, f"{key}: thermal window")
+    if not row["admitted"]:
+        return
     require(0 < window["start_temp_mC"] < 50000 and 0 < max(active) <= 50000
             and 0 < post[0] <= 50000, f"{key}: thermal admission")
     use = row["resource_use"]
@@ -339,9 +348,106 @@ def verify_cpp_followup(data):
     return row
 
 
+def rust_exclusion(row):
+    window = row["thermal_window"]
+    start, peak = window["start_temp_mC"], window["measured_peak_mC"]
+    busy = row["resource_use"]["generator_cpu_peak_percent"]
+    reason = f"Measured peak {peak / 1000:.2f}°C"
+    if start >= 50000:
+        reason = f"Timed start {start / 1000:.2f}°C, measured peak {peak / 1000:.2f}°C"
+    reason += f". One generator core reached {busy:.2f}%"
+    if row["server_exit"]:
+        reason += f'. The server exited with status {row["server_exit"]} ({row["shutdown_error"]})'
+    return reason
+
+
+def verify_rust_attempt(row, fixture):
+    """Keep the HTTP window independent of whole-process terminal counts."""
+    key = row["attempt"]
+    count = row["metrics"]["requests"]
+    counts = row["http_counts"]
+    require(counts["done"] == counts["succeeded"] == counts["status_200_log_rows"] == count
+            and 0 <= counts["started"] - count <= WORKLOAD["connections"]
+            and counts["failed"] == counts["errored"] == counts["timeout"] == 0,
+            f"{key}: HTTP counters")
+    duration = row["warmup_seconds"] + WORKLOAD["duration_seconds"]
+    require(duration <= row["elapsed_reported_s"] <= duration + 0.5
+            and row["cooldown_start_ceiling_mC"] == 40000
+            and row["cohort"] == ("check" if row["warmup_seconds"] == 40 else "series"),
+            f"{key}: Rust timing")
+    require(row["loaded"]["sha256"] == fixture["exe_sha256"] and sha256(fixture["exe_sha256"])
+            and sha256(row["request_log_sha256"]), f"{key}: Rust fixture")
+    expected_bytes = 266 if row["lane"] == "rust-rocket" else 148
+    require(row["response_wire_bytes"] == expected_bytes, f"{key}: HTTP response size")
+    if row["lane"] == "rust-coakka":
+        require(row["requested_cpu_policy"] == "AUTO" and row["observed_configuration"] == {
+            "abi": 10, "active_loops": 2, "request_batch": 8, "terminal_batch": 8,
+            "io_uring": False, "route": "get", "header": "owned",
+        }, f"{key}: Rust AUTO configuration")
+        totals = row["native_totals"]
+        require(totals["terminals"] >= totals["requests"] >= count
+                and totals["requests"] == totals["accepted"] + totals["stale"]
+                and totals["other"] == 0, f"{key}: Rust host accounting")
+
+    if not row["admitted"]:
+        # Thermal checks can stop a turn before the post-load image check.
+        # Hyper also exited nonzero, so its final outcome is a general rejection.
+        verify_response_counts(row, "rust", key)
+        busy = max(value for pair in row["resource_use"]["generator_busy_intervals"] for value in pair.values())
+        require(row["outcome"] in ("thermal-rejected", "rejected")
+                and busy == row["resource_use"]["generator_cpu_peak_percent"] >= 90
+                and row["thermal_window"]["measured_peak_mC"] > 50000
+                and row["reason"].startswith("ThermalLimit("), f"{key}: Rust exclusion")
+        if row["lane"] == "rust-hyper":
+            require(row["server_exit"] == 1 and row["shutdown_error"] == "IncompleteMessage",
+                    f"{key}: Hyper shutdown")
+
+
+def load_rust_evidence(data):
+    """Rust 2.5.2 has its own crate hashes and no series-selection round."""
+    host = data["host"]
+    require((data["schema"], data["campaign"], data["connector_version"], data["core_sdk_version"],
+             data["core_release_seal"], data["core_source_revision"], data["c_abi"])
+            == (1, CAMPAIGNS["rust"][0], "2.5.2", "2.5.0", "ce4a86d5", CORE_SOURCE, 10),
+            "Rust release identity")
+    require("Raspberry Pi 5" in host["board"] and host["architecture"] == "aarch64"
+            and host["generator_version"] == "1.64.0" and host["generator_sha256"] == GENERATOR_SHA
+            and host["governors_restored"] is True and data["workload"] == WORKLOAD
+            and data["expected_fixtures"] == list(RUST), "Rust host or workload")
+    require(data["request"] == {
+        "method": "GET", "body_bytes": 0, "tls": False, "in_flight_per_connection": 1,
+        "generator_threads": 2, "content_type": "application/octet-stream",
+        "response_ascii": "0123456789abcdef0123456789abcdef",
+    }, "Rust request profile")
+    packages = data["package_inputs_sha256"]
+    require(packages["coakka-http-runtime-rust-2.5.2.crate"]
+            == "6f621c6d9805f911dc4b24b62d4c092a308de9aab7d3f3b455181707e2d77578"
+            and packages["coakka-http-runtime-rust-native-linux-aarch64-2.5.2.crate"]
+            == "c6c42ad38cc358251b5f5c21307ff3c40b5d6ccc7375d89f070e778bdd1e2992",
+            "Rust crate identity")
+    rows = data["runs"]
+    require({row["lane"] for row in rows} == set(RUST)
+            and len({row["request_log_sha256"] for row in rows}) == len(rows),
+            "Rust missing fixture or reused log")
+    last_end = 0
+    for row in rows:
+        fixture = data["fixtures"][row["lane"]]
+        require(sha256(packages[f"{fixture['package']}-{fixture['version']}.crate"])
+                and all(sha256(value) for value in fixture["inputs_sha256"].values())
+                and row["runner_sha256"] == host["runner_sha256"], "Rust inputs")
+        verify_run(row, "rust")
+        verify_rust_attempt(row, fixture)
+        start, end = row["metrics"]["request_window_unix_us"]
+        require(last_end < start < end, "Rust overlapping or unordered windows")
+        last_end = end
+    return rows
+
+
 def load_evidence(campaign, root=ROOT):
     title, fixtures, _ = CAMPAIGNS[campaign]
     data = json.loads((root / f"{campaign}-evidence-rpi5.json").read_text())
+    if campaign == "rust":
+        return load_rust_evidence(data)
     require((data["schema"], data["campaign"], data["connector_version"], data["core_sdk_version"],
              data["core_release_seal"], data["core_source_revision"], data["c_abi"])
             == (4, title, "2.5.1", "2.5.0", "ce4a86d5", CORE_SOURCE, 10),
@@ -389,7 +495,7 @@ def qualified_fixtures(rows, campaign):
         needed = required_runs(campaign, lane)
         if baseline and baseline[0].get("series") == "recheck":
             needed = 5
-        if sorted(rounds) != list(range(1,needed+1)) or (campaign == "jvm" and not checks):
+        if sorted(rounds) != list(range(1,needed+1)) or (campaign in STABILITY_CHECKS and not checks):
             reason = f"{len(baseline)}/{needed} timed runs and {len(checks)}/1 warm-up checks passed"
             if any(r["lane"] == lane and r["outcome"] == "client-limited" for r in rows):
                 reason += ". The generator reached the 90% per-core limit"
@@ -400,7 +506,7 @@ def qualified_fixtures(rows, campaign):
                    and row["outcome"] == "thermal-rejected"
                    and any(sample["phase"] != "cooldown" for sample in row["thermal"]) for row in rows):
                 reason += ". A required run did not meet the temperature requirements"
-        elif campaign == "jvm":
+        elif campaign in STABILITY_CHECKS:
             original = median(row["metrics"]["req_s"] for row in baseline if round_number(row) <= 3)
             ratio = checks[0]["metrics"]["req_s"] / original
             extended = checks[0]["metrics"]["req_s"] / mean(row["metrics"]["req_s"] for row in baseline)
@@ -416,10 +522,14 @@ def qualified_fixtures(rows, campaign):
             if thermal_rejections:
                 highest = max(s["temp_mC"] for row in thermal_rejections for s in row["thermal"])
                 reason = f"Temperature outside the admission limits (maximum {highest / 1000:.2f}°C). All results for this receiver are excluded"
+        if campaign == "rust":
+            failures = [row for row in rows if row["lane"] == lane and not row["admitted"]]
+            if failures:
+                reason = rust_exclusion(failures[0])
         if reason is None:
             qualified[lane] = baseline
         else:
-            require(campaign == "jvm", f"{campaign}/{lane}: incomplete qualified campaign")
+            require(campaign in STABILITY_CHECKS, f"{campaign}/{lane}: incomplete qualified campaign")
             excluded[lane] = reason
     return qualified, excluded
 
@@ -512,7 +622,7 @@ def verify_summary_tables(page, expected, excluded=None):
                     if not line.startswith("- "):
                         break
                     actual.append(line)
-        require(actual == notes, f"{page.name}: JVM exclusions drift")
+        require(actual == notes, f"{page.name}: exclusions drift")
 
 
 def detail_rows(page, prefix):
@@ -554,6 +664,19 @@ def verify_detail_tables(root, runs):
         require(displayed == expected, f"{name}: attempt table drift")
 
 
+def rust_check_row(lane, series, rows):
+    baseline = median(row["metrics"]["req_s"] for row in series)
+    check, = [r["metrics"]["req_s"] for r in rows if r["lane"] == lane and r["warmup_seconds"] == 40]
+    return [LABELS[lane], f"{baseline:,.1f}", f"{check:,.1f}", f"{100 * (check / baseline - 1):+.2f}%"]
+
+
+def verify_rust_details(page, rows, qualified):
+    attempts = [attempt_row(row) for lane in qualified for row in rows if row["lane"] == lane]
+    checks = [rust_check_row(lane, series, rows) for lane, series in qualified.items()]
+    require(detail_rows(page, "| Fixture | Attempt |") == attempts, "Rust attempts drift")
+    require(detail_rows(page, "| Fixture | 30 s observed median") == checks, "Rust stability checks drift")
+
+
 def verify(root):
     runs = {name: load_evidence(name, root) for name in CAMPAIGNS}
     qualified = {}
@@ -561,6 +684,8 @@ def verify(root):
         qualified[name], excluded = qualified_fixtures(rows, name)
         if name == "jvm":
             jvm_excluded = excluded
+        elif name == "rust":
+            rust_excluded = excluded
 
     def tables(campaign, lanes):
         return [summary_row(lane, qualified[campaign][lane], cpu_efficiency=campaign == "node-bun-cpu")
@@ -575,7 +700,12 @@ def verify(root):
     frameworks = tables("framework", FRAMEWORKS)
     managed = tables("framework", MANAGED)
     jvm = tables("jvm", qualified["jvm"])
-    verify_summary_tables(root / "README.md", confirmations[:3] + frameworks + jvm + managed, jvm_excluded)
+    rust = tables("rust", qualified["rust"])
+    verify_summary_tables(root / "README.md", confirmations[:3] + frameworks + jvm + managed + rust,
+                          {**jvm_excluded, **rust_excluded})
+    rust_page = root / "rust-full-runs-rpi5.md"
+    verify_summary_tables(rust_page, rust, rust_excluded)
+    verify_rust_details(rust_page, runs["rust"], qualified["rust"])
     verify_summary_tables(root / "benchmark-runs-rpi5.md", confirmations + managed)
     verify_summary_tables(root / "release-2.5.1.md", confirmations)
     verify_summary_tables(root / "framework-runs-rpi5.md", frameworks)
