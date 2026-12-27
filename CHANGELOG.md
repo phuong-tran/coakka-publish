@@ -4,6 +4,16 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Node.js Stock API and Checkout shutdown — 2026-12-27
+
+The [Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-node/README.md)
+shows four HTTP requests, a local Runtime handler and a full Logger queue
+that accepts new records after a read. The
+[Checkout API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/order-quote-node-python/README.md#checkout-api-with-all-three-coakka-products)
+keeps handling stop signals while it drains and prints its report.
+The [integration guide](docs/common/ai-assistants.md#combine-products-when-the-application-needs-both)
+explains which records to expect and how to run a continuous reader.
+
 ## AI-assisted logging and native Runtime checks — 2026-12-27
 
 The [Logger guide](docs/coakka-logger/guides/ai-assisted-integration.md)
