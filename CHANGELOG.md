@@ -4,6 +4,21 @@ This changelog summarizes the public artifact surface. Detailed per-drop notes
 are available for [HTTP Runtime](docs/coakka-http-runtime/releases/README.md)
 and [Runtime](docs/coakka-runtime/releases/README.md).
 
+## Stock API and Logger across hosts — 2026-12-27
+
+- Added [Swift](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-swift/README.md),
+  [Bun](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-bun/README.md),
+  [Rust](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-rust/README.md)
+  and [C and C++](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-native/README.md)
+  to the shared HTTP, worker and Logger examples. The
+  [comparison](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-python/README.md#compare-all-eleven-hosts)
+  runs eleven hosts with `--compare-eleven`. Use `--compare-six` for the previous set.
+- Updated [assistant guidance](docs/common/ai-assistants.md) and
+  [archive choices](docs/common/current-packages.md#logger-source-and-native-archives).
+  The public launchers distinguish first runs from historical releases.
+  Pressure examples separate size refusals and level filtering from a full queue.
+  Published connector and Core artifacts are unchanged.
+
 ## Go Stock API and deployment — 2026-12-27
 
 The [Go Stock API](https://github.com/phuong-tran/coakka-samples/blob/main/coakka-runtime/scenarios/stock-api-go/README.md)
